@@ -30,7 +30,7 @@
 
 var CHANNELS = [
   // ───────── قنوات جزائرية ─────────
-  { name: "الأرضية الجزائرية", title: "قناة الأرضية الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=entv_algerie", groups: ["algerian"], icon: "globe" },
+  { name: "الأرضية الجزائرية", title: "قناة الأرضية الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=entv_algerie", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "الجزائرية الثالثة", title: "قناة الجزائرية الثالثة", groups: ["algerian"], icon: "globe",
     servers: [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a03f/index.m3u8", type: "hls" },
@@ -41,35 +41,42 @@ var CHANNELS = [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls" },
       { name: "Server 1", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=thalitha", type: "iframe", type: "iframe" }
     ] },
-  { name: "الجزائرية السادسة", title: "قناة الجزائرية السادسة", url: "https://www.elahmad.ru/tv/algeria_live.php?id=algerie6", type: "iframe", groups: ["algerian"], icon: "globe" },
-  { name: "الفجر الجزائرية", title: "قناة الفجر الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=el_fadjr_tv", type: "iframe", groups: ["algerian"], icon: "globe" },
+  { name: "الجزائرية السادسة", title: "قناة الجزائرية السادسة", url: "https://www.elahmad.ru/tv/algeria_live.php?id=algerie6", type: "open", groups: ["algerian"], icon: "globe" },
+  { name: "الفجر الجزائرية", title: "قناة الفجر الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=el_fadjr_tv", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "النهار تي في", title: "Ennahar Tv النهار تي في", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=alnahartvnews", type: "iframe", groups: ["algerian"], icon: "newspaper" },
   { name: "الشروق نيوز", title: "EchoroukNews الشروق نيوز", groups: ["algerian"], icon: "newspaper" ,
     servers: [
       { name: "Server 0", url: "https://hls-distrib-eu0.dzsecurity.net/s/eyJ2IjoxLCJraWQiOiJlZGdlLXYxIiwiZXhwIjoxNzk2MTA5NDE1LCJpYXQiOjE3OTYwODA2MTYsImNoYW5uZWxfaWQiOiJlY2hvcm91a25ld3MiLCJhc24iOjM2OTQ3LCJ0ZW5hbnRfaWQiOiJlY2hvcm91ayIsInNlc3Npb25faWQiOiJmZmMxYjIxYS0yNDk5LTQ5MDItODkzZi02MjIzZTZkYzljMTcifQ.ceP7zwr78hBzgQu1LUbFULHrhAd_Ks2pbCYWZNwLsgk/hls/echorouknews/chunks.m3u8", type: "hls" },
-      { name: "Server 1", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_news", type: "iframe", type: "iframe" }
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_news", type: "open", type: "iframe" }
     ] },   
-  { name: "الشروق تي في", title: "EchoroukHD الشروق تي في", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_tvhd", type: "iframe", groups: ["algerian"] },
+  { name: "الشروق تي في", title: "EchoroukHD الشروق تي في", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_tvhd", type: "open", groups: ["algerian"] },
   { name: "AL24News", title: "قناة AL24News الجزائرية", groups: ["algerian"], icon: "newspaper" ,
     servers: [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls" },
-      { name: "Server 1", url: "https://www.elahmad.ru/tv/algeria_live.php?id=al24news", type: "iframe", type: "iframe" }
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/algeria_live.php?id=al24news", type: "open", type: "iframe" }
     ] },
-  { name: "الهداف الجزائرية", title: "قناة الهداف الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=elheddaf", type: "iframe", groups: ["algerian"], icon: "futbol" },
-  { name: "البلاد الجزائرية", title: "قناة البلاد الجزائرية", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=elbilad1", type: "iframe", groups: ["algerian"], icon: "globe" },
-  { name: "El Djazair N1", title: "Dzair TV", url: "https://www.elahmad.ru/tv/algeria_live.php?id=dzair_tv", type: "iframe", groups: ["algerian"], icon: "globe" },
+  { name: "الهداف الجزائرية", title: "قناة الهداف الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=elheddaf", type: "open", groups: ["algerian"], icon: "futbol" },
+  { name: "البلاد الجزائرية", title: "قناة البلاد الجزائرية", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=elbilad1", type: "open", groups: ["algerian"], icon: "globe" },
+  { name: "El Djazair N1", title: "Dzair TV", url: "https://www.elahmad.ru/tv/algeria_live.php?id=dzair_tv", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "Samira TV", title: "قناة Samira TV الجزائرية", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=samiratv", type: "iframe", groups: ["algerian"], icon: "utensils" },
 
   // ───────── قنوات مغربية ─────────
-  { name: "الاولى المغربية", url: "https://www.elahmad.ru/tv/radiant.php?id=aloula1", type: "iframe", groups: ["moroccan"] },
-  { name: "العيون", title: "AlAoula Laayoune", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=aloula1", type: "iframe", groups: ["moroccan"] },
-  { name: "2M monde", url: "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", type: "hls", groups: ["moroccan"] },
-  { name: "الرياضية المغربية", title: "Arryadia3 الرياضية", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a065/index.m3u8", type: "hls", groups: ["moroccan"], icon: "futbol" },
-
+  { name: "الاولى المغربية", url: "https://www.elahmad.ru/tv/radiant.php?id=aloula1", type: "open", groups: ["moroccan"] },
+  { name: "العيون", title: "AlAoula Laayoune", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=aloula1", type: "open", groups: ["moroccan"] },
+  { name: "2M monde", groups: ["moroccan"] ,
+    servers: [
+      { name: "Server 0", url: "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=2mmonde", type: "iframe", type: "iframe" }
+    ] },
+  { name: "الرياضية المغربية", title: "Arryadia3 الرياضية", groups: ["moroccan"], icon: "futbol" ,
+    servers: [
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a065/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=arryadia1", type: "open", type: "iframe" }
+    ] },
   // ───────── قنوات مصرية ─────────
   { name: "MBC Masr", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=mbc_masr", type: "iframe", groups: ["egyptian"] },
   { name: "MBC Masr 2", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=mbc_masr2", type: "iframe", groups: ["egyptian"] },
-  { name: "MBC Masr Drama", url: "https://www.elahmad.ru/tv/radiant.php?id=mbc_masr_drama", type: "iframe", groups: ["egyptian"], icon: "theater-masks" },
+  { name: "MBC Masr Drama", url: "https://www.elahmad.ru/tv/radiant.php?id=mbc_masr_drama", type: "open", groups: ["egyptian"], icon: "theater-masks" },
   { name: "On Time Sports 1", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=on_time_sports1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
   { name: "On Time Sports 2", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=on_time_sports2", type: "iframe", groups: ["egyptian"], icon: "futbol" },
   { name: "الوثائقية المصرية", title: "Alwathaeqya الوثائقية المصرية", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=alwathaeqya", type: "iframe", groups: ["egyptian"], icon: "film" },
