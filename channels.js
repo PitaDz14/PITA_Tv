@@ -44,7 +44,11 @@ var CHANNELS = [
   { name: "الجزائرية السادسة", title: "قناة الجزائرية السادسة", url: "https://www.elahmad.ru/tv/algeria_live.php?id=algerie6", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "الفجر الجزائرية", title: "قناة الفجر الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=el_fadjr_tv", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "النهار تي في", title: "Ennahar Tv النهار تي في", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=alnahartvnews", type: "open", groups: ["algerian"], icon: "newspaper" },
-  { name: "الشروق نيوز", title: "EchoroukNews الشروق نيوز", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_news", type: "open", groups: ["algerian"], icon: "newspaper" },
+  { name: "الشروق نيوز", title: "EchoroukNews الشروق نيوز", groups: ["algerian"], icon: "newspaper" ,
+    servers: [
+      { name: "Server 0", url: "https://hls-distrib-eu0.dzsecurity.net/s/eyJ2IjoxLCJraWQiOiJlZGdlLXYxIiwiZXhwIjoxNzk2MTA5NDE1LCJpYXQiOjE3OTYwODA2MTYsImNoYW5uZWxfaWQiOiJlY2hvcm91a25ld3MiLCJhc24iOjM2OTQ3LCJ0ZW5hbnRfaWQiOiJlY2hvcm91ayIsInNlc3Npb25faWQiOiJmZmMxYjIxYS0yNDk5LTQ5MDItODkzZi02MjIzZTZkYzljMTcifQ.ceP7zwr78hBzgQu1LUbFULHrhAd_Ks2pbCYWZNwLsgk/hls/echorouknews/chunks.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_news", type: "open", type: "iframe" }
+    ] },   
   { name: "الشروق تي في", title: "EchoroukHD الشروق تي في", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_tvhd", type: "open", groups: ["algerian"] },
   { name: "AL24News", title: "قناة AL24News الجزائرية", groups: ["algerian"], icon: "newspaper" ,
     servers: [
