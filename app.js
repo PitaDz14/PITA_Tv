@@ -1258,6 +1258,12 @@
         // "The sandbox attribute is not allowed on the <iframe> tag" عند كل تشغيل،
         // وبعض صفحاتهم قد ترفض إكمال التشغيل داخل إطار مقيّد.
         // الثمن المقبول: قد تظهر نوافذ/إعلانات صفحة المصدر نفسها كما في موقعهم الأصلي.
+        // صفحات elahmad: نضمن إرسال Referer (أصل موقعنا) صراحة — سكربت في صفحة المصدر
+        // يعرض غطاء "Access Denied / Enable Referrer" ويعطّل المشاهدة إن كانت الصفحة
+        // داخل إطار وكان document.referrer فارغًا (يحدث مع متصفحات/إعدادات تحجب الـ Referer).
+        if (isElahmadPage(url)) {
+          iframe.referrerPolicy = 'origin-when-cross-origin';
+        }
         iframe.src = url;
         iframe.allow = 'autoplay; fullscreen; picture-in-picture';
         iframe.allowFullscreen = true;
