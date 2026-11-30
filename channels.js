@@ -30,7 +30,7 @@
 
 var CHANNELS = [
   // ───────── قنوات جزائرية ─────────
-  { name: "الأرضية الجزائرية", title: "قناة الأرضية الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=entv_algerie", type: "iframe", groups: ["algerian"], icon: "globe" },
+  { name: "الأرضية الجزائرية", title: "قناة الأرضية الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=entv_algerie", groups: ["algerian"], icon: "globe" },
   { name: "الجزائرية الثالثة", title: "قناة الجزائرية الثالثة", groups: ["algerian"], icon: "globe",
     servers: [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a03f/index.m3u8", type: "hls" },
