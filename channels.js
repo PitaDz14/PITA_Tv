@@ -31,14 +31,26 @@
 var CHANNELS = [
   // ───────── قنوات جزائرية ─────────
   { name: "الأرضية الجزائرية", title: "قناة الأرضية الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=entv_algerie", type: "open", groups: ["algerian"], icon: "globe" },
-  { name: "الجزائرية الثالثة", title: "قناة الجزائرية الثالثة", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a03f/index.m3u8", type: "hls", groups: ["algerian"], icon: "globe" },
-  { name: "الجزائرية الثانية", title: "قناة الجزائرية الثانية", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls", groups: ["algerian"], icon: "globe" },
+  { name: "الجزائرية الثالثة", title: "قناة الجزائرية الثالثة", groups: ["algerian"], icon: "globe",
+    servers: [
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a03f/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=thalitha", type: "open", type: "iframe" }
+    ] },
+  { name: "الجزائرية الثانية", title: "قناة الجزائرية الثانية", groups: ["algerian"], icon: "globe" ,
+    servers: [
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=thalitha", type: "open", type: "iframe" }
+    ] },
   { name: "الجزائرية السادسة", title: "قناة الجزائرية السادسة", url: "https://www.elahmad.ru/tv/algeria_live.php?id=algerie6", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "الفجر الجزائرية", title: "قناة الفجر الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=el_fadjr_tv", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "النهار تي في", title: "Ennahar Tv النهار تي في", url: "https://www.elahmad.ru/tv/arabic-tv-online.php?id=alnahartvnews", type: "open", groups: ["algerian"], icon: "newspaper" },
   { name: "الشروق نيوز", title: "EchoroukNews الشروق نيوز", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_news", type: "open", groups: ["algerian"], icon: "newspaper" },
   { name: "الشروق تي في", title: "EchoroukHD الشروق تي في", url: "https://www.elahmad.ru/tv/algeria_live.php?id=echorouk_tvhd", type: "open", groups: ["algerian"] },
-  { name: "AL24News", title: "قناة AL24News الجزائرية", url: "https://cdn.live.easybroadcast.io/abr_corp/66_al24_u4yga6h/corp/66_al24_u4yga6h_720p/chunks.m3u8", type: "hls", groups: ["algerian"], icon: "newspaper" },
+  { name: "AL24News", title: "قناة AL24News الجزائرية", groups: ["algerian"], icon: "newspaper" ,
+    servers: [
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/algeria_live.php?id=al24news", type: "open", type: "iframe" }
+    ] },
   { name: "الهداف الجزائرية", title: "قناة الهداف الجزائرية", url: "https://www.elahmad.ru/tv/algeria_live.php?id=elheddaf", type: "open", groups: ["algerian"], icon: "futbol" },
   { name: "البلاد الجزائرية", title: "قناة البلاد الجزائرية", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=elbilad1", type: "open", groups: ["algerian"], icon: "globe" },
   { name: "El Djazair N1", title: "Dzair TV", url: "https://www.elahmad.ru/tv/algeria_live.php?id=dzair_tv", type: "open", groups: ["algerian"], icon: "globe" },
@@ -92,8 +104,8 @@ var CHANNELS = [
   { name: "Extra News", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=cbc_extranews", type: "open", groups: ["egyptian"], icon: "newspaper" },
   { name: "Extra Live", groups: ["egyptian"], icon: "newspaper",
     servers: [
-      { name: "Server 1", url: "https://www.youtube-nocookie.com/embed/live_stream?channel=UCXw5vClfMWccw-OocfhQHiA&autoplay=1", type: "iframe" },
-      { name: "Server 2", url: "https://www.elahmad.ru/tv/youtube.php?id=extralivetv", type: "iframe" }
+      { name: "Server 0", url: "https://www.youtube-nocookie.com/embed/live_stream?channel=UCXw5vClfMWccw-OocfhQHiA&autoplay=1", type: "iframe" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/youtube.php?id=extralivetv", type: "iframe" }
     ] },
   { name: "CBC Sofra", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=cbc_sofra", type: "open", groups: ["egyptian"], icon: "utensils" },
   { name: "Al Ahly TV", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=alahly_tv", type: "open", groups: ["egyptian"], icon: "futbol" },
@@ -128,13 +140,13 @@ var CHANNELS = [
   // ───────── قنوات تونسية ─────────
   { name: "الوطنية 1", title: "alWataniya الوطنية التونسية 1", groups: ["tunisian"],
     servers: [
-      { name: "Server 1", url: "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", type: "hls" },
-      { name: "Server 2", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=watania1", type: "open", type: "iframe" }
+      { name: "Server 0", url: "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=watania1", type: "open", type: "iframe" }
     ] },
   { name: "الوطنية 2", title: "alWataniya الوطنية التونسية 2", groups: ["tunisian"],
     servers: [
-      { name: "Server 1", url: "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", type: "hls" },
-      { name: "Server 2", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=watania2", type: "open", type: "iframe" }
+      { name: "Server 0", url: "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=watania2", type: "open", type: "iframe" }
     ] },
 
   // ───────── قنوات فرنسية ─────────
@@ -148,7 +160,7 @@ var CHANNELS = [
   { name: "W9", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/w9_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
   { name: "ARTE", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/arte_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
   { name: "CNEWS", url: "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/cnews/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "CANAL+", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/41.m3u8", type: "hls", groups: ["french"] },
+  { name: "CANAL+", url: "https://vavoorender-vuzs.onrender.com/manifest.m3u8?url=https://vavoo.to/vavoo-iptv/play/4177424223ffc540a587de", type: "hls", groups: ["french"] },
   { name: "L'Equipe", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls", groups: ["french"], icon: "futbol" },
 
   // ───────── القنوات السعودية ─────────
