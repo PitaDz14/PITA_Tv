@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PITA DZ TV — معاينة التصميم الزجاجي</title>
+<meta name="description" content="معاينة تصميم حديث زجاجي تفاعلي لموقع PITA DZ TV — يعمل على الهاتف والحاسوب">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+<style>
+  :root{
+    --bg:#070b16; --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.12);
+    --stroke:rgba(255,255,255,.14); --txt:#f2f5fb; --muted:#9fb0c9;
+    --spring:cubic-bezier(.34,1.8,.5,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Tajawal',system-ui,sans-serif; background:var(--bg); color:var(--txt);
+    min-height:100vh; overflow-x:hidden;
+  }
+  /* خلفية حية: توهّجات ملوّنة ضبابية */
+  .bgfx{position:fixed; inset:0; z-index:-1; overflow:hidden;
+    background:radial-gradient(1100px 550px at 85% -10%, #12325e 0%, transparent 60%),
+               radial-gradient(900px 500px at 8% 110%, #3b1152 0%, transparent 55%), var(--bg);}
+  .blob{position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; animation:drift 26s ease-in-out infinite alternate}
+  .blob.b1{width:420px;height:420px;background:#0ea5e9;top:-120px;left:-80px}
+  .blob.b2{width:380px;height:380px;background:#7c3aed;bottom:-140px;right:-60px;animation-delay:-8s}
+  .blob.b3{width:260px;height:260px;background:#059669;top:45%;left:55%;animation-delay:-16s;opacity:.35}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.15)}}
+
+  /* ─── الترويسة الزجاجية ─── */
+  header{
+    position:sticky; top:10px; z-index:50; margin:10px auto 0; max-width:1180px; width:calc(100% - 20px);
+    display:flex; align-items:center; gap:10px; padding:10px 14px;
+    background:var(--glass); border:1px solid var(--stroke); border-radius:20px;
+    backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5);
+    box-shadow:0 12px 40px rgba(0,0,0,.35);
+  }
+  .logo{display:flex; align-items:center; gap:10px; font-weight:900; font-size:20px; white-space:nowrap}
+  .logo .mark{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#e11d48,#7c3aed); box-shadow:0 6px 18px rgba(225,29,72,.45)}
+  .logo small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+  .spacer{flex:1}
+  .iconbtn{
+    width:44px;height:44px;border-radius:14px;border:1px solid var(--stroke); cursor:pointer;
+    background:var(--glass); color:var(--txt); display:grid; place-items:center;
+    transition:transform .35s var(--spring), background .25s;
+  }
+  .iconbtn:hover{transform:translateY(-2px) scale(1.06); background:var(--glass2)}
+  .iconbtn:active{transform:scale(.94)}
+  .iconbtn svg{width:21px;height:21px}
+
+  /* شريط البحث المنبثق */
+  .searchbar{
+    max-width:1180px; width:calc(100% - 20px); margin:0 auto; overflow:hidden;
+    max-height:0; opacity:0; transform:translateY(-8px) scale(.98);
+    transition:max-height .45s ease, opacity .35s, transform .45s var(--spring), margin .3s;
+  }
+  .searchbar.open{max-height:90px; opacity:1; transform:none; margin-top:10px}
+  .searchbar .inner{
+    display:flex; align-items:center; gap:10px; padding:12px 16px;
+    background:var(--glass); border:1px solid var(--stroke); border-radius:18px;
+    backdrop-filter:blur(18px) saturate(1.5); -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  }
+  .searchbar input{
+    flex:1; background:transparent; border:0; outline:0; color:var(--txt);
+    font-family:inherit; font-size:17px; font-weight:500;
+  }
+  .searchbar input::placeholder{color:var(--muted)}
+
+  /* ─── قائمة الأقسام: كرات زجاجية تنبثق أيقوناتها ─── */
+  .rail-wrap{max-width:1180px;margin:18px auto 4px;width:calc(100% - 20px)}
+  .rail{
+    display:flex; gap:14px; overflow-x:auto; padding:16px 6px 10px; scrollbar-width:none;
+    scroll-snap-type:x proximity;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  @media(min-width:900px){ .rail{flex-wrap:wrap; justify-content:center; overflow:visible} }
+  .orb{
+    scroll-snap-align:start; flex:0 0 auto; width:86px; cursor:pointer; text-align:center;
+    background:none;border:0;color:var(--txt); font-family:inherit;
+  }
+  .orb .ball{
+    width:72px;height:72px;margin:0 auto; border-radius:50%; position:relative;
+    display:grid; place-items:center;
+    background:var(--glass); border:1px solid var(--stroke);
+    backdrop-filter:blur(14px) saturate(1.4); -webkit-backdrop-filter:blur(14px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 10px 24px rgba(0,0,0,.35);
+    transition:transform .45s var(--spring), box-shadow .3s, border-color .3s;
+  }
+  .orb .ball::after{ /* لمعة زجاج */
+    content:""; position:absolute; top:7px; inset-inline-start:13px; width:26px; height:14px;
+    border-radius:50%; background:rgba(255,255,255,.35); filter:blur(4px); transform:rotate(-18deg);
+  }
+  .orb svg{width:34px;height:34px; color:var(--acc,#fff);
+    transition:transform .5s var(--spring), filter .3s; filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+  .orb .lbl{display:block; margin-top:8px; font-size:13px; font-weight:700; color:var(--muted); transition:color .25s}
+  .orb .cnt{display:inline-block; margin-top:2px; font-size:11px; color:var(--muted); opacity:.75}
+  /* النبثاق عند المرور/اللمس */
+  .orb:hover .ball, .orb:focus-visible .ball{transform:translateY(-4px)}
+  .orb:hover svg, .orb:focus-visible svg{transform:translateY(-7px) scale(1.28) rotate(-6deg)}
+  .orb:active .ball{transform:scale(.93)}
+  /* القسم المفعّل: الأيقونة بارزة خارج الكرة + توهّج */
+  .orb.active .ball{
+    border-color:var(--acc);
+    box-shadow:0 0 0 2px var(--acc), 0 14px 34px -6px var(--acc), inset 0 1px 0 rgba(255,255,255,.3);
+    transform:translateY(-3px);
+  }
+  .orb.active svg{transform:translateY(-9px) scale(1.35) rotate(-6deg)}
+  .orb.active .lbl{color:var(--txt)}
+
+  /* ─── شبكة القنوات ─── */
+  main{max-width:1180px; margin:8px auto 60px; width:calc(100% - 20px)}
+  .secttl{display:flex;align-items:baseline;gap:10px;margin:14px 2px 12px}
+  .secttl h2{font-size:21px;font-weight:800}
+  .secttl span{color:var(--muted);font-size:13px}
+  .grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  @media(max-width:520px){ .grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:9px} }
+  .card{
+    position:relative; overflow:hidden; cursor:pointer; text-align:start;
+    padding:16px 13px 13px; border-radius:18px; color:var(--txt); font-family:inherit;
+    background:var(--glass); border:1px solid var(--stroke);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    transition:transform .35s var(--spring), border-color .25s, background .25s;
+  }
+  .card:hover{transform:translateY(-5px); border-color:var(--acc); background:var(--glass2)}
+  .card:active{transform:scale(.97)}
+  .card .wm{
+    position:absolute; bottom:-16px; inset-inline-end:-10px; width:84px; height:84px;
+    color:var(--acc); opacity:.13; transform:rotate(10deg);
+    transition:transform .5s var(--spring), opacity .3s;
+  }
+  .card:hover .wm{transform:rotate(-8deg) scale(1.25) translateY(-6px); opacity:.3}
+  .card .nm{font-weight:800; font-size:15.5px; line-height:1.35; min-height:42px; position:relative}
+  .card .meta{display:flex; align-items:center; gap:6px; margin-top:9px; position:relative}
+  .chip{font-size:11px; font-weight:700; color:var(--acc); border:1px solid var(--acc);
+    padding:2px 8px; border-radius:99px; opacity:.9}
+  .card .play{
+    margin-inline-start:auto; width:28px;height:28px;border-radius:50%; display:grid;place-items:center;
+    background:var(--acc); color:#0b0f1a; transition:transform .35s var(--spring);
+  }
+  .card:hover .play{transform:scale(1.18)}
+  .card .play svg{width:13px;height:13px}
+  .empty{padding:50px 0;text-align:center;color:var(--muted);font-size:16px}
+
+  /* ─── المشغّل الزجاجي ─── */
+  .modal{position:fixed; inset:0; z-index:100; display:none; place-items:center; padding:14px;
+    background:rgba(3,6,12,.6); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
+  .modal.open{display:grid}
+  .player{
+    width:min(920px,100%); border-radius:24px; overflow:hidden;
+    background:rgba(16,22,38,.82); border:1px solid var(--stroke);
+    backdrop-filter:blur(24px) saturate(1.4); -webkit-backdrop-filter:blur(24px) saturate(1.4);
+    box-shadow:0 30px 80px rgba(0,0,0,.55); animation:pop .45s var(--spring);
+  }
+  @keyframes pop{from{transform:scale(.9) translateY(24px); opacity:0}}
+  .player header{position:static; margin:0; width:100%; max-width:none; border:0; border-radius:0;
+    background:transparent; backdrop-filter:none; box-shadow:none; padding:14px 16px}
+  .player h3{font-size:18px;font-weight:800}
+  .screen{aspect-ratio:16/9; background:#000; position:relative}
+  .screen video,.screen iframe{width:100%;height:100%;border:0;display:block}
+  .servers{display:flex; flex-wrap:wrap; gap:8px; padding:13px 16px 17px}
+  .srv{
+    cursor:pointer; font-family:inherit; font-weight:700; font-size:13.5px; color:var(--txt);
+    padding:8px 14px; border-radius:99px; background:var(--glass); border:1px solid var(--stroke);
+    transition:all .25s;
+  }
+  .srv:hover{background:var(--glass2)}
+  .srv.on{background:#e11d48; border-color:#e11d48; color:#fff}
+  .note{padding:0 16px 14px; color:var(--muted); font-size:12.5px}
+  footer{max-width:1180px;margin:0 auto 26px;width:calc(100% - 20px);text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<header>
+  <div class="logo">
+    <span class="mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 5.5v13l13-6.5-13-6.5Z" fill="#fff"/></svg>
+    </span>
+    <span>PITA DZ TV<small>معاينة التصميم الزجاجي الجديد</small></span>
+  </div>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="searchBtn" aria-label="بحث">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+  </button>
+</header>
+
+<div class="searchbar" id="searchbar">
+  <div class="inner">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <input id="searchInput" type="search" placeholder="ابحث عن قناة… (مثال: Bein، الجزيرة، MBC)">
+  </div>
+</div>
+
+<nav class="rail-wrap"><div class="rail" id="rail"></div></nav>
+
+<main>
+  <div class="secttl"><h2 id="secTitle">كل القنوات</h2><span id="secCount"></span></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">لا نتائج مطابقة — جرّب كلمة أخرى 🔍</div>
+</main>
+
+<footer>PITA DZ TV — تصميم زجاجي تفاعلي · يعمل على الهاتف والحاسوب · هذه صفحة معاينة لا تؤثر على الموقع الحالي</footer>
+
+<div class="modal" id="modal">
+  <div class="player">
+    <header>
+      <h3 id="pTitle">قناة</h3>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="closeBtn" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="screen" id="screen"></div>
+    <div class="servers" id="servers"></div>
+    <div class="note">إن لم يعمل سيرفر جرّب سيرفرًا آخر من القائمة.</div>
+  </div>
+</div>
+
+<script src="channels.js"></script>
+<script>
+"use strict";
+const PROXY = "https://pita-proxy.khaled26101992.workers.dev/";
+
+/* أيقونات SVG لكل قسم */
+const ICONS = {
+  ball:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7l3.2 2.3-1.2 3.8h-4L8.8 9.3 12 7Z" fill="currentColor" stroke="none"/><path d="M12 3v4M19.5 9.5l-4.3-.2M17 18l-3-4.9M7 18l3-4.9M4.5 9.5l4.3-.2"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8 20h8M10 17h4l.5 3h-5L10 17Z"/></svg>',
+  news:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5Z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 8h7M7 11.5h7M7 15h4"/></svg>',
+  smile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><circle cx="9" cy="9.5" r=".4" fill="currentColor"/><circle cx="15" cy="9.5" r=".4" fill="currentColor"/></svg>',
+  crescent:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/><path d="M17.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7Z" fill="currentColor" stroke="none"/></svg>',
+  rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3c3 1.8 4.5 5 4.5 8.5l-2.3 2.3h-4.4L7.5 11.5C7.5 8 9 4.8 12 3Z"/><circle cx="12" cy="9" r="1.8"/><path d="M7.5 12.5 5 17l2.5-.8M16.5 12.5 19 17l-2.5-.8M10.5 16.5c.3 1.5.8 2.7 1.5 4 .7-1.3 1.2-2.5 1.5-4"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg>',
+  pyramid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4 21 20H3L12 4Z"/><path d="M12 4v16M12 12l4.5 8"/></svg>',
+  palm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 21c0-4 0-7 1-10"/><path d="M13 11c-2-3-5-4-8-3 2 2 4 3 8 3ZM13 11c0-3.5 1.5-6 4-7 0 3-1 5.5-4 7ZM13 11c2.5-2.5 6-3 8-1.5-1.8 2-4.5 2.5-8 1.5ZM13 11c-1-3.5-3.5-5.5-6.5-6C7 8 9 10 13 11Z"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+  dove:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c-3 0-5.5 1-7.5 3C10 6.5 7.5 6 5 6.5c1 1.5 2.5 2.5 4.5 3C7 11 5.5 13.5 5 17l-1.5 3L7 18.5c4 .8 8-1 10.5-4.5C19.5 11 20 8 20 5Z"/><circle cx="16.5" cy="8" r=".4" fill="currentColor"/></svg>'
+};
+
+const GROUPS = [
+  {id:"all",          lbl:"الكل",          icon:"grid",     acc:"#fb7185"},
+  {id:"sports",       lbl:"الرياضة",       icon:"ball",     acc:"#22c55e"},
+  {id:"sports_other", lbl:"رياضة متنوعة",  icon:"trophy",   acc:"#a3e635"},
+  {id:"sports_fr",    lbl:"رياضة فرنسية",  icon:"ball",     acc:"#38bdf8"},
+  {id:"news",         lbl:"الأخبار",       icon:"news",     acc:"#f59e0b"},
+  {id:"egyptian",     lbl:"مصرية",         icon:"pyramid",  acc:"#eab308"},
+  {id:"saudi",        lbl:"سعودية",        icon:"palm",     acc:"#10b981"},
+  {id:"iraqi",        lbl:"عراقية",        icon:"flag",     acc:"#ef4444"},
+  {id:"algerian",     lbl:"جزائرية",       icon:"flag",     acc:"#16a34a"},
+  {id:"moroccan",     lbl:"مغربية",        icon:"flag",     acc:"#dc2626"},
+  {id:"tunisian",     lbl:"تونسية",        icon:"flag",     acc:"#e11d48"},
+  {id:"palestinian",  lbl:"فلسطينية",      icon:"dove",     acc:"#059669"},
+  {id:"kids",         lbl:"أطفال",         icon:"smile",    acc:"#ec4899"},
+  {id:"islamic",      lbl:"إسلامية",       icon:"crescent", acc:"#14b8a6"},
+  {id:"docs",         lbl:"وثائقي",        icon:"rocket",   acc:"#8b5cf6"},
+  {id:"french",       lbl:"فرنسية",        icon:"globe",    acc:"#6366f1"}
+];
+const gmeta = id => GROUPS.find(g => g.id === id) || {lbl:id, icon:"globe", acc:"#94a3b8"};
+
+/* عيّنة احتياطية إن فُتح الملف وحده بلا channels.js بجانبه */
+const SAMPLE = [
+  {name:"Bein Sport 1", groups:["sports"], servers:[{name:"Server 1", url:"https://pita-proxy.khaled26101992.workers.dev/?u=http://fgadsfadsfadsfdsf.servequake.com/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type:"hls"}]},
+  {name:"Alkass 1", url:"{proxy}?r=alkass1", type:"hls", groups:["sports"]},
+  {name:"ASO SPORT", url:"https://pita-proxy.khaled26101992.workers.dev/?u=http://fgadsfadsfadsfdsf.servequake.com/live/ku/ku/unit/aso_sport/tracks-v1a1/mono.ts.m3u8", type:"hls", groups:["sports"]},
+  {name:"الجزيرة", url:"https://live-hls-web-aja-fa.getaj.net/AJA/05.m3u8", type:"hls", groups:["news"]}
+];
+let ALL = [];
+try { if (Array.isArray(window.CHANNELS) && window.CHANNELS.length) ALL = window.CHANNELS; } catch(e){}
+if (!ALL.length) ALL = SAMPLE;
+
+let curGroup = "all", curQuery = "";
+const rail = document.getElementById("rail"), grid = document.getElementById("grid");
+
+function countFor(id){ return id === "all" ? ALL.length : ALL.filter(c => (c.groups||[]).includes(id)).length; }
+
+rail.innerHTML = GROUPS.filter(g => countFor(g.id) > 0).map(g =>
+  `<button class="orb ${g.id===curGroup?'active':''}" data-g="${g.id}" style="--acc:${g.acc}" aria-label="${g.lbl}">
+     <span class="ball">${ICONS[g.icon]}</span>
+     <span class="lbl">${g.lbl}</span>
+     <span class="cnt">${countFor(g.id)} قناة</span>
+   </button>`).join("");
+
+rail.addEventListener("click", e => {
+  const b = e.target.closest(".orb"); if (!b) return;
+  curGroup = b.dataset.g;
+  rail.querySelectorAll(".orb").forEach(o => o.classList.toggle("active", o === b));
+  render();
+});
+
+function visible(){
+  return ALL.filter(c => {
+    const okG = curGroup === "all" || (c.groups || []).includes(curGroup);
+    const okQ = !curQuery || (c.name + " " + (c.title||"")).toLowerCase().includes(curQuery);
+    return okG && okQ;
+  });
+}
+
+function render(){
+  const list = visible();
+  const g = gmeta(curGroup);
+  document.getElementById("secTitle").textContent = curQuery ? "نتائج البحث" : (curGroup === "all" ? "كل القنوات" : g.lbl);
+  document.getElementById("secCount").textContent = list.length + " قناة";
+  document.getElementById("empty").style.display = list.length ? "none" : "block";
+  grid.innerHTML = list.map((c, i) => {
+    const m = gmeta((c.groups || ["all"])[0]);
+    return `<button class="card" data-i="${ALL.indexOf(c)}" style="--acc:${m.acc}">
+      <span class="wm">${ICONS[m.icon]}</span>
+      <div class="nm">${c.name}</div>
+      <div class="meta"><span class="chip">${m.lbl}</span>
+      <span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></span></div>
+    </button>`;
+  }).join("");
+}
+grid.addEventListener("click", e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  openPlayer(ALL[+card.dataset.i]);
+});
+
+/* البحث المنبثق */
+const searchbar = document.getElementById("searchbar"), sInput = document.getElementById("searchInput");
+document.getElementById("searchBtn").addEventListener("click", () => {
+  searchbar.classList.toggle("open");
+  if (searchbar.classList.contains("open")) setTimeout(() => sInput.focus(), 180);
+  else { curQuery = ""; sInput.value = ""; render(); }
+});
+sInput.addEventListener("input", () => { curQuery = sInput.value.trim().toLowerCase(); render(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePlayer(); });
+
+/* ─── المشغّل ─── */
+const modal = document.getElementById("modal"), screen = document.getElementById("screen"),
+      srvBox = document.getElementById("servers");
+let hls = null, mpegts = null;
+
+function resolve(u){ return (u || "").replace("{proxy}", PROXY); }
+function serversOf(c){
+  if (Array.isArray(c.servers) && c.servers.length)
+    return c.servers.filter(s => s && s.url).map(s => ({name: s.name || "Server", url: resolve(s.url), type: s.type || "hls"}));
+  if (c.url) return [{name: "Server 1", url: resolve(c.url), type: c.type || "hls"}];
+  return [];
+}
+function stopPlayback(){
+  if (hls) { try { hls.destroy(); } catch(e){} hls = null; }
+  if (mpegts) { try { mpegts.unload(); mpegts.detachMediaElement(); mpegts.destroy(); } catch(e){} mpegts = null; }
+  screen.innerHTML = "";
+}
+function playSrv(s){
+  stopPlayback();
+  srvBox.querySelectorAll(".srv").forEach(b => b.classList.toggle("on", b.dataset.u === s.url));
+  if (s.type === "iframe" || s.type === "open" || s.type === "capture") {
+    screen.innerHTML = `<iframe src="${s.url}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+    return;
+  }
+  const v = document.createElement("video");
+  v.controls = true; v.autoplay = true; v.playsInline = true;
+  screen.appendChild(v);
+  if (s.type === "ts" && window.mpegts && mpegts.isSupported()) {
+    mpegts = mpegts.createPlayer({type: "mpegts", isLive: true, url: s.url});
+    mpegts.attachMediaElement(v); mpegts.load(); mpegts.play();
+  } else if (window.Hls && Hls.isSupported() && !v.canPlayType("application/vnd.apple.mpegurl")) {
+    hls = new Hls({maxBufferLength: 30});
+    hls.loadSource(s.url); hls.attachMedia(v);
+  } else {
+    v.src = s.url;
+  }
+  v.play().catch(() => {});
+}
+function openPlayer(c){
+  if (!c) return;
+  const srvs = serversOf(c);
+  document.getElementById("pTitle").textContent = c.title || c.name;
+  srvBox.innerHTML = srvs.map(s =>
+    `<button class="srv" data-u="${s.url.replace(/"/g, "&quot;")}">${s.name}</button>`).join("");
+  srvBox.querySelectorAll(".srv").forEach((b, i) => b.addEventListener("click", () => playSrv(srvs[i])));
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (srvs.length) playSrv(srvs[0]);
+}
+function closePlayer(){
+  modal.classList.remove("open");
+  document.body.style.overflow = "";
+  stopPlayback();
+}
+document.getElementById("closeBtn").addEventListener("click", closePlayer);
+modal.addEventListener("click", e => { if (e.target === modal) closePlayer(); });
+
+render();
+</script>
+</body>
+</html>
