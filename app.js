@@ -1253,12 +1253,11 @@
         playerDiv.remove(); // Remove the div so iframe takes space
 
         const iframe = document.createElement('iframe');
-        // منع نوافذ alert/confirm/prompt الصادرة من صفحات elahmad المضمّنة،
-        // مع السماح للصفحة بتشغيل JavaScript وإرسال النماذج واستخدام ملفات الارتباط.
-        // لا نضيف allow-modals عمدًا حتى لا تظهر نافذة "error" المنبثقة.
-        if (isElahmadPage(url)) {
-          iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation');
-        }
+        // صفحات elahmad: لا نضع sandbox إطلاقًا — سكربت unsandbox في صفحة المصدر
+        // يكتشف وجود خاصية sandbox على وسم الـ iframe ويعرض نافذة تحذير
+        // "The sandbox attribute is not allowed on the <iframe> tag" عند كل تشغيل،
+        // وبعض صفحاتهم قد ترفض إكمال التشغيل داخل إطار مقيّد.
+        // الثمن المقبول: قد تظهر نوافذ/إعلانات صفحة المصدر نفسها كما في موقعهم الأصلي.
         iframe.src = url;
         iframe.allow = 'autoplay; fullscreen; picture-in-picture';
         iframe.allowFullscreen = true;
