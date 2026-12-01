@@ -494,7 +494,7 @@ var CHANNELS = [
   { name: "الشارقة الرياضية", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=al_sharjah_sport1", type: "open", groups: ["sports"], icon: "futbol" },
   { name: "الشارقة الرياضية 2", url: "https://www.elahmad.ru/tv/watchtv.php?id=al_sharjah_sport2", type: "open", groups: ["sports"], icon: "futbol" },
 
-  // ───────── رياضة فرنسية ───────── 
+  // ───────── رياضة أجنبية أخرى ─────────
   { name: "L'Equipe", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "BEIN SPORT 1 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/50.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "BEIN SPORT 2 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/27.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
@@ -509,32 +509,6 @@ var CHANNELS = [
   { name: "Eurosport 1 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/58.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "Eurosport 2 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/40.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   
-  // ───────── رياضة أجنبية أخرى ─────────
-  { name: "Canal+ Sport HD PL", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://sewv654wfcsdwfi87fwvgbngh.siauliairsavlt.pw/iptv/5KLVA2TCEWQTMK/6098/index.m3u8", groups: ["sports_other"], icon: "futbol" },
-  { name: "beIN Sports ENG 1", title: "beIN Sports ENG 1 (720p)", url: "https://bein-xtra-bein.amagi.tv/playlistR720P.m3u8", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + SPORT 2HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSPORT2HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + SPORT 3 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSPORT3HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + SPORT 4 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSPORT4HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + SPORT 5 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSPORT5HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + Sport 6 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSport6HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + Sport 7 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSport7HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "CANAL + Sport 8 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=CANAL%2BSport8HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "NOVA SPORT 1 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=NOVASPORT1HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "NOVA SPORT 2 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=NOVASPORT2HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "NOVA SPORT 3 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=NOVASPORT3HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "NOVA SPORT 4 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=NOVASPORT4HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "NOVA SPORT 5 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=NOVASPORT5HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  { name: "NOVA SPORT 6 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?c=NOVASPORT6HD", type: "ts", groups: ["sports_other"], icon: "futbol" },
-  // برتغالية
-  { name: "ELEVEN SPORTS 1 PT", title: "PT: ELEVEN SPORTS 1 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/537.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "ELEVEN SPORTS 2 PT", title: "PT: ELEVEN SPORTS 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/539.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "ELEVEN SPORTS 3 PT", title: "PT: ELEVEN SPORTS 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/6188.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "SPORT TV 1 PT", title: "PT: SPORT TV 1 FULL HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/542.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "SPORT TV 2 PT", title: "PT: SPORT TV 2 FULL HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/545.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "SPORT TV 3 PT", title: "PT: SPORT TV 3 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/7226.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "SPORT TV 4 PT", title: "PT: SPORT TV 4 FULL HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/6225.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-  { name: "SPORT TV 5 PT", title: "PT: SPORT TV 5 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/7225.m3u8", type: "hls", groups: ["sports_other"], icon: "futbol" },
-
   // ───────── إسلامية ─────────
   { name: "القرآن الكريم", url: "https://www.elahmad.ru/tv/watchtv.php?id=qoran_tv", type: "open", groups: ["islamic"], icon: "quran" },
   { name: "السنة النبوية", url: "https://www.youtube.com/embed/live_stream?channel=UCROKYPep-UuODNwyipe6JMw&autoplay=1", groups: ["islamic"], icon: "mosque" },
