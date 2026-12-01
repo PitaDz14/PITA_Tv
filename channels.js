@@ -74,7 +74,11 @@ var CHANNELS = [
       { name: "Server 1", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=arryadia1", type: "open" }
     ] },
   // ───────── قنوات مصرية ─────────
-  { name: "MBC Masr", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=mbc_masr", type: "open", groups: ["egyptian"] },
+  { name: "MBC Masr", groups: ["egyptian"] ,
+    servers: [
+      { name: "Server 0", url: "https://shd-gcp-live.lg.mncdn.com/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=mbc_masr", type: "open", type: "iframe" }
+    ] },
   { name: "MBC Masr 2", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=mbc_masr2", type: "open", groups: ["egyptian"] },
   { name: "MBC Masr Drama", url: "https://www.elahmad.ru/tv/radiant.php?id=mbc_masr_drama", type: "open", groups: ["egyptian"], icon: "theater-masks" },
   { name: "On Time Sports 1", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=on_time_sports1", type: "open", groups: ["egyptian"], icon: "futbol" },
