@@ -552,5 +552,5 @@ var CHANNELS = [
   { name: "جيم", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=jscc1", type: "open", groups: ["kids"], icon: "gamepad" },
   { name: "طيور الجنة", url: "https://www.elahmad.ru/tv/radiant.php?id=toyoraljanah", type: "open", groups: ["kids"], icon: "dove" },
   { name: "المجد", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=majid_tv", type: "open", groups: ["kids"], icon: "moon" },
-  { name: "Amou Yazid TV", url: "http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8", groups: ["kids"], icon: "smile" },
+  { name: "Amou Yazid TV", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8", groups: ["kids"], icon: "smile" },
 ];
