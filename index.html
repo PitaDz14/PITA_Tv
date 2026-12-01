@@ -24,7 +24,7 @@
   <!-- مشغّل HLS: vendor/hls.min.js (يُحمَّل عند أول تشغيل من app.js) -->
   <link rel="prefetch" href="vendor/hls.min.js?v=1.7.4" as="script">
 
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 
 <body>
@@ -206,22 +206,18 @@
     </div>
   </footer>
 
-  <!-- شريط أقسام الموبايل -->
+  <!-- شريط أقسام الموبايل: رصيف زجاجي قابل للسحب يضم كل الأقسام -->
   <nav class="bottom-nav" id="bottomNav" aria-label="تنقل سريع">
     <button type="button" class="bn-item active" data-cat="home" onclick="filterCategory('home')"><i class="fas fa-home"></i><span>رئيسية</span></button>
+    <button type="button" class="bn-item bn-icon-only" data-cat="matches" onclick="filterCategory('matches')" aria-label="جدول مباريات اليوم" title="جدول مباريات اليوم"><i class="fas fa-calendar-days"></i></button>
     <button type="button" class="bn-item" data-cat="sports" onclick="filterCategory('sports')"><i class="fas fa-futbol"></i><span>رياضة</span></button>
     <button type="button" class="bn-item" data-cat="news" onclick="filterCategory('news')"><i class="fas fa-newspaper"></i><span>أخبار</span></button>
     <button type="button" class="bn-item" data-cat="favs" onclick="filterCategory('favs')"><i class="fas fa-heart"></i><span>مفضلة</span></button>
-    <button type="button" class="bn-item" data-cat="more" id="moreNavBtn"><i class="fas fa-ellipsis-h"></i><span>المزيد</span></button>
+    <button type="button" class="bn-item" data-cat="general" onclick="filterCategory('general')"><i class="fas fa-tv"></i><span>عامة</span></button>
+    <button type="button" class="bn-item" data-cat="islamic" onclick="filterCategory('islamic')"><i class="fas fa-mosque"></i><span>إسلامية</span></button>
+    <button type="button" class="bn-item" data-cat="docs" onclick="filterCategory('docs')"><i class="fas fa-film"></i><span>وثائقية</span></button>
+    <button type="button" class="bn-item" data-cat="kids" onclick="filterCategory('kids')"><i class="fas fa-child"></i><span>أطفال</span></button>
   </nav>
-  <div class="more-sheet" id="moreSheet" hidden>
-    <button type="button" onclick="filterCategory('matches');closeMore()">جدول مباريات اليوم</button>
-    <button type="button" onclick="filterCategory('general');closeMore()">قنوات عامة</button>
-    <button type="button" onclick="filterCategory('islamic');closeMore()">إسلامية</button>
-    <button type="button" onclick="filterCategory('docs');closeMore()">وثائقية</button>
-    <button type="button" onclick="filterCategory('kids');closeMore()">أطفال</button>
-    <button type="button" class="sheet-cancel" onclick="closeMore()">إغلاق</button>
-  </div>
 
   <!-- مشغّل المسرح -->
   <div class="modal-overlay" id="videoModal">
@@ -265,7 +261,7 @@
     });
   </script>
   <script src="channels.js?v=4"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 
 </html>
