@@ -501,8 +501,8 @@ var CHANNELS = [
   // ───────── رياضة أجنبية أخرى ─────────
   { name: "L'Equipe", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "BEIN SPORT 1 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://ua.online24.pm/play/1101/747C36CA0A3B034/video.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "BEIN SPORT 2 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/27.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "BEIN SPORT 3 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/28.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "BEIN SPORT 2 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://ua.online24.pm/play/1102/747C36CA0A3B034/video.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "BEIN SPORT 3 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://ua.online24.pm/play/1103/747C36CA0A3B034/video.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "CANAL+ SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/31.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "CANAL+ SPORT 360", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/24.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "CANAL+ FOOT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/32.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
