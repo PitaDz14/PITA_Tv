@@ -153,11 +153,15 @@
     }
 
     function syncBottomNav(catId) {
-      const map = { home: 'home', sports: 'sports', news: 'news', favs: 'favs' };
-      const key = map[catId] || 'more';
+      var activeBtn = null;
       document.querySelectorAll('#bottomNav .bn-item').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-cat') === key);
+        var on = b.getAttribute('data-cat') === catId;
+        b.classList.toggle('active', on);
+        if (on) activeBtn = b;
       });
+      if (activeBtn) {
+        try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) { /* ignore */ }
+      }
     }
 
     function closeMore() {
