@@ -1516,3 +1516,44 @@
   var si = $("#searchInput");
   if (si) { si.setAttribute("enterkeyhint", "search"); si.addEventListener("input", function () { document.body.classList.toggle("searching", si.value.length > 0); }); }
 })();
+
+// ===== Navigation Tabs V10: حبة زجاجية منزلقة لشريط الأقسام العلوي =====
+(function () {
+  function initNavPill() {
+    var nav = document.getElementById('topNav');
+    if (!nav) return;
+    var pill = document.createElement('span');
+    pill.className = 'nav-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(pill, nav.firstChild);
+    var raf = 0;
+    function place() {
+      var btn = nav.querySelector('.nav-btn.active');
+      if (!btn || !btn.offsetWidth) { pill.style.opacity = '0'; return; }
+      pill.style.top = btn.offsetTop + 'px';
+      pill.style.left = btn.offsetLeft + 'px';
+      pill.style.width = btn.offsetWidth + 'px';
+      pill.style.height = btn.offsetHeight + 'px';
+      pill.style.opacity = '1';
+    }
+    function schedule(scroll) {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () {
+        place();
+        if (scroll) {
+          var btn = nav.querySelector('.nav-btn.active');
+          if (btn) { try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) { /* ignore */ } }
+        }
+      });
+    }
+    new MutationObserver(function () { schedule(true); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', function () { schedule(false); });
+    window.addEventListener('load', function () { schedule(false); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { schedule(false); });
+    schedule(false);
+    setTimeout(function () { schedule(false); }, 300);
+    setTimeout(function () { schedule(false); }, 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNavPill);
+  else initNavPill();
+})();
