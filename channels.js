@@ -493,7 +493,11 @@ var CHANNELS = [
       { name: "Server 3", url: "https://912acsss8af382.sirtv.top/playerv5.php?match=4858305&key=9f39972b67d6ce22189507d008acwc26", type: "iframe" }
     ] },
   { name: "MBC_ACTION", url: "http://149.100.11.252:8000/play/a029/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
-  { name: "AD SPORT 1 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a00p/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "Server 0", url: "https://nazqm3.blogspot.com/p/1.html", type: "iframe" },
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a00p/index.m3u8", type: "hls" }
+    ] },
   { name: "AD SPORT 2 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a00q/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "الشارقة الرياضية", url: "https://www.elahmad.ru/tv/mobiletv/glarb.php?id=al_sharjah_sport1", type: "open", groups: ["sports"], icon: "futbol" },
   { name: "الشارقة الرياضية 2", url: "https://www.elahmad.ru/tv/watchtv.php?id=al_sharjah_sport2", type: "open", groups: ["sports"], icon: "futbol" },
