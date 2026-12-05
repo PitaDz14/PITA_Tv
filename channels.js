@@ -285,7 +285,7 @@ var CHANNELS = [
   // ───────── رياضة ─────────
   { name: "Bein Sport News", groups: ["sports"], icon: "futbol",
        servers: [
-      { name: "Server 0", url: "https://www.tiktok.com/@beinsports/live?enter_from_merge=others_homepage&enter_method=video_live_cell", type: "iframe" },
+      { name: "Server 0", url: "https://pull-flv-f1-sg01.tiktokcdn.com/game/stream-2138154711815815252_sd5.flv?_session_id=048-20261206014539882D9CE7A9D4ED8333B6.1796360957787&_webnoredir=1&abr_pts=-2800&expire=1797702339&sign=2a25f41a66a61f8210dd52f8651c206d" },
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212312", type: "ts" },
     ] },
   { name: "Bein Sport Global", groups: ["sports"], icon: "futbol",
