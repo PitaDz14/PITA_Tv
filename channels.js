@@ -403,7 +403,7 @@ var CHANNELS = [
     ] },
   { name: "Sport 3", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://df11.mp4.ir/video/2026/11/321750-569311593/m3u8/360p/out.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://dzfwdsyttejhrryw4t.freedynamicdns.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport3", type: "iframe" }
     ] },
   { name: "Sport 4", groups: ["sports"], icon: "futbol",
