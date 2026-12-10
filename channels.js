@@ -278,7 +278,11 @@ var CHANNELS = [
   { name: "Al Ghad TV", url: "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8", groups: ["news"], icon: "globe" },
   { name: "RT روسيا اليوم", url: "https://rt-arb.rttv.com/live/rtarab/playlist_4500Kb.m3u8", groups: ["news"], icon: "globe" },
   { name: "Al Mayadeen", title: "Almayadeen", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8", groups: ["news"], icon: "globe" },
-  { name: "المنار", title: "قناة المنار", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmanartv3&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1&bare=1", type: "iframe", groups: ["news"], icon: "globe" },
+  { name: "المنار", title: "قناة المنار", groups: ["news"], icon: "globe" ,
+    servers: [
+      { name: "Server 1", url: "https://games1.elahmad.store/tv25_www_elahmad._almanar/tracks-v1a1/mono.m3u8?token=19d5997f8b5baa973ef29ea2d412f753c8926c17-33e3db15440d2d13e6d2b0bfe0ed27d6-1796936630-1796934830", type: "hls" },
+      { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmanartv3&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1&bare=1", type: "iframe" }
+    ] },
   { name: "الحوار", title: "قناة الحوار", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://neorcqds.top:8080/7781759064930352/c5d40cbdf4d5/52815", type: "ts", groups: ["news"], icon: "globe" },
   { name: "التلفزيون العربي", title: "Alaraby TV", groups: ["news"], icon: "globe" ,
     servers: [
