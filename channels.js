@@ -388,6 +388,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 10", groups: ["sports"], icon: "futbol",
     servers: [
+      { name: "Server 0", url: "https://reportswop.net/e/5sctwxzk79won" },
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       //{ name: "Server 4", url: "https://matchora.to/embed/channel/1660393", type: "iframe" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660394", type: "iframe" },
