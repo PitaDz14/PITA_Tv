@@ -1,0 +1,60 @@
+name: Update Alwan streams (channels.js)
+
+# قنوات Alwan (ALWAN SPORT 1-8 + AVA + NRT + FALCON EYE 1-3 + Thamanya 1-3)
+# المصدر دائمًا: https://alwanlive.stream/app.js?v=20261009-PREMIUM
+# السكربت يفحص كل مرشّح «كما سيُشغَّل على موقعنا» ولا يكتب إلا رابطًا سليمًا،
+# وإن ماتت كل مرشّحات قناة يبقى رابطها القديم في channels.js كما هو.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "مفاتيح قنوات محددة (اختياري): alwan1..alwan8,ava,nrt,falcon1..3,thamania1..3"
+        type: string
+        default: ""
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-alwan
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Extract + verify + update channels.js
+        run: |
+          args=""
+          if [ -n "${{ inputs.only }}" ]; then args="--only ${{ inputs.only }}"; fi
+          python scripts/update_alwan.py $args
+
+      - name: Commit changed files
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add channels.js streams/sport1.json streams/sport2.json streams/sport3.json streams/sport4.json streams/sport5.json streams/sport6.json streams/sport7.json streams/sport8.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "تحديث روابط قنوات Alwan (آلي)"
+          git reset --hard HEAD
+          for i in 1 2 3 4 5; do
+            git fetch origin "$REF"
+            if git rebase -X theirs "origin/$REF" && git push origin "HEAD:$REF"; then exit 0; fi
+            git rebase --abort || true
+            sleep $((i * 3))
+          done
+          exit 1

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مشاهدة — نافذة العرض فقط</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden}
+  #stage{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+  video,iframe{width:100%;height:100%;border:0;background:#000;object-fit:contain}
+  /* شريط صغير فقط: اسم القناة + سيرفرات + ملء الشاشة. أخفه بـ ?bare=1 */
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.85));font-size:13px}
+  #bar .live{background:#e32643;border-radius:4px;padding:3px 8px;font-weight:800;font-size:11px;letter-spacing:.5px}
+  #bar .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bar .sp{flex:1}
+  #bar button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;
+    border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px}
+  #bar button.on{background:#fff;color:#000;border-color:#fff;font-weight:800}
+  #msg{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:20;
+    background:rgba(0,0,0,.85);font-size:15px;line-height:1.9}
+  #msg.show{display:grid}
+  #msg small{display:block;color:#9fb3c8;font-size:12px;direction:ltr;word-break:break-all}
+  body.bare #bar{display:none}
+</style>
+<link rel="stylesheet" href="player-theme.css?v=1">
+</head>
+<body class="pita-player">
+<div id="stage"></div>
+<div id="bar">
+  <span class="live">● LIVE</span><span class="name" id="name">…</span>
+  <span class="sp"></span><span id="servers"></span>
+  <button id="fs" type="button">⛶ ملء الشاشة</button>
+</div>
+<div id="msg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var PROXY = "https://pita-proxy.khaled26101992.workers.dev/";
+  var ALWAN  = "https://alwanlive.stream/";
+  var q = new URLSearchParams(location.search);
+  var live   = parseInt(q.get("live") || q.get("channel") || "1", 10) || 1;
+  var server = parseInt(q.get("server") || "1", 10) || 1;
+  if (q.get("bare") === "1") document.body.classList.add("bare");
+  var stage = document.getElementById("stage"),
+      nameEl = document.getElementById("name"),
+      serversEl = document.getElementById("servers"),
+      msgEl = document.getElementById("msg"),
+      hls = null, tried = {};
+
+  document.getElementById("fs").onclick = function(){
+    var el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen();
+  };
+  function showMsg(html){ msgEl.innerHTML = html; msgEl.classList.add("show"); }
+  function hideMsg(){ msgEl.classList.remove("show"); }
+
+  // نسخة احتياطية من 2026-12-07 (app.js?v=20261205-YOUTUBE34) — تُستعمل فقط إن تعذّر جلب النسخة الحيّة.
+  // روابط snowy-sky ثابتة الشكل (…/1.m3u8 …/21.m3u8) والوسيط نفسه يحلّها لحظياً، فتبقى صالحة.
+  var FALLBACK_SERVERS = {
+    1:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/1.m3u8","https://183.giatvcdn.com/giatv/giatv-yusfstorea2/yusfstorea2/chunks.m3u8","https://183.bozztv.com/giatv/giatv-avasoport/avasoport/playlist.m3u8","https://lbgo.bozztv.com/ssh101/ssh101/yusfstorenrtspo/chunks.m3u8?lb_backend_hint=6"],
+    2:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/2.m3u8","https://lbgo.bozztv.com/ssh101/ssh101/avasport123/chunks.m3u8","https://blcco.linkip.org/live/3460_.m3u8"],
+    3:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/3.m3u8","https://lbgo.bozztv.com/ssh101/ssh101/alwan3websitealwanlive2/chunks.m3u8"],
+    4:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/4.m3u8","https://lbgo.bozztv.com/ssh101/ssh101/alwan4websitealwanlive2/chunks.m3u8"],
+    5:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/5.m3u8","https://lbgo.bozztv.com/ssh101/ssh101/alwan5websitealwanlive5/chunks.m3u8"],
+    6:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/6.m3u8","https://lbgo.bozztv.com/ssh101/ssh101/alwan6websitealwanlive6/chunks.m3u8"],
+    7:["https://hugh.cdn.rumble.cloud/live/v0xi25uh/live-hls/te7b-tia8/chunklist_i0.m3u8"],
+    8:["https://hugh.cdn.rumble.cloud/live/v0xi25uh/live-hls/te7b-tia8/chunklist_i0.m3u8"],
+    9:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/9.m3u8"],
+    11:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/15.m3u8"],
+    12:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/10.m3u8"],
+    14:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/13.m3u8"],
+    15:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/14.m3u8"],
+    16:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/16.m3u8"],
+    17:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/17.m3u8"],
+    18:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/18.m3u8"],
+    19:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/19.m3u8"],
+    21:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/12.m3u8"],
+    22:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/11.m3u8"],
+    23:["https://hugh.cdn.rumble.cloud/live/hd37fm8g/live-hls/oa1r-a82i/chunklist_i0_DVR.m3u8"],
+    24:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/20.m3u8"],
+    25:["https://snowy-sky-c69b.emana-ahmad11-eeb.workers.dev/21.m3u8"]
+  };
+  var FALLBACK_NAMES = {1:"ALWAN SPORT 1",2:"ALWAN SPORT 2",3:"ALWAN SPORT 3",4:"ALWAN SPORT 4",5:"ALWAN SPORT 5",6:"ALWAN SPORT 6",7:"ALWAN SPORT 7",8:"ALWAN SPORT 8",9:"AVA SPORT 2",11:"AVA SPORT",12:"NRT SPORT",14:"FALCON EYE 1",15:"FALCON EYE 2",16:"FALCON EYE 3",17:"Thamanya 1",18:"Thamanya 2",19:"Thamanya 3",21:"Alkass 1",22:"Alkass 2",23:"Alkass 3",24:"Abu Dhabi Sports 1 HD",25:"Abu Dhabi Sports 2 HD"};
+
+  function parseAlwanJS(text){
+    var chM = text.match(/const\s+channels\s*=\s*(\[[\s\S]*?\n\]);/);
+    var svM = text.match(/const\s+channelServers\s*=\s*(\{[\s\S]*?\n\});/);
+    if (!chM || !svM) return null;
+    return { channels: (new Function("return " + chM[1]))(),
+             servers:  (new Function("return " + svM[1]))() };
+  }
+
+  // جلب app.js الحي عبر وسيطك (مباشرة من alwanlive.stream يمنعه CORS، وعبر الوسيط يعمل).
+  // نكتشف اسم الإصدار من الصفحة الرئيسية أولاً حتى لا نثبّت v= قديماً.
+  async function loadAlwan(){
+    try {
+      var home = await (await fetch(PROXY + "?u=" + encodeURIComponent(ALWAN), {cache:"no-store"})).text();
+      var m = home.match(/app\.js\?v=[^"'\s&]+|app\.js[^"'\s]*/);
+      var appUrl = ALWAN + (m ? m[0] : "app.js");
+      var js = await (await fetch(PROXY + "?u=" + encodeURIComponent(appUrl), {cache:"no-store"})).text();
+      return parseAlwanJS(js);
+    } catch(e){ return null; }
+  }
+
+  function proxied(raw){
+    // الوسيط يرسل Referer: https://alwanlive.stream/ تلقائياً عند 401/403،
+    // ويعيد كتابة المقاطع بنفس الـ ref — لهذا يعمل الرابط المقفل هنا ولا يعمل مباشرة.
+    return PROXY + "?u=" + encodeURIComponent(raw);
+  }
+  function isIframeUrl(u){
+    return /youtube(-nocookie)?\.com|youtu\.be|ok\.ru\/video\/|ok\.ru\/videoembed|x\.com|twitter\.com/i.test(u)
+        && !/\.m3u8(\?|$)/i.test(u);
+  }
+  function destroyPlayer(){
+    if (hls) { try{hls.destroy();}catch(e){} hls = null; }
+    stage.innerHTML = "";
+  }
+  function playIframe(url, label){
+    destroyPlayer(); hideMsg(); nameEl.textContent = label;
+    var f = document.createElement("iframe");
+    f.src = url; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true; stage.appendChild(f);
+  }
+  function playHls(rawUrl, label){
+    destroyPlayer(); hideMsg(); nameEl.textContent = label;
+    var url = proxied(rawUrl);
+    var v = document.createElement("video");
+    v.controls = true; v.autoplay = true; v.muted = true; v.playsInline = true;
+    v.setAttribute("playsinline",""); stage.appendChild(v);
+    v.addEventListener("playing", function(){ v.muted = false; });
+    if (window.Hls && Hls.isSupported()){
+      hls = new Hls({ enableWorker:true, lowLatencyMode:true, backBufferLength:30,
+        liveSyncDurationCount:3, manifestLoadingTimeOut:20000, fragLoadingTimeOut:20000 });
+      hls.attachMedia(v);
+      hls.on(Hls.Events.MEDIA_ATTACHED, function(){ hls.loadSource(url); });
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
+      hls.on(Hls.Events.ERROR, function(ev, data){
+        if (!data || !data.fatal) return;
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR){ try{hls.startLoad();}catch(e){} }
+        else if (data.type === Hls.ErrorTypes.MEDIA_ERROR){ try{hls.recoverMediaError();}catch(e){} }
+        else { tryNextServer("تعذّر تشغيل هذا السيرفر"); }
+      });
+    } else if (v.canPlayType("application/vnd.apple.mpegurl")){
+      v.src = url; v.addEventListener("loadedmetadata", function(){ v.play().catch(function(){}); });
+      v.addEventListener("error", function(){ tryNextServer("تعذّر تشغيل هذا السيرفر"); });
+    } else {
+      showMsg("متصفحك لا يدعم تشغيل HLS.");
+    }
+  }
+
+  var current = null; // {name, urls, index}
+  function tryNextServer(reason){
+    if (!current) return;
+    var next = current.index + 1;
+    while (next < current.urls.length && tried[next]) next++;
+    if (next >= current.urls.length){
+      showMsg((reason || "كل السيرفرات متوقفة حالياً") + " — جرّب قناة أخرى أو أعد المحاولة بعد قليل.<small>" + current.name + " • live=" + live + "</small>");
+      return;
+    }
+    tried[next] = true; current.index = next; server = next + 1;
+    renderServerButtons(); playUrl(current.urls[next], current.name);
+  }
+  function playUrl(raw, label){
+    if (isIframeUrl(raw)) playIframe(raw, label); else playHls(raw, label);
+  }
+  function renderServerButtons(){
+    serversEl.innerHTML = "";
+    if (!current || current.urls.length < 2) return;
+    current.urls.forEach(function(u, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = "سيرفر " + (i+1);
+      if (i === current.index) b.className = "on";
+      b.onclick = function(){
+        var nu = new URL(location.href);
+        nu.searchParams.set("live", String(live)); nu.searchParams.set("server", String(i+1));
+        history.replaceState(null, "", nu.pathname + nu.search);
+        tried[i] = true; current.index = i; server = i+1;
+        renderServerButtons(); playUrl(u, current.name);
+      };
+      serversEl.appendChild(b);
+    });
+  }
+
+  async function main(){
+    // رابط مباشر ?u=<m3u8> — لروابطك أنت أيضاً، بنفس الوسيط.
+    var direct = q.get("u") || q.get("src");
+    if (direct){
+      current = { name: q.get("title") || "بث مباشر", urls:[direct], index:0 };
+      tried[0] = true; renderServerButtons(); playUrl(direct, current.name); return;
+    }
+    showMsg("جارٍ تحميل القناة…");
+    var data = await loadAlwan();
+    var channels, servers;
+    if (data){ channels = data.channels; servers = data.servers; }
+    else {
+      channels = Object.keys(FALLBACK_NAMES).map(function(id){
+        return { id:+id, name:FALLBACK_NAMES[id], url:(FALLBACK_SERVERS[id]||[])[0] || "" };
+      });
+      servers = FALLBACK_SERVERS;
+    }
+    var ch = channels.find(function(c){ return c.id === live; }) || channels[0];
+    if (!ch){ showMsg("القناة غير موجودة: live=" + live); return; }
+    live = ch.id;
+    var urls = (servers && servers[ch.id] && servers[ch.id].length) ? servers[ch.id].slice() : [ch.url];
+    var idx = Math.min(Math.max(server-1, 0), urls.length-1);
+    current = { name: ch.name, urls: urls, index: idx };
+    tried[idx] = true;
+    document.title = ch.name + " — LIVE";
+    renderServerButtons(); playUrl(urls[idx], ch.name);
+  }
+  main();
+})();
+</script>
+</body>
+</html>

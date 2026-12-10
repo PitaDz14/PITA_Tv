@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مشاهدة — مشغّل Alwan فقط</title>
+<!--
+  embed.html — تضمين صفحة Alwan نفسها وقصّها حتى لا يظهر إلا #playerFrame.
+  لماذا هذه الصفحة؟ لأن روابط snowy-sky مقفلة بـ Referer على alwanlive.stream،
+  وداخل الـ iframe يكون الـ Referer هو alwanlive.stream نفسه فيعمل البث.
+  القصّ مبني على قياسات style.css الفعلية (2026-12-07):
+    حاسوب (>900px): topbar 58px + sidebar 300px + padding 10px
+      -> نافذة العرض تبدأ عند (310 , 68) وحجمها ~1280×720 داخل iframe مقاسه 1600×900
+    هاتف (<=560px): topbar 56px + padding 6px/8px
+      -> نافذة العرض تبدأ عند (8 , 62) وحجمها ~374×210 داخل iframe مقاسه 390×800
+  إن غيّر Alwan تخطيطه، عدّل الأرقام في CONFIG أدناه فقط.
+-->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden}
+  #crop{position:fixed;top:0;left:0;width:100%;overflow:hidden;background:#000}
+  /* إصلاح 2026-12-07 (v2): في v1 كانت #crop بـ inset:0 فتجاهل المتصفح
+     الارتفاع الذي يضبطه fit()، فظهر أسفل المشغّل بقية صفحة Alwan
+     (أزرار السيرفرات + القائمة) بدل «مشغّل فقط». الآن الارتفاع فعلي. */
+  #crop iframe{position:absolute;border:0;background:#000;transform-origin:0 0}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.85));font-size:13px}
+  #bar .live{background:#e32643;border-radius:4px;padding:3px 8px;font-weight:800;font-size:11px}
+  #bar .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bar .sp{flex:1}
+  #bar button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;
+    border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px}
+  #bar button.on{background:#fff;color:#000;border-color:#fff;font-weight:800}
+  #bar .hint{color:#bbb;font-size:12px}
+  body.bare #bar{display:none}
+</style>
+<link rel="stylesheet" href="player-theme.css?v=1">
+</head>
+<body class="pita-player">
+<div id="crop"><iframe id="f" title="ALWAN player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div id="bar">
+  <span class="live">● LIVE</span><span class="name" id="name">ALWAN SPORT</span>
+  <span class="hint" id="hint"></span>
+  <span class="sp"></span><span id="servers"></span>
+  <button id="directBtn" type="button">تشغيل مباشر</button>
+  <button id="fs" type="button">⛶ ملء الشاشة</button>
+</div>
+<script>
+(function(){
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var live   = parseInt(q.get("live") || q.get("channel") || "1", 10) || 1;
+  var server = parseInt(q.get("server") || "1", 10) || 1;
+  var debug  = q.get("debug") === "1";
+  if (q.get("bare") === "1") document.body.classList.add("bare");
+  var frame = document.getElementById("f"),
+      crop  = document.getElementById("crop"),
+      nameEl = document.getElementById("name"),
+      serversEl = document.getElementById("servers");
+
+  var NAMES = {1:"ALWAN SPORT 1",2:"ALWAN SPORT 2",3:"ALWAN SPORT 3",4:"ALWAN SPORT 4",5:"ALWAN SPORT 5",6:"ALWAN SPORT 6",7:"ALWAN SPORT 7",8:"ALWAN SPORT 8",9:"AVA SPORT 2",10:"ld sport chaker",11:"AVA SPORT",12:"NRT SPORT",13:"ASO SPORT",14:"FALCON EYE 1",15:"FALCON EYE 2",16:"FALCON EYE 3",17:"Thamanya 1",18:"Thamanya 2",19:"Thamanya 3",20:"Iraqia Sport HD",21:"Alkass 1",22:"Alkass 2",23:"Alkass 3",24:"Abu Dhabi Sports 1 HD",25:"Abu Dhabi Sports 2 HD",26:"BEE SPORT.8"};
+  nameEl.textContent = NAMES[live] || ("ALWAN SPORT " + live);
+  document.title = nameEl.textContent + " — LIVE";
+
+  // عدد السيرفرات من channelServers (2026-12-07): 1-6 لها 4-5، 7-8 لها 1-2، 16 لها 1، الباقي 1
+  var COUNT = {1:4,2:5,3:5,4:5,5:5,6:4,7:1,8:2,16:1};
+  var count = COUNT[live] || 1;
+  for (var i=1;i<=count;i++){
+    (function(n){
+      var b=document.createElement("button"); b.type="button"; b.textContent="سيرفر "+n;
+      if(n===server) b.className="on";
+      b.onclick=function(){ load(n); };
+      serversEl.appendChild(b);
+    })(i);
+  }
+  function load(n){
+    server=n;
+    frame.src="https://alwanlive.stream/?live="+live+"&server="+n;
+    var btns=serversEl.querySelectorAll("button");
+    btns.forEach(function(b,idx){ b.classList.toggle("on", idx===n-1); });
+    var u=new URL(location.href);
+    u.searchParams.set("live",String(live)); u.searchParams.set("server",String(n));
+    history.replaceState(null,"",u.pathname+u.search);
+  }
+  document.getElementById("fs").onclick=function(){
+    var el=crop; if(document.fullscreenElement) document.exitFullscreen();
+    else if(el.requestFullscreen) el.requestFullscreen();
+  };
+  // زر الطوارئ: إن لم يظهر المشغّل داخل الـ iframe، افتح التشغيل المباشر
+  // (watch-alwan.html — وهو الملف الذي اشتغل عندك على جهازك).
+  document.getElementById("directBtn").onclick=function(){
+    location.href = "watch-alwan.html?live=" + live + "&server=" + server;
+  };
+  // إن لم يتحمّل الـ iframe خلال 15 ثانية، أظهر تلميحاً بالبديل المباشر
+  var loaded = false;
+  frame.addEventListener("load", function(){ loaded = true; });
+  setTimeout(function(){
+    if (!loaded) document.getElementById("hint").textContent = "لم يتحمّل المشغّل؟ اضغط «تشغيل مباشر».";
+  }, 15000);
+
+  // القصّ: نثبّت حجم الـ iframe الداخلي، ثم نحرّكه بسالب الإزاحة ونصغّره لعرض الشاشة.
+  function fit(){
+    var W=window.innerWidth, H=window.innerHeight, cfg;
+    if (debug) {
+      // وضع التشخيص: أظهر الصفحة كاملة بلا قصّ، لتعرف إن كان الـ iframe يتحمّل أصلاً
+      frame.style.width="100vw"; frame.style.height="100vh";
+      frame.style.left="0px"; frame.style.top="0px"; frame.style.transform="none";
+      crop.style.height="100vh"; return;
+    }
+    if (W<=560){
+      cfg={fw:390, fh:800, x:8,  y:62, pw:374, ph:210};          // هاتف
+    } else if (W<=900){
+      cfg={fw:900, fh:1000, x:7, y:63, pw:886, ph:498};          // لوحي: اللاعب أولاً ثم القائمة تحته
+    } else {
+      cfg={fw:1600, fh:900, x:310, y:68, pw:1280, ph:722};       // حاسوب
+    }
+    var s=Math.min(W/cfg.pw, H/cfg.ph);
+    // على الحاسوب نملأ العرض، وعلى الهاتف نملأ العرض أيضاً (الارتفاع 16:9)
+    s=W/cfg.pw;
+    frame.style.width=cfg.fw+"px"; frame.style.height=cfg.fh+"px";
+    frame.style.left=(-cfg.x*s)+"px"; frame.style.top=(-cfg.y*s)+"px";
+    frame.style.transform="scale("+s+")";
+    crop.style.height=Math.ceil(cfg.ph*s)+"px";
+  }
+  window.addEventListener("resize",fit); window.addEventListener("orientationchange",fit);
+  fit(); load(server);
+})();
+</script>
+</body>
+</html>
