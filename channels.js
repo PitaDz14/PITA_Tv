@@ -175,7 +175,7 @@ var CHANNELS = [
   { name: "W9", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/w9_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
   { name: "ARTE", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/arte_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
   { name: "CNEWS", url: "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/cnews/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "CANAL+", url: "https://vavoorender-vuzs.onrender.com/manifest.m3u8?url=https://vavoo.to/vavoo-iptv/play/4177424223ffc540a587de", type: "hls", groups: ["french"] },
+  { name: "CANAL+", url: "{proxy}?c=canal-server-0", type: "hls", groups: ["french"] },
   { name: "L'Equipe", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls", groups: ["french"], icon: "futbol" },
 
   // ───────── القنوات السعودية ─────────
@@ -291,7 +291,7 @@ var CHANNELS = [
       { name: "Server 1", url: "https://games1.elahmad.store/tv25_www_elahmad._almanar/tracks-v1a1/mono.m3u8?token=19d5997f8b5baa973ef29ea2d412f753c8926c17-33e3db15440d2d13e6d2b0bfe0ed27d6-1796936630-1796934830", type: "hls" },
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmanartv3&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1&bare=1", type: "iframe" }
     ] },
-  { name: "الحوار", title: "قناة الحوار", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://neorcqds.top:8080/7781759064930352/c5d40cbdf4d5/52815", type: "ts", groups: ["news"], icon: "globe" },
+  { name: "الحوار", title: "قناة الحوار", url: "{proxy}?c=server-0", type: "ts", groups: ["news"], icon: "globe" },
   { name: "التلفزيون العربي", title: "Alaraby TV", groups: ["news"], icon: "globe" ,
     servers: [
       { name: "Server 1", url: "https://live.kwikmotion.com/alaraby1live/alaraby_abr/alaraby1publish/alaraby1_source/chunks.m3u8", type: "hls" },
@@ -303,25 +303,25 @@ var CHANNELS = [
        servers: [
       { name: "Server 0", url: "watch-beinnews-popup.html?bare=1", type: "iframe" },
       { name: "Server 1", url: "https://pull-flv-f1-sg01.tiktokcdn.com/game/stream-2138154711815815252_sd5.flv?_session_id=048-20261206014539882D9CE7A9D4ED8333B6.1796360957787&_webnoredir=1&abr_pts=-2800&expire=1797702339&sign=2a25f41a66a61f8210dd52f8651c206d", type: "ts" },
-      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212312", type: "ts" },
+      { name: "Server 2", url: "{proxy}?c=bein-sport-news-server-2", type: "ts" },
     ] },
   { name: "Bein Sport Global", groups: ["sports"], icon: "futbol",
        servers: [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" },
-      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212311", type: "ts" },
+      { name: "Server 2", url: "{proxy}?c=bein-sport-global-server-2", type: "ts" },
     ] },
   { name: "Bein Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/102.m3u8", type: "hls" },
+      { name: "Server 2", url: "{proxy}?c=bein-sport-1-server-2", type: "hls" },
       //{ name: "Server 9", url: "https://matchora.pro/embed/channel/1660413", type: "iframe" },
       { name: "Server 3", url: "https://edge22.358598.ir.cdn.ir/hls2/bein1.m3u8", type: "hls" },
       { name: "Server 4", url: "https://balance.footballii.ir/hls2/bein1.m3u8", type: "hls" },
       { name: "Server 5", url: "https://2cdn.syria-player.info/play.php?channel=bein1", type: "iframe" },
-      { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9263", type: "ts" },
+      { name: "Server 6", url: "{proxy}?c=bein-sport-1-server-6", type: "ts" },
       //{ name: "Server 6", url: "", type: "iframe" }, 
       //{ name: "Server 7", url: "https://matchora.to/embed/channel/1806555", type: "iframe" },
-      { name: "Server 7", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212313", type: "ts" },
+      { name: "Server 7", url: "{proxy}?c=bein-sport-1-server-7", type: "ts" },
     ] },
   { name: "Bein Sport 2", groups: ["sports"], icon: "futbol",
     servers: [
@@ -329,9 +329,9 @@ var CHANNELS = [
       //{ name: "Server 7", url: "https://matchora.to/embed/channel/1660411", type: "iframe" },
       { name: "Server 2", url: "https://2cdn.syria-player.info/play.php?channel=bein2", type: "iframe" },
       { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://2cdn.syria-player.info/proxy.php?stream=bein2/master.m3u8", type: "hls" },
-      { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9262", type: "ts" },
+      { name: "Server 4", url: "{proxy}?c=bein-sport-2-server-4", type: "ts" },
       { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://2.jnjnil.qzz.io/live/kora2/index.m3u8", type: "hls" },
-      { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212314", type: "ts" },
+      { name: "Server 6", url: "{proxy}?c=bein-sport-2-server-6", type: "ts" },
     ] },
   { name: "Bein Sport 3", groups: ["sports"], icon: "futbol",
     servers: [ 
@@ -339,9 +339,9 @@ var CHANNELS = [
        //{ name: "Server 7", url: "https://matchora.to/embed/channel/1660409", type: "iframe" },
       { name: "Server 2", url: "https://2cdn.syria-player.info/play.php?channel=bein3", type: "iframe" },
       { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://2cdn.syria-player.info/proxy.php?stream=bein3/master.m3u8", type: "hls" },
-      { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9261", type: "ts" },
+      { name: "Server 4", url: "{proxy}?c=bein-sport-3-server-4", type: "ts" },
       { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://3.jnjnil.qzz.io/live/kora3/index.m3u8", type: "hls" },
-      { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212316", type: "ts" },
+      { name: "Server 6", url: "{proxy}?c=bein-sport-3-server-6", type: "ts" },
     ] },
   { name: "Bein Sport 4", groups: ["sports"], icon: "futbol",
     servers: [
@@ -350,9 +350,9 @@ var CHANNELS = [
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660407", type: "iframe" },
       { name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein4", type: "iframe" },
       { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://2cdn.syria-player.info/proxy.php?stream=bein4/master.m3u8", type: "hls" },
-      { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9260", type: "ts" },
+      { name: "Server 5", url: "{proxy}?c=bein-sport-4-server-5", type: "ts" },
       { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://1sisi.s3.us-east-2.amazonaws.com/bein4/master.m3u8", type: "hls" },
-      { name: "Server 7", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212317", type: "ts" },
+      { name: "Server 7", url: "{proxy}?c=bein-sport-4-server-7", type: "ts" },
     ] },
   { name: "Bein Sport 5", groups: ["sports"], icon: "futbol",
     servers: [
@@ -361,43 +361,43 @@ var CHANNELS = [
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660405", type: "iframe" },
       { name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein5", type: "iframe" },
       { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://2cdn.syria-player.info/proxy.php?stream=bein5/master.m3u8", type: "hls" },
-      { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9259", type: "ts" },
+      { name: "Server 5", url: "{proxy}?c=bein-sport-5-server-5", type: "ts" },
       { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://1sisi.s3.us-east-2.amazonaws.com/bein5/master.m3u8", type: "hls" },
-      { name: "Server 7", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212318", type: "ts" },
+      { name: "Server 7", url: "{proxy}?c=bein-sport-5-server-7", type: "ts" },
     ] },
   { name: "Bein Sport 6", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 8", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212319", type: "ts" },
+      { name: "Server 8", url: "{proxy}?c=bein-sport-6-server-8", type: "ts" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660404", type: "iframe" },
       //{ name: "Server 3", url: "https://matchora.to/embed/channel/1660403", type: "iframe" },
       { name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein6", type: "iframe" },
       { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://2cdn.syria-player.info/proxy.php?stream=bein6/master.m3u8", type: "hls" },
-      { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9258", type: "ts" },
+      { name: "Server 6", url: "{proxy}?c=bein-sport-6-server-6", type: "ts" },
       { name: "Server 7", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://1sisi.s3.us-east-2.amazonaws.com/bein6/master.m3u8", type: "hls" },
     ] },
   { name: "Bein Sport 7", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212320", type: "ts" },
+      { name: "Server 6", url: "{proxy}?c=bein-sport-7-server-6", type: "ts" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660402", type: "iframe" },
       //{ name: "Server 3", url: "https://matchora.to/embed/channel/1660401", type: "iframe" },
       { name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein7", type: "iframe" },
-      { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9257", type: "ts" },
+      { name: "Server 5", url: "{proxy}?c=bein-sport-7-server-5", type: "ts" },
     ] },
   { name: "Bein Sport 8", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 6", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212321", type: "ts" },
+      { name: "Server 6", url: "{proxy}?c=bein-sport-8-server-6", type: "ts" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660400", type: "iframe" },
       //{ name: "Server 3", url: "https://matchora.to/embed/channel/1660399", type: "iframe" },
       { name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein8", type: "iframe" },
-      { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/9256", type: "ts" },
+      { name: "Server 5", url: "{proxy}?c=bein-sport-8-server-5", type: "ts" },
     ] },
   { name: "Bein Sport 9", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/212322", type: "ts" },
+      { name: "Server 5", url: "{proxy}?c=bein-sport-9-server-5", type: "ts" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660397", type: "iframe" },
       //{ name: "Server 3", url: "https://matchora.to/embed/channel/1660396", type: "iframe" },
       { name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein9", type: "iframe" }
@@ -469,28 +469,28 @@ var CHANNELS = [
   // الفجر 1-5 (تظهر في فلسطينية + رياضة) والسلام — موضعها هنا ليأتي بعد Thmanyah في قسم الرياضة
   { name: "الفجر 1", title: "قناة الفجر الفلسطينية الأولى", groups: ["palestinian", "sports"],
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/660922", type: "ts" },
+      { name: "Server 0", url: "{proxy}?c=1-server-0", type: "ts" },
 //    { name: "Server 1", url: "watch.html?id=alfajertv1", type: "iframe" }
     ] },
   { name: "الفجر 2", title: "قناة الفجر الفلسطينية الثانية", groups: ["palestinian", "sports"],
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/660921", type: "ts" },
+      { name: "Server 0", url: "{proxy}?c=2-server-0", type: "ts" },
 //    { name: "Server 1", url: "watch.html?id=alfajertv2", type: "iframe" },
-      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://neorcqds.top:8080/7781759064930352/c5d40cbdf4d5/52730", type: "ts" },
+      { name: "Server 2", url: "{proxy}?c=2-server-2", type: "ts" },
     ] },
   { name: "الفجر 3", title: "قناة الفجر الفلسطينية الثالثة", groups: ["palestinian", "sports"],
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/660920", type: "ts" },
+      { name: "Server 0", url: "{proxy}?c=3-server-0", type: "ts" },
 //    { name: "Server 1", url: "watch.html?id=alfajertv3", type: "iframe" }
     ] },
   { name: "الفجر 4", title: "قناة الفجر الفلسطينية الرابعة", groups: ["palestinian", "sports"],
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/660919", type: "ts" },
+      { name: "Server 0", url: "{proxy}?c=4-server-0", type: "ts" },
 //    { name: "Server 1", url: "watch.html?id=alfajertv4", type: "iframe" }
     ] },
   { name: "الفجر 5", title: "قناة الفجر الفلسطينية الخامسة", groups: ["palestinian", "sports"],
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://falcon-sa.xyz:80/5987441942/3275942594/660918", type: "ts" },
+      { name: "Server 0", url: "{proxy}?c=5-server-0", type: "ts" },
 //    { name: "Server 1", url: "watch.html?id=alfajertv5", type: "iframe" }
     ] },
   { name: "السلام", title: "قناة السلام الفلسطينية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsalam_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["palestinian"] },
@@ -520,27 +520,27 @@ var CHANNELS = [
   { name: "L'Equipe", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   { name: "BEIN SPORT 1 FR", groups: ["sports_fr"], icon: "futbol" ,  
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/50.m3u8", type: "hls" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://ua.online24.pm/play/1101/747C36CA0A3B034/video.m3u8", type: "hls" }
+      { name: "Server 0", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-1", type: "hls" }
     ] },
   { name: "BEIN SPORT 2 FR", groups: ["sports_fr"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/27.m3u8", type: "hls" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://ua.online24.pm/play/1102/747C36CA0A3B034/video.m3u8", type: "hls" }
+      { name: "Server 0", url: "{proxy}?c=bein-sport-2-fr-server-0", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-2-fr-server-1", type: "hls" }
     ] },
   { name: "BEIN SPORT 3 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://ua.online24.pm/play/1103/747C36CA0A3B034/video.m3u8", type: "hls" }
+      { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server-0", type: "hls" }
     ] },
-  { name: "BEIN SPORT 4 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/18.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "BEIN SPORT 5 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/19.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "CANAL+ SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/31.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "CANAL+ SPORT 360", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/24.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "CANAL+ FOOT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/32.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "DAZN LaLiga FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/159.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "RMC SPORT 1 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/25.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "Eurosport 1 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/58.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
-  { name: "Eurosport 2 FR", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://tv.streamboxtv.cc/live/testlivestream/testlivestream/40.m3u8", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "BEIN SPORT 4 FR", url: "{proxy}?c=bein-sport-4-fr-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "BEIN SPORT 5 FR", url: "{proxy}?c=bein-sport-5-fr-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "CANAL+ SPORT", url: "{proxy}?c=canal-sport-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "CANAL+ SPORT 360", url: "{proxy}?c=canal-sport-360-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "CANAL+ FOOT", url: "{proxy}?c=canal-foot-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "DAZN LaLiga FR", url: "{proxy}?c=dazn-laliga-fr-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "RMC SPORT 1 FR", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "Eurosport 1 FR", url: "{proxy}?c=eurosport-1-fr-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
+  { name: "Eurosport 2 FR", url: "{proxy}?c=eurosport-2-fr-server-0", type: "hls", groups: ["sports_fr"], icon: "futbol" },
   
   // ───────── إسلامية ─────────
   { name: "القرآن الكريم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dqoran_tv&title=%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85&bare=1", type: "iframe", groups: ["islamic"], icon: "quran" },
