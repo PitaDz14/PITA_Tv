@@ -298,7 +298,7 @@ var CHANNELS = [
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dalarabytv&title=Alaraby%20TV&bare=1", type: "iframe" }
     ] },
   // ───────── رياضة ─────────
-  { name: "Final Pubg Mobile", url: "https://pull-flv-l1-sg01.tiktokcdn.com/game/stream-2138206533340889180_sd5g2t52.flv?_session_id=048-20261211212725D8844EF331FA340E73F2.1796995646703&_webnoredir=1&abr_pts=-2800&expire=1798205246&sign=f95e538deb0ccad3998e3b3574059a34", type: "ts", groups: ["sports"], icon: "gamepad" },
+  { name: "Final Pubg Mobile", url: "https://pull-flv-f1-sg01.tiktokcdn.com/game/stream-2138206417054859348_sd5.flv?_session_id=048-202612112143094475CFBC161766102896.1796996590244&_webnoredir=1&abr_pts=-2800&expire=1798206189&sign=2e3b57011ad63df1bad8483b2244f242", type: "ts", groups: ["sports"], icon: "gamepad" },
   { name: "Bein Sport News", groups: ["sports"], icon: "futbol",
        servers: [
       { name: "Server 0", url: "watch-beinnews-popup.html?bare=1", type: "iframe" },
