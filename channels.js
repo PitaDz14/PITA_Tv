@@ -38,7 +38,7 @@ var CHANNELS = [
     ] },
   { name: "الجزائرية الثانية", title: "قناة الجزائرية الثانية", groups: ["algerian"], icon: "globe" ,
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=server-0-2fb146", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https://www.elahmad.ru/tv/algeria_live.php?id=algerie", type: "iframe" }
     ] },
   { name: "الجزائرية السادسة", title: "قناة الجزائرية السادسة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Falgeria_live.php%3Fid%3Dalgerie6&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%B3%D8%A9&bare=1", type: "iframe", groups: ["algerian"], icon: "globe" },
@@ -51,7 +51,7 @@ var CHANNELS = [
   { name: "الشروق تي في", title: "EchoroukHD الشروق تي في", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Falgeria_live.php%3Fid%3Dechorouk_tvhd&title=EchoroukHD%20%D8%A7%D9%84%D8%B4%D8%B1%D9%88%D9%82%20%D8%AA%D9%8A%20%D9%81%D9%8A&bare=1", type: "iframe", groups: ["algerian"] },
   { name: "AL24News", title: "قناة AL24News الجزائرية", groups: ["algerian"], icon: "newspaper" ,
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_347/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=server-0-2fb146", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Falgeria_live.php%3Fid%3Dal24news&title=Server%201&bare=1", type: "iframe" }
     ] },
   { name: "الهداف الجزائرية", title: "قناة الهداف الجزائرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Falgeria_live.php%3Fid%3Delheddaf&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%87%D8%AF%D8%A7%D9%81%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["algerian"], icon: "futbol" },
@@ -69,13 +69,13 @@ var CHANNELS = [
     ] },
   { name: "الرياضية المغربية", title: "Arryadia3 الرياضية", groups: ["moroccan"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a065/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=server-0-02dac3", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Darryadia1&title=Server%201&bare=1", type: "iframe" }
     ] },
   // ───────── قنوات مصرية ─────────
   { name: "MBC Masr", groups: ["egyptian"] ,
     servers: [
-      { name: "Server 0", url: "https://shd-gcp-live.lg.mncdn.com/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=mbc-masr-server-0-2", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_masr&title=Server%201&bare=1", type: "iframe" }
     ] },
   { name: "MBC Masr 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_masr2&title=MBC%20Masr%202&bare=1", type: "iframe", groups: ["egyptian"] },
@@ -118,8 +118,7 @@ var CHANNELS = [
   { name: "Extra News", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dcbc_extranews&title=Extra%20News&bare=1", type: "iframe", groups: ["egyptian"], icon: "newspaper" },
   { name: "Extra Live", groups: ["egyptian"], icon: "newspaper",
     servers: [
-      { name: "Server 0", url: "https://www.youtube-nocookie.com/embed/live_stream?channel=UCXw5vClfMWccw-OocfhQHiA&autoplay=1", type: "iframe" },
-      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fyoutube.php%3Fid%3Dextralivetv&title=Server%201&bare=1", type: "iframe" }
+      { name: "Server 0", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fyoutube.php%3Fid%3Dextralivetv&title=Server%201&bare=1", type: "iframe" }
     ] },
   { name: "CBC Sofra", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dcbc_sofra&title=CBC%20Sofra&bare=1", type: "iframe", groups: ["egyptian"], icon: "utensils" },
   { name: "Al Ahly TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalahly_tv&title=Al%20Ahly%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
@@ -154,27 +153,27 @@ var CHANNELS = [
   // ───────── قنوات تونسية ─────────
   { name: "الوطنية 1", title: "alWataniya الوطنية التونسية 1", groups: ["tunisian"],
     servers: [
-      { name: "Server 0", url: "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=1-server-0-e1db42", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dwatania1&title=Server%201&bare=1", type: "iframe" }
     ] },
   { name: "الوطنية 2", title: "alWataniya الوطنية التونسية 2", groups: ["tunisian"],
     servers: [
-      { name: "Server 0", url: "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/playlist.m3u8?DVR", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=2-server-0-69e540", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dwatania2&title=Server%201&bare=1", type: "iframe" }
     ] },
 
   // ───────── قنوات فرنسية ─────────
   { name: "TF1", url: "{proxy}?c=tf1-yqeinw", type: "hls", groups: ["french"] },
   { name: "TF1 Series Films", url: "{proxy}?c=tf1-series-films-s7a639", type: "hls", groups: ["french"] }, 
-  { name: "France 2", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_2/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "France 3", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_3/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "France 4", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_4/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "France 5", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_5/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "M6", url: "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/m6_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "W9", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/w9_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "ARTE", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/arte_fr/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "CNEWS", url: "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/cnews/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
-  { name: "L'Equipe", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls", groups: ["french"], icon: "futbol" },
+  { name: "France 2", url: "{proxy}?c=france-2-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "France 3", url: "{proxy}?c=france-3-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "France 4", url: "{proxy}?c=france-4-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "France 5", url: "{proxy}?c=france-5-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "M6", url: "{proxy}?c=m6-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "W9", url: "{proxy}?c=w9-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "ARTE", url: "{proxy}?c=arte-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "CNEWS", url: "{proxy}?c=cnews-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "L'Equipe", url: "{proxy}?c=l-equipe-server-0-2", type: "hls", groups: ["french"], icon: "futbol",  },
 
   // ───────── القنوات السعودية ─────────
   { name: "القرآن الكريم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dqoran_tv1&title=%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85&bare=1", type: "iframe", groups: ["saudi"], icon: "quran" },
@@ -221,13 +220,13 @@ var CHANNELS = [
   { name: "قناة المجد الطبيعية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannel.php%3Fid%3Dalmajd_taabeaa&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["saudi", "docs"], icon: "leaf" },
   { name: "MBC 1", url: "", groups: ["saudi"] ,
     servers: [
-      { name: "Server 0", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8", type: "hls" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_374/index.m3u8", type: "hls" }
+      { name: "Server 0", url: "{proxy}?c=mbc-1-server-0-2", type: "hls",  },
+      { name: "Server 1", url: "{proxy}?c=mbc-1-server-1-2", type: "hls",  }
     ] },
   { name: "MBC 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc2&title=MBC%202&bare=1", type: "iframe", groups: ["saudi"], icon: "film" },
   { name: "MBC 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_377/index.m3u8", type: "hls", groups: ["saudi"] },
   { name: "MBC 5", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc5&title=MBC%205&bare=1", type: "iframe", groups: ["saudi"] },
-  { name: "MBC Drama", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_382/index.m3u8", type: "hls", groups: ["saudi"], icon: "theater-masks" },
+  { name: "MBC Drama", url: "{proxy}?c=mbc-drama-server-0-2", type: "hls", groups: ["saudi"], icon: "theater-masks",  },
   { name: "MBC Drama +2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_drama_plus&title=MBC%20Drama%20%2B2&bare=1", type: "iframe", groups: ["saudi"], icon: "theater-masks" },
   { name: "MBC Max", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_max&title=MBC%20Max&bare=1", type: "iframe", groups: ["saudi"], icon: "film" },
   { name: "MBC Action", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_378/index.m3u8", type: "hls", groups: ["saudi"], icon: "film" },
@@ -272,25 +271,25 @@ var CHANNELS = [
   // ───────── أخبار ─────────
   { name: "الجزيرة", title: "قناة الجزيرة الإخبارية", groups: ["news"], icon: "globe" ,
     servers: [   
-      { name: "Server 1", url: "https://live-hls-web-aja.getaj.net/AJA/index.m3u8", type: "hls" },
-      { name: "Server 2", url: "https://live-hls-web-aja-fa.getaj.net/AJA/05.m3u8", type: "hls" }
+      { name: "Server 1", url: "{proxy}?c=server-1-7b87bd", type: "hls",  },
+      { name: "Server 2", url: "{proxy}?c=server-2-7e87c1", type: "hls",  }
     ] },
-  { name: "BBC العربية", title: "قناة BBC العربية", url: "https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_arabic_tv/t=3840/v=pv10/b=1604032/main.m3u8", groups: ["news"], icon: "globe-europe" },
+  { name: "BBC العربية", title: "قناة BBC العربية", url: "{proxy}?c=bbc-server-0-2", groups: ["news"], icon: "globe-europe",  },
   { name: "DW Arabic TV", groups: ["news"], icon: "globe",
     servers: [
-      { name: "Server 1", url: "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=dw-arabic-tv-server-1-2", type: "hls",  },
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Ddwtvarabia&title=Server%202&bare=1", type: "iframe" }
     ] },
-  { name: "Al Ghad TV", url: "https://eazyvwqssi.erbvr.com/alghadtv/alghadtv.m3u8", groups: ["news"], icon: "globe" },
-  { name: "RT روسيا اليوم", url: "https://rt-arb.rttv.com/live/rtarab/playlist_4500Kb.m3u8", groups: ["news"], icon: "globe" },
-  { name: "Al Mayadeen", title: "Almayadeen", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://mdnlv.cdn.octivid.com/almdn/smil:mpegts.stream.smil/playlist.m3u8", groups: ["news"], icon: "globe" },
+  { name: "Al Ghad TV", url: "{proxy}?c=al-ghad-tv-server-0-2", groups: ["news"], icon: "globe",  },
+  { name: "RT روسيا اليوم", url: "{proxy}?c=rt-server-0-2", groups: ["news"], icon: "globe",  },
+  { name: "Al Mayadeen", title: "Almayadeen", url: "{proxy}?c=al-mayadeen-server-0-2", groups: ["news"], icon: "globe",  },
   { name: "المنار", title: "قناة المنار", groups: ["news"], icon: "globe" ,
     servers: [
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmanartv3&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B1&bare=1", type: "iframe" }
     ] },
   { name: "التلفزيون العربي", title: "Alaraby TV", groups: ["news"], icon: "globe" ,
     servers: [
-      { name: "Server 1", url: "https://live.kwikmotion.com/alaraby1live/alaraby_abr/alaraby1publish/alaraby1_source/chunks.m3u8", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=server-1-24741d", type: "hls",  },
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dalarabytv&title=Alaraby%20TV&bare=1", type: "iframe" }
     ] },
   // ───────── رياضة ─────────
@@ -305,9 +304,11 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-1-server-1-2", type: "hls",  },
+      { name: "Server 2", url: "{proxy}?c=bein-sport-1-server-2-3", type: "hls",  },
       //{ name: "Server 9", url: "https://matchora.pro/embed/channel/1660413", type: "iframe" },
-      { name: "Server 5", url: "https://2cdn.syria-player.info/play.php?channel=bein1", type: "iframe" },
+      { name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein1", type: "iframe" },
       //{ name: "Server 6", url: "", type: "iframe" }, 
       //{ name: "Server 7", url: "https://matchora.to/embed/channel/1806555", type: "iframe" },
     ] },
@@ -435,21 +436,21 @@ var CHANNELS = [
   { name: "الفجر 5", title: "قناة الفجر الفلسطينية الخامسة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dalfajertv5&bare=1", type: "iframe", groups: ["palestinian", "sports"], icon: "futbol" },
   { name: "السلام", title: "قناة السلام الفلسطينية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsalam_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["palestinian"] },
   { name: "Duhok Sport", title: "DUHOK", url: "player.html", groups: ["sports"], icon: "futbol" },
-  { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "https://cp11.adabmedia.com/hls2/varzeshtest.m3u8", groups: ["sports"], icon: "futbol" },
-  { name: "IRIB 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://cp11.adabmedia.com/hls2/tv3test.m3u8", groups: ["sports"], icon: "futbol" },
+  { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0-2", groups: ["sports"], icon: "futbol",  },
+  { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0-2", groups: ["sports"], icon: "futbol",  },
   { name: "Koora Sport", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 1", url: "https://sportsoonline.click/channels/hd/hd4.php", type: "iframe" },
       { name: "Server 2", url: "https://matchora.to/embed/channel/1660411", type: "iframe" },
       { name: "Server 4", url: "https://912acsss8af382.siiir.online/playerv5.php?match=4828668&key=9f39972b67d6ce22189507d008acwc26", type: "iframe" }
     ] },
-  { name: "MBC_ACTION", url: "http://149.100.11.252:8000/play/a029/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "MBC_ACTION", url: "{proxy}?c=mbc-action-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "https://nazqm3.blogspot.com/p/1.html", type: "iframe" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a00p/index.m3u8", type: "hls" }
+      { name: "Server 1", url: "{proxy}?c=ad-sport-1-hd-server-1-2", type: "hls",  }
     ] },
-  { name: "AD SPORT 2 HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://149.100.11.252:8000/play/a00q/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "AD SPORT 2 HD", url: "{proxy}?c=ad-sport-2-hd-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "الشارقة الرياضية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dal_sharjah_sport1&title=%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["sports"], icon: "futbol" },
   { name: "الشارقة الرياضية 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dal_sharjah_sport2&title=%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9%202&bare=1", type: "iframe", groups: ["sports"], icon: "futbol" },
 
@@ -475,25 +476,25 @@ var CHANNELS = [
   { name: "AD NAT GEO HD", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dnational_geo&title=AD%20NAT%20GEO%20HD&bare=1", type: "iframe", groups: ["docs"], icon: "film" },
   { name: "Al Jazeera Documentary", groups: ["docs"], icon: "film" ,
     servers: [
-      { name: "Server 0", url: "https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-server-0-", type: "hls",  },
     ] },
   { name: "الوثائقية المصرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalwathaeqya&title=%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["docs"], icon: "film" },
 
   // ───────── أطفال ─────────
   { name: "MBC 3", groups: ["kids"], icon: "child" ,
     servers: [ 
-      { name: "Server 0", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=mbc-3-server-0-2", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc3&title=MBC%203&bare=1", type: "iframe" }
     ] },
   { name: "Spacetoon", groups: ["kids"], icon: "rocket" ,
     servers: [ 
-      { name: "Server 0", url: "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/ST_MENA_NEXT_720p.m3u8?pkg_media=video&pkg_alone=1&pkg_hm=r9p2hjipmw2kl.m3u8&pkg_svc=1&pkg_vcodec=avc1", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=spacetoon-server-0-2", type: "hls",  },
       { name: "Server 0", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dspacetoon_live&title=Spacetoon&bare=1", type: "iframe" }
     ] },
-  { name: "أطفال ومواهب", url: "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/chunklist_w464148250.m3u8", groups: ["kids"], icon: "child" },
+  { name: "أطفال ومواهب", url: "{proxy}?c=server-0-33f3c5", groups: ["kids"], icon: "child",  },
   { name: "براعم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dbaraem&title=%D8%A8%D8%B1%D8%A7%D8%B9%D9%85&bare=1", type: "iframe", groups: ["kids"], icon: "seedling" },
   { name: "جيم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Djscc1&title=%D8%AC%D9%8A%D9%85&bare=1", type: "iframe", groups: ["kids"], icon: "gamepad" },
   { name: "طيور الجنة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dtoyoraljanah&title=%D8%B7%D9%8A%D9%88%D8%B1%20%D8%A7%D9%84%D8%AC%D9%86%D8%A9&bare=1", type: "iframe", groups: ["kids"], icon: "dove" },
   { name: "المجد", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dmajid_tv&title=%D8%A7%D9%84%D9%85%D8%AC%D8%AF&bare=1", type: "iframe", groups: ["kids"], icon: "moon" },
-  { name: "Amou Yazid TV", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://mkstream.servehttp.com:1940/AmouYazid/ay1/playlist.m3u8", groups: ["kids"], icon: "smile" },
+  { name: "Amou Yazid TV", url: "{proxy}?c=amou-yazid-tv-server-0-2", groups: ["kids"], icon: "smile",  },
 ];
