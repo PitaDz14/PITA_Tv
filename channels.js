@@ -224,12 +224,12 @@ var CHANNELS = [
       { name: "Server 1", url: "{proxy}?c=mbc-1-server-1-2", type: "hls",  }
     ] },
   { name: "MBC 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc2&title=MBC%202&bare=1", type: "iframe", groups: ["saudi"], icon: "film" },
-  { name: "MBC 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_377/index.m3u8", type: "hls", groups: ["saudi"] },
+  { name: "MBC 4", url: "{proxy}?c=mbc-4-server-0", type: "hls", groups: ["saudi"],  },
   { name: "MBC 5", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc5&title=MBC%205&bare=1", type: "iframe", groups: ["saudi"] },
   { name: "MBC Drama", url: "{proxy}?c=mbc-drama-server-0-2", type: "hls", groups: ["saudi"], icon: "theater-masks",  },
   { name: "MBC Drama +2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_drama_plus&title=MBC%20Drama%20%2B2&bare=1", type: "iframe", groups: ["saudi"], icon: "theater-masks" },
   { name: "MBC Max", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_max&title=MBC%20Max&bare=1", type: "iframe", groups: ["saudi"], icon: "film" },
-  { name: "MBC Action", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_378/index.m3u8", type: "hls", groups: ["saudi"], icon: "film" },
+  { name: "MBC Action", url: "{proxy}?c=mbc-action-server-0-3", type: "hls", groups: ["saudi"], icon: "film",  },
   { name: "MBC Variety", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_variety&title=MBC%20Variety&bare=1", type: "iframe", groups: ["saudi"] },
   { name: "MBC Persia", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmbc_persia&title=MBC%20Persia&bare=1", type: "iframe", groups: ["saudi"] },
 
