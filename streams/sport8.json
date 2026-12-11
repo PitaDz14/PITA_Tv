@@ -1,9 +1,9 @@
 {
   "channel": "Sport 8",
   "id": "sport8",
-  "stream_url": "https://pita-proxy.khaled26101992.workers.dev/?u=https://df11.mp4.ir/video/2026/11/321750-569311593/m3u8/360p/out.m3u8",
+  "stream_url": "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fdf11.mp4.ir%2Fvideo%2F2026%2F11%2F321750-569311593%2Fm3u8%2F360p%2Fout.m3u8",
   "source_url": null,
-  "updated_at": "2026-12-07T16:52:25Z",
+  "updated_at": "2026-12-11T09:07:08Z",
   "expires_at": null,
   "status": "ok",
   "detail": "Alwan (ALWAN SPORT 8) · يعمل عبر وسيطنا (Referer alwanlive) (HLS سليم)"

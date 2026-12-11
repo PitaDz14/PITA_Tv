@@ -1,10 +1,10 @@
 {
   "channel": "Sport 1",
   "id": "sport1",
-  "stream_url": "https://pita-proxy.khaled26101992.workers.dev/?u=https://2cdn.syria-player.info/proxy.php?stream=live/bein1.m3u8",
+  "stream_url": "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fsmall-mouse-6148.yusfhaval131.workers.dev%2Fchanles1%2Fplaylist.m3u8",
   "source_url": null,
-  "updated_at": "2026-12-10T02:46:54Z",
+  "updated_at": "2026-12-11T09:06:41Z",
   "expires_at": null,
   "status": "ok",
-  "detail": "Alwan (ALWAN SPORT 1) · مفكوك الغلاف ويعمل عبر وسيطنا (HLS سليم)"
+  "detail": "Alwan (ALWAN SPORT 1) · يعمل عبر وسيطنا (Referer alwanlive) (HLS سليم)"
 }
