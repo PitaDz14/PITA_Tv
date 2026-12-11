@@ -221,7 +221,11 @@ var CHANNELS = [
   { name: "قناة تغاريد", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannel.php%3Fid%3Dalmajd_taghreed&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%AA%D8%BA%D8%A7%D8%B1%D9%8A%D8%AF&bare=1", type: "iframe", groups: ["saudi", "kids"], icon: "music" },
   { name: "قناة ماسة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannel.php%3Fid%3Dalmajd_masa&title=%D9%82%D9%86%D8%A7%D8%A9%20%D9%85%D8%A7%D8%B3%D8%A9&bare=1", type: "iframe", groups: ["saudi"], icon: "gem" },
   { name: "قناة المجد الطبيعية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannel.php%3Fid%3Dalmajd_taabeaa&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%85%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["saudi", "docs"], icon: "leaf" },
-  { name: "MBC 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_374/index.m3u8", type: "hls", groups: ["saudi"] },
+  { name: "MBC 1", url: "", groups: ["saudi"] ,
+    servers: [
+      { name: "Server 0", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_374/index.m3u8", type: "hls" }
+    ] },
   { name: "MBC 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc2&title=MBC%202&bare=1", type: "iframe", groups: ["saudi"], icon: "film" },
   { name: "MBC 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://185.9.2.18/chid_377/index.m3u8", type: "hls", groups: ["saudi"] },
   { name: "MBC 5", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc5&title=MBC%205&bare=1", type: "iframe", groups: ["saudi"] },
