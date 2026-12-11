@@ -268,7 +268,11 @@ var CHANNELS = [
   { name: "Kurdsat tv", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannels.php%3Fid%3D104&title=Kurdsat%20tv&bare=1", type: "iframe", groups: ["iraqi"] },
 
   // ───────── أخبار ─────────
-  { name: "الجزيرة", title: "قناة الجزيرة الإخبارية", url: "https://live-hls-web-aja-fa.getaj.net/AJA/05.m3u8", groups: ["news"], icon: "globe" },
+  { name: "الجزيرة", title: "قناة الجزيرة الإخبارية", groups: ["news"], icon: "globe" ,
+    servers: [   
+      { name: "Server 1", url: "https://live-hls-web-aja.getaj.net/AJA/index.m3u8", type: "hls" },
+      { name: "Server 2", url: "https://live-hls-web-aja-fa.getaj.net/AJA/05.m3u8", type: "hls" }
+    ] },
   { name: "BBC العربية", title: "قناة BBC العربية", url: "https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_arabic_tv/t=3840/v=pv10/b=1604032/main.m3u8", groups: ["news"], icon: "globe-europe" },
   { name: "DW Arabic TV", groups: ["news"], icon: "globe",
     servers: [
