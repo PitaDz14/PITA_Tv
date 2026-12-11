@@ -1,6 +1,6 @@
 {
-  "name": "PITA DZ TV - بيتا دي زد تي في",
-  "short_name": "PITA TV",
+  "name": "PITA DZ TV — بث مباشر للقنوات",
+  "short_name": "PITA DZ TV",
   "description": "تطبيق PITA DZ TV لمشاهدة القنوات العربية والرياضية والإخبارية المباشرة، مع بحث ومفضلة وسجل مشاهدة.",
   "start_url": "./index.html",
   "scope": "./",
