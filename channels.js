@@ -505,7 +505,7 @@ var CHANNELS = [
       { name: "Server 3", url: "https://wp.machedge.site/farda1.m3u8", type: "hls" },
       { name: "Server 4", url: "https://912acsss8af382.siiir.online/playerv5.php?match=4828668&key=9f39972b67d6ce22189507d008acwc26", type: "iframe" }
     ] },
-  { name: "Final Pubg Mobile", url: "https://pull-flv-l1-sg01.tiktokcdn.com/game/stream-2138206533340889180_sd5g2t52.flv?_session_id=048-20261211212725D8844EF331FA340E73F2.1796995646703&_webnoredir=1&abr_pts=-2800&expire=1798205246&sign=f95e538deb0ccad3998e3b3574059a34", type: "hls", groups: ["sports"], icon: "gamepad" },
+  { name: "Final Pubg Mobile", url: "https://pull-flv-l1-sg01.tiktokcdn.com/game/stream-2138206533340889180_sd5g2t52.flv?_session_id=048-20261211212725D8844EF331FA340E73F2.1796995646703&_webnoredir=1&abr_pts=-2800&expire=1798205246&sign=f95e538deb0ccad3998e3b3574059a34", type: "ts", groups: ["sports"], icon: "gamepad" },
   { name: "MBC_ACTION", url: "http://149.100.11.252:8000/play/a029/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
     servers: [
