@@ -562,7 +562,7 @@ var CHANNELS = [
     ] },
   { name: "Spacetoon", groups: ["kids"], icon: "rocket" ,
     servers: [ 
-      { name: "Server 0", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://live-uae-next.spacetoongo.com/ST_MENA_NEXT/hls/ST_MENA_NEXT_720p.m3u8?pkg_media=video&pkg_alone=1&pkg_hm=r9p2hjipmw2kl.m3u8&pkg_svc=1&pkg_vcodec=avc1", type: "hls" },
       { name: "Server 0", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dspacetoon_live&title=Spacetoon&bare=1", type: "iframe" }
     ] },
   { name: "أطفال ومواهب", url: "https://5aafcc5de91f1.streamlock.net/atfal1.com/atfal2/chunklist_w464148250.m3u8", groups: ["kids"], icon: "child" },
