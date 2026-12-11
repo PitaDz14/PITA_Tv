@@ -184,6 +184,21 @@ def _fetch_via_proxy_text(url: str, limit: int = 200_000) -> str | None:
         return None
 
 
+def normalize_inner(url: str) -> str:
+    """
+    مسارات Flussonic: tracks-a1 = مسار الصوت وحده (صوت بلا صورة!),
+    وtracks-v1 = فيديو وحده. الصيغة المدمجة صوت+صورة هي
+    tracks-v1a1/mono.ts.m3u8 — نحوّل أي صيغة مسار منفرد إليها.
+    أُثبت حياً 2026-12-11: Thamanya 1-3 وFALCON EYE 1-2 كانت صوتًا فقط
+    لأن رابطها tracks-a1/index.fmp4.m3u8 (مقاطع audio/mp4).
+    """
+    return re.sub(
+        r"/tracks-(?:a1|v1|v1a1)/index\.fmp4\.m3u8$",
+        "/tracks-v1a1/mono.ts.m3u8",
+        url,
+    )
+
+
 def unwrap_snowy(candidate: str) -> list[str]:
     """
     فكّ غلاف snowy-sky (عمال Alwan): قائمة التشغيل نفسها عبر وسيطنا
@@ -212,7 +227,11 @@ def unwrap_snowy(candidate: str) -> list[str]:
         if not inner.startswith(("http://", "https://")):
             continue
         if inner.lower().endswith(".m3u8"):
-            cands = [inner]
+            cands = [normalize_inner(inner)]
+        elif inner.lower().endswith(".fmp4"):
+            # مقطع fMP4 داخل tracks-a1/tracks-v1: نشتق منه الصيغة المدمجة
+            cands = [re.sub(r"/tracks-(?:a1|v1|v1a1)/[^/]+$",
+                            "/tracks-v1a1/mono.ts.m3u8", inner)]
         elif inner.lower().endswith(".ts"):
             cands = [
                 re.sub(r"/\d{4}/\d{2}/\d{2}/\d{2}/\d{2}/\d{2}-[^/]+\.ts$", "/mono.ts.m3u8", inner),
@@ -260,6 +279,7 @@ def playable_form(candidate: str) -> tuple[str | None, str]:
     """
     inner = unwrap(candidate)
     if inner:
+        inner = normalize_inner(inner)
         ok, why = probe_cached(inner, "proxy")
         if ok:
             return proxy_url(inner), f"مفكوك الغلاف ويعمل عبر وسيطنا ({why})"
