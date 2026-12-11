@@ -543,7 +543,11 @@ var CHANNELS = [
 
   // ───────── وثائقية ─────────
   { name: "AD NAT GEO HD", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dnational_geo&title=AD%20NAT%20GEO%20HD&bare=1", type: "iframe", groups: ["docs"], icon: "film" },
-  { name: "Al Jazeera Documentary", url: "https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8", type: "hls", groups: ["docs"], icon: "film" },
+  { name: "Al Jazeera Documentary", groups: ["docs"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://live-hls-web-ajd-ll-bp.thehlive.com/AJD/01.m3u8", type: "hls" }
+    ] },
   { name: "الوثائقية المصرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalwathaeqya&title=%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["docs"], icon: "film" },
 
   // ───────── أطفال ─────────
