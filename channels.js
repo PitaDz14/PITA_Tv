@@ -164,7 +164,7 @@ var CHANNELS = [
     ] },
 
   // ───────── قنوات فرنسية ─────────
-  { name: "TF1", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tf1/live.livx/playlist.m3u8", groups: ["french"] },
+  { name: "TF1, url: "{proxy}?c=tf1-yqeinw", type: "hls", groups: ["french"] },
   { name: "TF1 Series Films", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tf1_series_films/live.livx/playlist.m3u8", groups: ["french"] }, 
   { name: "France 2", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_2/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
   { name: "France 3", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/france_3/live.livx/playlist.m3u8", type: "hls", groups: ["french"] },
