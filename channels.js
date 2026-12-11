@@ -558,7 +558,7 @@ var CHANNELS = [
   { name: "MBC 3", groups: ["kids"], icon: "child" ,
     servers: [ 
       { name: "Server 0", url: "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-3-usa/5d58265a862a476dc7f97694addb5ded/index.m3u8", type: "hls" },
-      { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc3&title=MBC%203&bare=1", type: "iframe"" }
+      { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc3&title=MBC%203&bare=1", type: "iframe" }
     ] },
   { name: "Spacetoon", groups: ["kids"], icon: "rocket" ,
     servers: [ 
