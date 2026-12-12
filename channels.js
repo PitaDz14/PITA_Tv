@@ -400,7 +400,7 @@ var CHANNELS = [
     ] },
   { name: "Sport 6", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fsmall-mouse-6148.yusfhaval131.workers.dev%2Fchanles7%2Fplaylist.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport6", type: "iframe" }
     ] },
   { name: "Sport 7", groups: ["sports"], icon: "futbol",
