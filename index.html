@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="prefetch" href="vendor/hls.min.js?v=1.7.4" as="script">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">تخطَّ إلى المحتوى</a>
@@ -33,6 +33,7 @@
       <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 3 2.2-1.1 3.6h-3.8L9 9.2zM12 3v4M20.5 9.5 15 9.2M17.5 19l-3.6-6.2M6.5 19l3.6-6.2M3.5 9.5 9 9.2"/></symbol>
       <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M12 3v3M9.5 6h5"/><path d="M12 6c-3 2.2-5 4-5 7h10c0-3-2-4.8-5-7z"/><path d="M5 21v-8M19 21v-8M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/></symbol>
       <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+      <symbol id="i-popcorn" viewBox="0 0 24 24"><path d="M6 10h12l-1.4 11H7.4z"/><path d="M6 10a2.5 2.5 0 0 1-.4-5A3.5 3.5 0 0 1 12 3a3.5 3.5 0 0 1 6.4 2A2.5 2.5 0 0 1 18 10"/><path d="M9.5 10 10.4 21M14.5 10l-.9 11"/></symbol>
       <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
       <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 5.5c-1.8 4.4-9.3 9-9.3 9z"/></symbol>
       <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6"/><path d="M3.5 18v-5h5M12 7v5l3.5 2"/></symbol>
@@ -285,6 +286,16 @@
         <div class="channels-grid" id="grid-docs"></div>
       </section>
 
+      <section id="movies" class="category-section" aria-labelledby="moviesHeading">
+        <div class="section-head"><div><p class="eyebrow">سينما ودراما</p><h2 id="moviesHeading" tabindex="-1">أفلام ومسلسلات</h2></div><span class="count" data-section-count="movies"></span></div>
+        <div class="empty-state" id="movies-empty">
+          <svg class="icon" aria-hidden="true"><use href="#i-popcorn"/></svg>
+          <h3>قريبًا</h3>
+          <p>قسم الأفلام والمسلسلات قيد الإعداد، وستظهر قنواته هنا قريبًا.</p>
+        </div>
+        <div class="channels-grid" id="grid-movies"></div>
+      </section>
+
       <section id="kids" class="category-section" aria-labelledby="kidsHeading">
         <div class="section-head"><div><p class="eyebrow">للصغار</p><h2 id="kidsHeading" tabindex="-1">قنوات الأطفال</h2></div><span class="count" data-section-count="kids"></span></div>
         <div class="channels-grid" id="grid-kids"></div>
@@ -345,6 +356,7 @@
     <button type="button" class="bn-item" data-cat="general"><span class="bn-bubble"><svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg></span><span>عامة</span></button>
     <button type="button" class="bn-item" data-cat="islamic"><span class="bn-bubble"><svg class="icon" aria-hidden="true"><use href="#i-mosque"/></svg></span><span>إسلامية</span></button>
     <button type="button" class="bn-item" data-cat="docs"><span class="bn-bubble"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg></span><span>وثائقية</span></button>
+    <button type="button" class="bn-item" data-cat="movies"><span class="bn-bubble"><svg class="icon" aria-hidden="true"><use href="#i-popcorn"/></svg></span><span>أفلام</span></button>
     <button type="button" class="bn-item" data-cat="kids"><span class="bn-bubble"><svg class="icon" aria-hidden="true"><use href="#i-smile"/></svg></span><span>أطفال</span></button>
   </nav>
 
@@ -415,7 +427,7 @@
     });
   </script>
   <script src="channels.js?v=4"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
   <script src="push.js?v=1" defer></script>
   <script src="stats.js?v=1" defer></script>
 </body>

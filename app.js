@@ -2,12 +2,12 @@
 (function () {
   'use strict';
   var GENERAL = ['algerian', 'moroccan', 'egyptian', 'palestinian', 'tunisian', 'french', 'saudi', 'iraqi'];
-  var SECTIONS = ['news', 'sports', 'sports_fr', 'sports_other', 'islamic', 'docs', 'kids'];
+  var SECTIONS = ['news', 'sports', 'sports_fr', 'sports_other', 'islamic', 'docs', 'movies', 'kids'];
   var GROUP_LABELS = {
     algerian: 'جزائرية', moroccan: 'مغربية', egyptian: 'مصرية', palestinian: 'فلسطينية',
     tunisian: 'تونسية', french: 'فرنسية', saudi: 'سعودية', iraqi: 'عراقية',
     news: 'أخبار', sports: 'رياضة', sports_fr: 'رياضة فرنسية', sports_other: 'رياضة أخرى',
-    islamic: 'إسلامية', docs: 'وثائقية', kids: 'أطفال', favs: 'المفضلة', history: 'آخر ما شاهدت'
+    islamic: 'إسلامية', docs: 'وثائقية', movies: 'أفلام ومسلسلات', kids: 'أطفال', favs: 'المفضلة', history: 'آخر ما شاهدت'
   };
   var CATEGORIES = [
     { id: 'home', label: 'الرئيسية', icon: 'home' },
@@ -17,6 +17,7 @@
     { id: 'sports', label: 'رياضة', icon: 'ball' },
     { id: 'islamic', label: 'إسلامية', icon: 'mosque' },
     { id: 'docs', label: 'وثائقية', icon: 'film' },
+    { id: 'movies', label: 'أفلام ومسلسلات', icon: 'popcorn' },
     { id: 'kids', label: 'أطفال', icon: 'smile' },
     { id: 'favs', label: 'المفضلة', icon: 'heart' },
     { id: 'history', label: 'سجل المشاهدة', icon: 'history' }
@@ -31,7 +32,8 @@
     { id: 'islamic', title: 'إسلامية', cat: 'islamic' },
     { id: 'kids', title: 'أطفال', cat: 'kids' },
     { id: 'french', title: 'قنوات فرنسية', cat: 'general', sub: 'french' },
-    { id: 'docs', title: 'وثائقية', cat: 'docs' }
+    { id: 'docs', title: 'وثائقية', cat: 'docs' },
+    { id: 'movies', title: 'أفلام ومسلسلات', cat: 'movies' }
   ];
   var ICON_MAP = {
     globe: 'globe', 'globe-europe': 'globe', newspaper: 'news', futbol: 'ball', utensils: 'food',
@@ -337,10 +339,13 @@
   function updateCounts() {
     document.querySelectorAll('[data-section-count]').forEach(function (el) {
       var n = el.dataset.sectionCount === 'general' ? uniqueCount(GENERAL) : uniqueCount([el.dataset.sectionCount]);
-      el.textContent = n ? n + ' قناة' : '';
+      el.textContent = n ? n + ' قناة' : (el.dataset.sectionCount === 'movies' ? '0 قناة' : '');
       var grid = document.getElementById(el.dataset.sectionCount === 'general' ? 'general-grid' : 'grid-' + el.dataset.sectionCount);
       if (grid) grid.hidden = !n;
-      if (!n && grid) {
+      if (el.dataset.sectionCount === 'movies') {
+        var moviesEmpty = document.getElementById('movies-empty');
+        if (moviesEmpty) moviesEmpty.hidden = n > 0;
+      } else if (!n && grid) {
         var head = el.closest('.section-head');
         if (head && el.dataset.sectionCount !== 'general') head.hidden = true;
       }

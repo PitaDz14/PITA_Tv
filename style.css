@@ -15,7 +15,7 @@
   --g-algerian:#35d07f; --g-moroccan:#e9bc5c; --g-egyptian:#6ea8ff; --g-palestinian:#ff4655;
   --g-tunisian:#7be3b4; --g-french:#8ab8ff; --g-saudi:#d9c28a; --g-iraqi:#c4a574;
   --g-news:#6ea8ff; --g-sports:#e9bc5c; --g-sports_fr:#8ab8ff; --g-sports_other:#b49af5;
-  --g-islamic:#e9bc5c; --g-docs:#6fd3bd; --g-kids:#ff7a86; --g-favs:#ff4655; --g-history:#b49af5;
+  --g-islamic:#e9bc5c; --g-docs:#6fd3bd; --g-movies:#ff9f68; --g-kids:#ff7a86; --g-favs:#ff4655; --g-history:#b49af5;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 24px)}
