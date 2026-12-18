@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>مشاهدة — Elahmad</title>
+<!--
+  watch-elahmad.html — صفحة «مشغّل فقط» لبطاقات elahmad.ru/tv في PITA_Tv.
+  نفس فكرة watch.html / embed.html لقنوات Alwan، لكن لبطاقات Elahmad.
+
+  لماذا ليست تشغيلاً مباشراً دائماً؟
+  صفحات elahmad صارت تطلب تحقق Cloudflare Turnstile في المتصفح قبل أن
+  تسلّم رابط البث. الوسيط (?r=e: / ?mode=capture) يطلب الصفحة بلا Turnstile،
+  فيرجع المصدر رابط فيديو اختبار وهمي واحداً لكل القنوات
+  (gmswf/hls/main/0.m3u8 — ملف VOD تجريبي، ليس القناة)، فلا يجوز تشغيله.
+  لذلك الوضع الافتراضي هنا هو: تضمين صفحة Elahmad نفسها في iframe وقصّها
+  حتى لا يظهر إلا نافذة العرض — والـ Turnstile يظهر في وسط المشغّل فيحلّه
+  المشاهد بنفسه، ثم يعمل البث داخل الصفحة. هذا هو المسار الذي يعمل فعلاً.
+  الاستثناء: صفحات live/shahid_shaka.php يعيد فيها الوسيط بثاً حقيقياً
+  (مثل MBC)، فتُجرَّب أولاً تشغيلاً مباشراً، وإن فشلت نعود للـ iframe.
+
+  الوضع الجديد (v3 — «التحقق على صفحتنا»، 2026-12-07): صفحات Turnstile
+  لا تعطي البث داخل أي إطار، لأن طلبها إلى embed_result يحتاج جلسة
+  الطرف الأول (كوكيز) المحظورة في الإطار. الحل: لا نضمّن صفحة المصدر
+  أصلاً — نعرض صندوق التحقق نفسه (Turnstile، بمفتاح الموقع العام
+  0x4AAAAAAEYGCrYe_I50aQuU المقروء من صفحة المصدر) على صفحتنا داخل
+  النافذة، وعند نجاحه نرسل برهان التحقق (token) إلى وسيطك، فيرسله
+  الوسيط مع طلب embed_result تماماً كما تفعل صفحة المصدر، فيرجع البث
+  الحقيقي فنعرضه مباشرة بمشغّل HLS — بلا إطار إطلاقاً. إن رفض الخادم
+  البرهان (مثلاً لأنه يتحقق من النطاق) يرجع الرابط الوهمي فنكتشفه
+  ونعود تلقائياً إلى الإطار. يحتاج نشر worker/cloudflare-worker.js
+  المحدّث على Cloudflare (يقبل ?token=) + هذا الملف.
+
+  الاستعمال (ضع الملف في جذر المستودع بجانب index.html):
+    watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dcbc_tv
+    watch-elahmad.html?page=mobiletv/glarb.php?id=cbc_tv
+    watch-elahmad.html?id=cbc_tv            (يفترض mobiletv/glarb.php)
+    watch-elahmad.html?id=mbc_masr&tpl=shahid
+    &tpl=glarb | radiant | watchtv | algeria | arabic | shahid
+    &title=اسم القناة   &bare=1  (يخفي الشريط السفلي)
+    &mode=iframe | direct   (فرض الوضع يدوياً)
+-->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden}
+  #stage{position:fixed;top:0;left:0;width:100%;overflow:hidden;background:#000}
+  #stage iframe{position:absolute;border:0;background:#000;transform-origin:0 0}
+  #video{position:fixed;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+  #status{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:20px;color:#fff;background:rgba(0,0,0,.85);font-size:15px;line-height:1.8}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));font-size:13px}
+  #bar .live{background:#e32643;border-radius:4px;padding:3px 8px;font-weight:800;font-size:11px}
+  #bar .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45vw}
+  #bar .hint{color:#bbb;font-size:12px}
+  #bar .sp{flex:1}
+  #bar button,#bar a{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;
+    border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px;text-decoration:none}
+  #bar button.on{background:#fff;color:#000;border-color:#fff;font-weight:800}
+  #tbox{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#000}
+  #tbox h2{font-size:17px}
+  #tbox p{color:#bbb;font-size:13px;line-height:1.8;max-width:420px}
+  #tbox .tcard{background:#111;border:1px solid #333;border-radius:12px;padding:18px}
+  body.bare #bar{display:none}
+  [hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="player-theme.css?v=1">
+</head>
+<body class="pita-player">
+<div id="stage" hidden><iframe id="f" title="Elahmad player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<video id="video" controls playsinline webkit-playsinline autoplay muted hidden></video>
+<div id="status">جاري تحميل البث…</div>
+<div id="tbox" hidden>
+  <h2 id="tboxTitle">أكمل التحقق لتشغيل القناة</h2>
+  <div class="tcard"><div id="twidget"></div></div>
+  <p id="tboxHint">هذا هو نفس فحص «أنا لست روبوت» الخاص بالمصدر، لكنه يظهر هنا داخل موقعك،
+  فيسلّمك البث مباشرة بدل الشاشة السوداء داخل الإطار.</p>
+</div>
+<div id="bar">
+  <span class="live">● LIVE</span><span class="name" id="name">Elahmad</span>
+  <span class="hint" id="hint"></span>
+  <span class="sp"></span>
+  <button id="directBtn" type="button">جرّب التشغيل المباشر</button>
+  <a id="origLink" href="#" target="_blank" rel="noopener">الصفحة الأصلية</a>
+  <button id="fs" type="button">⛶ ملء الشاشة</button>
+</div>
+<script src="vendor/hls.min.js?v=1.7.4"></script>
+<script>
+(function(){
+  "use strict";
+  var PROXY = "https://pita-proxy.khaled26101992.workers.dev/";
+  // مفتاح Turnstile العام لموقع elahmad (مقروء من صفحة المصدر نفسها — مفتاح عام لا سرّ فيه).
+  var TS_SITEKEY = "0x4AAAAAAEYGCrYe_I50aQuU";
+  var tbox = document.getElementById("tbox"),
+      twidget = document.getElementById("twidget"),
+      tboxHint = document.getElementById("tboxHint");
+  var q = new URLSearchParams(location.search);
+  if (q.get("bare") === "1") document.body.classList.add("bare");
+  var stage = document.getElementById("stage"),
+      frame = document.getElementById("f"),
+      video = document.getElementById("video"),
+      statusBox = document.getElementById("status"),
+      nameEl = document.getElementById("name"),
+      hintEl = document.getElementById("hint"),
+      directBtn = document.getElementById("directBtn"),
+      origLink = document.getElementById("origLink");
+
+  var TPL = {
+    glarb:   "mobiletv/glarb.php?id=",
+    radiant: "radiant.php?id=",
+    watchtv: "watchtv.php?id=",
+    algeria: "algeria_live.php?id=",
+    arabic:  "arabic-tv-online.php?id=",
+    shahid:  "live/shahid_shaka.php?id="
+  };
+  var page = (q.get("page") || "").trim();
+  var id = (q.get("id") || "").trim();
+  var url = (q.get("url") || q.get("src") || "").trim();
+  var tpl = (q.get("tpl") || "glarb").trim();
+  if (!page && !url && id) page = (TPL[tpl] || TPL.glarb) + encodeURIComponent(id);
+  if (!page && url) {
+    try { var u = new URL(url); page = u.pathname.replace(/^\/tv\//, "") + u.search; }
+    catch (e) { page = url; }
+  }
+  if (!page) { statusBox.textContent = "لا توجد قناة: أضف ?url= أو ?page= أو ?id= إلى الرابط."; return; }
+  var fullUrl = "https://www.elahmad.ru/tv/" + page.replace(/^\/+/, "");
+  var title = (q.get("title") || id || "Elahmad").trim();
+  nameEl.textContent = title;
+  document.title = title + " — LIVE";
+  origLink.href = fullUrl;
+  var mode = (q.get("mode") || "").trim();
+
+  function say(t){ statusBox.hidden = !t; if (t) statusBox.textContent = t; }
+  function isDummy(u){
+    // رابط الاختبار الوهمي الذي يرجعه المصدر بلا Turnstile — لا يُشغَّل أبداً
+    return /gmswf|githubusercontent[^"]*\/0\.m3u8|\/0\.m3u8(\?|$)/i.test(u || "");
+  }
+  function fetchText(url, ms){
+    var ctl = new AbortController();
+    var t = setTimeout(function(){ ctl.abort(); }, ms || 9000);
+    return fetch(url, {signal: ctl.signal, cache: "no-store"})
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .finally(function(){ clearTimeout(t); });
+  }
+  function playHls(url){
+    say("");
+    stage.hidden = true; video.hidden = false;
+    var src = url;
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = src; video.play().catch(function(){});
+      return true;
+    }
+    if (window.Hls && window.Hls.isSupported()) {
+      if (window._hls) { try { window._hls.destroy(); } catch(e){} }
+      var hls = new Hls({maxBufferLength: 30});
+      window._hls = hls;
+      hls.loadSource(src); hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){ video.play().catch(function(){}); });
+      hls.on(Hls.Events.ERROR, function(ev, data){
+        if (data && data.fatal) showIframe("تعذّر التشغيل المباشر — عرض صفحة القناة.");
+      });
+      return true;
+    }
+    video.src = src; video.play().catch(function(){});
+    return true;
+  }
+  // محاولة التشغيل المباشر: ?r=e: أولاً، ثم ?mode=capture. تُرفض أي نتيجة وهمية.
+  // مع token (برهان Turnstile من صفحتنا) يُرسَل إلى الوسيط في ?token= فيضيفه
+  // إلى طلب embed_result، فيرجع البث الحقيقي بدل الوهمي.
+  function tryDirect(token){
+    say("جارٍ محاولة التشغيل المباشر…");
+    var spec = page;
+    var rUrl = PROXY + "?r=e:" + encodeURIComponent(spec) + (token ? "&token=" + encodeURIComponent(token) : "");
+    return fetchText(rUrl, 9000).then(function(txt){
+      if (!txt || txt.indexOf("#EXTM3U") !== 0) throw new Error("no playlist");
+      var line = txt.split(/\r?\n/).filter(function(l){ return l && l.charAt(0) !== "#"; })[0] || "";
+      if (!line || isDummy(line) || isDummy(txt)) throw new Error("dummy");
+      hintEl.textContent = "تشغيل مباشر";
+      return playHls(rUrl);
+    }).catch(function(){
+      var cap = PROXY + "?mode=capture&u=" + encodeURIComponent(fullUrl);
+      return fetchText(cap, 9000).then(function(txt){
+        var d = JSON.parse(txt);
+        if (!d || !d.ok || !d.url || isDummy(d.url)) throw new Error("no capture");
+        var u2 = (d.url.indexOf(".m3u8") !== -1)
+          ? PROXY + "?u=" + encodeURIComponent(d.url) + "&type=hls" : d.url;
+        hintEl.textContent = "تشغيل مباشر";
+        return playHls(u2);
+      });
+    });
+  }
+
+  // وضع «التحقق على صفحتنا»: نعرض صندوق Turnstile نفسه هنا، وعند نجاحه
+  // نرسل البرهان إلى الوسيط فيشغّل البث الحقيقي مباشرة بلا إطار.
+  // إن رفض الخادم البرهان (تحقق من النطاق مثلاً) يرجع الرابط الوهمي
+  // فتكتشفه tryDirect ونعود تلقائياً إلى الإطار.
+  var _tsLoading = false, _tsRendered = false;
+  function loadTurnstileApi(cb){
+    var done = false;
+    function once(err){ if (done) return; done = true; cb(err); }
+    if (window.turnstile) return once();
+    if (_tsLoading) { var iv = setInterval(function(){ if (window.turnstile) { clearInterval(iv); once(); } }, 200); setTimeout(function(){ clearInterval(iv); once(new Error("turnstile timeout")); }, 20000); return; }
+    _tsLoading = true;
+    var s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.async = true; s.defer = true;
+    s.onload = function(){ once(); };
+    s.onerror = function(){ once(new Error("turnstile api")); };
+    document.head.appendChild(s);
+    setTimeout(function(){ if (!window.turnstile) once(new Error("turnstile timeout")); }, 20000);
+  }
+  function tryTurnstileDirect(){
+    say("");
+    stage.hidden = true; video.hidden = true;
+    tbox.hidden = false;
+    tboxHint.textContent = "هذا هو نفس فحص «أنا لست روبوت» الخاص بالمصدر، لكنه يظهر هنا داخل موقعك، فيسلّمك البث مباشرة بدل الشاشة السوداء داخل الإطار.";
+    loadTurnstileApi(function(err){
+      if (err || !window.turnstile) {
+        tbox.hidden = true;
+        showIframe("تعذّر تحميل التحقق هنا — عرض صفحة القناة.");
+        return;
+      }
+      if (_tsRendered) { try { window.turnstile.reset(); } catch(e){} return; }
+      _tsRendered = true;
+      try {
+        window.turnstile.render(twidget, {
+          sitekey: TS_SITEKEY, theme: "dark",
+          callback: function(token){
+            tbox.hidden = true;
+            say("تم التحقق — جارٍ جلب البث الحقيقي…");
+            tryDirect(token).catch(function(){
+              showIframe("رفض الخادم برهان التحقق — عرض صفحة القناة.");
+            });
+          },
+          "error-callback": function(){
+            tbox.hidden = true;
+            showIframe("تعذّر التحقق هنا — عرض صفحة القناة.");
+          },
+          "expired-callback": function(){
+            tboxHint.textContent = "انتهت صلاحية التحقق — أعد المحاولة من جديد.";
+          }
+        });
+      } catch(e) {
+        tbox.hidden = true;
+        showIframe("تعذّر التحقق هنا — عرض صفحة القناة.");
+      }
+    });
+  }
+
+  // القصّ: نثبّت حجم الـ iframe الداخلي، ثم نحرّكه بسالب الإزاحة.
+  // تخطيط صفحات Elahmad (قيس 2026-12-07): شريط علوي ~48px ثم #player يملأ
+  // ما تبقى حتى تذييل ~60px. نافذة العرض تبدأ عند (0 , 48) تقريباً.
+  var DEBUG = (q.get("debug") === "1");
+  function fit(){
+    if (DEBUG) {
+      // وضع التشخيص: بلا قصّ — الصفحة كاملة (رأس وأزرار ورسائل خطأ) لتُرى
+      frame.style.width = "100%"; frame.style.height = "100%";
+      frame.style.left = "0px"; frame.style.top = "0px";
+      frame.style.transform = "none";
+      stage.style.height = "100%";
+      return;
+    }
+    var W = window.innerWidth, H = window.innerHeight, cfg;
+    if (W <= 560)      cfg = {fw: 390,  fh: 760,  x: 0, y: 48, pw: 390, ph: 652};
+    else if (W <= 900) cfg = {fw: 900,  fh: 900,  x: 0, y: 48, pw: 900, ph: 792};
+    else               cfg = {fw: 1280, fh: 800,  x: 0, y: 48, pw: 1280, ph: 692};
+    var s = W / cfg.pw;
+    frame.style.width = cfg.fw + "px"; frame.style.height = cfg.fh + "px";
+    frame.style.left = (-cfg.x * s) + "px"; frame.style.top = (-cfg.y * s) + "px";
+    frame.style.transform = "scale(" + s + ")";
+    stage.style.height = Math.ceil(cfg.ph * s) + "px";
+  }
+  function showIframe(note){
+    if (window._hls) { try { window._hls.destroy(); } catch(e){} window._hls = null; }
+    video.hidden = true; video.removeAttribute("src"); video.load();
+    stage.hidden = false;
+    say("");
+    hintEl.textContent = note || "صفحة القناة — أكمل التحقق في وسط المشغّل إن ظهر";
+    fit();
+    if (frame.src !== fullUrl) frame.src = fullUrl;
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+  document.getElementById("fs").onclick = function(){
+    var el = video.hidden ? stage : video;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen();
+  };
+  function entryFlow(){
+    if (/^live\/shahid_shaka\.php/.test(page)) return tryDirect().catch(function(){ showIframe(); });
+    return tryTurnstileDirect();
+  }
+  directBtn.onclick = function(){
+    entryFlow();
+  };
+  frame.addEventListener("load", function(){ say(""); });
+
+  if (mode === "direct") {
+    tryDirect().catch(function(){ showIframe(); });
+  } else if (mode === "iframe") {
+    showIframe();
+  } else if (/^live\/shahid_shaka\.php/.test(page)) {
+    // شريط Shahid وحده يعيد بثاً حقيقياً من الوسيط — جرّبه أولاً
+    tryDirect().catch(function(){ showIframe(); });
+  } else {
+    // قوالب Turnstile: التحقق على صفحتنا أولاً (بلا إطار)، وإن فشل نعود للإطار
+    tryTurnstileDirect();
+  }
+})();
+</script>
+</body>
+</html>

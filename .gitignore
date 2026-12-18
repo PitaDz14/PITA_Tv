@@ -1,0 +1,41 @@
+# PITA_Tv — ما لا يُرفع إلى GitHub أبداً
+# القاعدة: الموقع فقط. لا أسرار، لا نسخ بديلة، لا شروحات عمل، لا اختبارات.
+
+# ── أسرار وملفات خاصة ──
+# ملف الوسيط القابل للنشر على Cloudflare فقط (نسخة المستودع لا تحوي روابط خاصة).
+worker/hls-proxy.js
+# خريطة القنوات الخاصة والنسخة المبنية للوسيط (تُبنى محلياً بـ tools/protect.py).
+private/
+worker/dist/
+# أي ملف بيئة أو مفاتيح مستقبلاً.
+.env
+.env.*
+*.pem
+*.key
+
+# ── نسخ بديلة وملفات عمل ──
+channels-iframe-direct.js
+channels-open.js
+diagnose-elahmad.html
+start-local.bat
+
+# ── شروحات وأدلة عمل (ليست جزءاً من الموقع) ──
+الإصلاح-الشامل-README.md
+ADD-CHANNEL-AR.md
+worker/README-AR.md
+\#U062f*.md
+
+# ── اختبارات ──
+test.html
+scripts/test_*.py
+worker/test-*.mjs
+scripts/__pycache__/
+__pycache__/
+debug/
+
+# ── مخلفات نظام وأرشيف ──
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

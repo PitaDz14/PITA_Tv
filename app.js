@@ -1,0 +1,2814 @@
+/* ===== طبقة البيانات والبطاقات: channels.js يبقى ملف التحرير اليومي الوحيد ===== */
+(function () {
+  'use strict';
+  var GENERAL = ['algerian', 'moroccan', 'egyptian', 'palestinian', 'tunisian', 'french', 'saudi', 'iraqi'];
+  var SECTIONS = ['news', 'sports', 'sports_fr', 'sports_other', 'islamic', 'docs', 'kids'];
+  var GROUP_LABELS = {
+    algerian: 'جزائرية', moroccan: 'مغربية', egyptian: 'مصرية', palestinian: 'فلسطينية',
+    tunisian: 'تونسية', french: 'فرنسية', saudi: 'سعودية', iraqi: 'عراقية',
+    news: 'أخبار', sports: 'رياضة', sports_fr: 'رياضة فرنسية', sports_other: 'رياضة أخرى',
+    islamic: 'إسلامية', docs: 'وثائقية', kids: 'أطفال', favs: 'المفضلة', history: 'آخر ما شاهدت'
+  };
+  var CATEGORIES = [
+    { id: 'home', label: 'الرئيسية', icon: 'home' },
+    { id: 'matches', label: 'جدول المباريات', icon: 'calendar' },
+    { id: 'general', label: 'عامة', icon: 'tv' },
+    { id: 'news', label: 'أخبار', icon: 'news' },
+    { id: 'sports', label: 'رياضة', icon: 'ball' },
+    { id: 'islamic', label: 'إسلامية', icon: 'mosque' },
+    { id: 'docs', label: 'وثائقية', icon: 'film' },
+    { id: 'kids', label: 'أطفال', icon: 'smile' },
+    { id: 'favs', label: 'المفضلة', icon: 'heart' },
+    { id: 'history', label: 'سجل المشاهدة', icon: 'history' }
+  ];
+  var RAIL_ORDER = [
+    { id: 'algerian', title: 'قنوات جزائرية', cat: 'general', sub: 'algerian' },
+    { id: 'sports', title: 'رياضة', cat: 'sports' },
+    { id: 'news', title: 'أخبار', cat: 'news' },
+    { id: 'egyptian', title: 'قنوات مصرية', cat: 'general', sub: 'egyptian' },
+    { id: 'saudi', title: 'قنوات سعودية', cat: 'general', sub: 'saudi' },
+    { id: 'iraqi', title: 'قنوات عراقية', cat: 'general', sub: 'iraqi' },
+    { id: 'islamic', title: 'إسلامية', cat: 'islamic' },
+    { id: 'kids', title: 'أطفال', cat: 'kids' },
+    { id: 'french', title: 'قنوات فرنسية', cat: 'general', sub: 'french' },
+    { id: 'docs', title: 'وثائقية', cat: 'docs' }
+  ];
+  var ICON_MAP = {
+    globe: 'globe', 'globe-europe': 'globe', newspaper: 'news', futbol: 'ball', utensils: 'food',
+    'theater-masks': 'theater', film: 'film', mosque: 'mosque', quran: 'book', flask: 'flask',
+    child: 'smile', seedling: 'leaf', smile: 'smile', music: 'music', gem: 'gem', leaf: 'leaf',
+    rocket: 'rocket', gamepad: 'game', dove: 'bird', moon: 'moon', tv: 'tv'
+  };
+  var errors = (window.__chErr || []).slice();
+  var byId = Object.create(null);
+  var byTitle = Object.create(null);
+  var list = [];
+
+  function normalizeText(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
+      .replace(/[إأآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+  function slugify(value) {
+    var slug = normalizeText(value).replace(/\s+/g, '-');
+    return slug || 'channel';
+  }
+  function q(s) { return "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ') + "'"; }
+  function expr(u) { return /^\{proxy\}/.test(u) ? 'PROXY_BASE + ' + q(u.slice(7)) : q(u); }
+  function legacyOnclickOf(c) {
+    var title = c.title || c.name;
+    if (c.type === 'open') return 'window.open(' + q(c.url) + ", '_blank', 'noopener,noreferrer')";
+    if (c.servers) {
+      return 'playChannel(' + q(title) + ', [' + c.servers.map(function (s) {
+        return '{name:' + q(s.name || '') + ',url:' + expr(s.url) + (s.type ? ',type:' + q(s.type) : '') + '}';
+      }).join(',') + '])';
+    }
+    if (!c.url) return 'playFrench(' + q(title) + ", '')";
+    return 'playChannel(' + q(title) + ', ' + expr(c.url) + (c.type ? ', ' + q(c.type) : '') + ')';
+  }
+  function validate(c, i) {
+    var who = 'القناة رقم ' + (i + 1) + (c && c.name ? ' («' + c.name + '»)' : '');
+    if (!c || typeof c !== 'object') return who + ': ليست سطر قناة صحيحاً';
+    if (!c.name || typeof c.name !== 'string') return who + ': ينقصها name';
+    if (!Array.isArray(c.groups) || !c.groups.length) return who + ': ينقصها groups';
+    var bad = c.groups.filter(function (g) { return GENERAL.indexOf(g) < 0 && SECTIONS.indexOf(g) < 0; });
+    if (bad.length) return who + ': مجموعة غير معروفة «' + bad.join('، ') + '»';
+    if (c.servers) {
+      if (!Array.isArray(c.servers) || !c.servers.length || c.servers.some(function (s) { return !s || typeof s.url !== 'string' || !s.url; }))
+        return who + ': servers غير صحيحة (لكل سيرفر url)';
+    } else if (c.url != null && typeof c.url !== 'string') return who + ': url يجب أن يكون نصاً بين علامتَي اقتباس';
+    return null;
+  }
+  function initials(name) {
+    var t = String(name || '').replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g, ' ').trim();
+    if (!t) return 'TV';
+    var parts = t.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).slice(0, 2).toUpperCase();
+    return t.slice(0, 2).toUpperCase();
+  }
+  function svgIcon(name, className) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', className || 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#i-' + (ICON_MAP[name] || name || 'tv'));
+    svg.appendChild(use);
+    return svg;
+  }
+  function expandProxy(url) {
+    return typeof url === 'string' && url.indexOf('{proxy}') === 0 ? PROXY_BASE + url.slice(7) : url;
+  }
+  function playById(id, trigger) {
+    var meta = byId[id];
+    if (!meta) return false;
+    var c = meta.raw;
+    var title = meta.title;
+    window.__PITA_CURRENT_ID = id;
+    window.__PITA_LAST_TRIGGER = trigger || document.activeElement || null;
+    var triggerGroup = trigger && trigger.closest ? (trigger.closest('[data-group]') || {}).dataset : null;
+    window.__PITA_CURRENT_GROUP = triggerGroup && meta.groups.indexOf(triggerGroup.group) > -1 ? triggerGroup.group : meta.groups[0];
+    try {
+      window.dispatchEvent(new CustomEvent('pita:channel-play', { detail: { id: id, title: title, trigger: window.__PITA_LAST_TRIGGER } }));
+    } catch (e) { /* ignore */ }
+    if (c.type === 'open') {
+      window.open(c.url, '_blank', 'noopener,noreferrer');
+      return true;
+    }
+    if (Array.isArray(c.servers)) {
+      window.playChannel(title, c.servers.map(function (s) {
+        return { name: s.name || '', url: expandProxy(s.url), type: s.type };
+      }));
+      return true;
+    }
+    if (!c.url) {
+      window.playFrench(title, '');
+      return true;
+    }
+    window.playChannel(title, expandProxy(c.url), c.type);
+    return true;
+  }
+  function makeAvatar(meta, group) {
+    var av = document.createElement('span');
+    av.className = 'channel-avatar';
+    av.setAttribute('aria-hidden', 'true');
+    if (group) av.style.setProperty('--accent', 'var(--g-' + group + ', var(--green))');
+    if (meta.logo) {
+      var img = document.createElement('img');
+      img.src = meta.logo;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.onerror = function () { av.textContent = initials(meta.name); };
+      av.appendChild(img);
+    } else if (meta.icon) {
+      av.appendChild(svgIcon(meta.icon));
+    } else {
+      av.textContent = initials(meta.name);
+    }
+    return av;
+  }
+  function makeCard(meta, group) {
+    group = group || meta.groups[0];
+    var card = document.createElement('article');
+    card.className = 'channel-card' + (GENERAL.indexOf(group) > -1 ? ' ' + group : '');
+    card.style.setProperty('--accent', 'var(--g-' + group + ', var(--green))');
+    card.dataset.id = meta.id;
+    card.dataset.group = group;
+    card.dataset.title = meta.title;
+    card.dataset.name = meta.name;
+    card.dataset.serverCount = String(meta.serverCount);
+
+    var main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'card-main';
+    main.setAttribute('aria-label', 'تشغيل ' + meta.name);
+    main.addEventListener('click', function () { playById(meta.id, main); });
+
+    var top = document.createElement('span');
+    top.className = 'card-top';
+    top.appendChild(makeAvatar(meta, group));
+    var badges = document.createElement('span');
+    badges.className = 'card-badges';
+    if (meta.serverCount > 1) {
+      var serverBadge = document.createElement('span');
+      serverBadge.className = 'card-badge';
+      serverBadge.appendChild(svgIcon('server'));
+      serverBadge.appendChild(document.createTextNode(meta.serverCount + ' سيرفرات'));
+      badges.appendChild(serverBadge);
+    } else if (meta.type === 'open') {
+      var openBadge = document.createElement('span');
+      openBadge.className = 'card-badge';
+      openBadge.textContent = 'نافذة خارجية';
+      badges.appendChild(openBadge);
+    } else {
+      var liveBadge = document.createElement('span');
+      liveBadge.className = 'card-badge live';
+      liveBadge.textContent = 'مباشر';
+      badges.appendChild(liveBadge);
+    }
+    top.appendChild(badges);
+
+    var name = document.createElement('span');
+    name.className = 'channel-name';
+    name.textContent = meta.name;
+
+    var metaLine = document.createElement('span');
+    metaLine.className = 'channel-meta';
+    var groupLabel = document.createElement('span');
+    groupLabel.textContent = GROUP_LABELS[group] || group;
+    var hint = document.createElement('span');
+    hint.className = 'play-hint';
+    hint.appendChild(svgIcon('play'));
+    hint.appendChild(document.createTextNode('تشغيل'));
+    metaLine.appendChild(groupLabel);
+    metaLine.appendChild(hint);
+
+    main.appendChild(top);
+    main.appendChild(name);
+    main.appendChild(metaLine);
+
+    var fav = document.createElement('button');
+    fav.type = 'button';
+    fav.className = 'fav-btn';
+    fav.dataset.favId = meta.id;
+    fav.setAttribute('aria-label', 'إضافة ' + meta.name + ' إلى المفضلة');
+    fav.setAttribute('aria-pressed', 'false');
+    fav.appendChild(svgIcon('heart'));
+
+    card.appendChild(main);
+    card.appendChild(fav);
+    return card;
+  }
+  function railHead(title, count, onMore) {
+    var head = document.createElement('div');
+    head.className = 'rail-head';
+    var titleWrap = document.createElement('div');
+    titleWrap.className = 'rail-title';
+    var h = document.createElement('h3');
+    h.textContent = title;
+    var c = document.createElement('span');
+    c.className = 'rail-count';
+    c.textContent = count + ' قناة';
+    titleWrap.appendChild(h);
+    titleWrap.appendChild(c);
+    head.appendChild(titleWrap);
+
+    var tools = document.createElement('div');
+    tools.className = 'rail-tools';
+    if (onMore) {
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'rail-more';
+      more.textContent = 'عرض الكل';
+      more.addEventListener('click', onMore);
+      tools.appendChild(more);
+    }
+    ['prev', 'next'].forEach(function (dir) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rail-arrow';
+      btn.dataset.dir = dir;
+      btn.setAttribute('aria-label', dir === 'next' ? 'تمرير الصف إلى القنوات التالية' : 'تمرير الصف إلى القنوات السابقة');
+      btn.appendChild(svgIcon('chevron'));
+      btn.addEventListener('click', function () {
+        var track = head.parentElement && head.parentElement.querySelector('.rail-track');
+        if (!track) return;
+        var amount = Math.max(280, track.clientWidth * 0.82);
+        var rtl = document.documentElement.dir === 'rtl';
+        var delta = dir === 'next' ? (rtl ? -amount : amount) : (rtl ? amount : -amount);
+        track.scrollBy({ left: delta, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+      tools.appendChild(btn);
+    });
+    head.appendChild(tools);
+    return head;
+  }
+  function makeRail(title, items, group, onMore, totalCount) {
+    var wrap = document.createElement('section');
+    wrap.className = 'rail';
+    wrap.dataset.rail = group;
+    wrap.appendChild(railHead(title, totalCount == null ? items.length : totalCount, onMore));
+    var track = document.createElement('div');
+    track.className = 'rail-track';
+    track.setAttribute('aria-label', title);
+    items.forEach(function (meta) { track.appendChild(makeCard(meta, group)); });
+    wrap.appendChild(track);
+    return wrap;
+  }
+  function buildHomeRails() {
+    var host = document.getElementById('home-rails');
+    if (!host) return;
+    host.textContent = '';
+    RAIL_ORDER.forEach(function (rail) {
+      var items = list.filter(function (meta) { return meta.groups.indexOf(rail.id) > -1; });
+      if (!items.length) return;
+      host.appendChild(makeRail(rail.title, items.slice(0, 18), rail.id, function () {
+        window.filterCategory(rail.cat || rail.id);
+        if (rail.sub) window.filterSub(rail.sub);
+      }, items.length));
+    });
+  }
+  function uniqueCount(groups) {
+    return list.filter(function (meta) {
+      return groups.some(function (g) { return meta.groups.indexOf(g) > -1; });
+    }).length;
+  }
+  function categoryCount(id) {
+    if (id === 'home') return list.length;
+    if (id === 'general') return uniqueCount(GENERAL);
+    if (id === 'sports') return uniqueCount(['sports', 'sports_fr', 'sports_other']);
+    if (id === 'matches') return null;
+    if (id === 'favs' || id === 'history') return 0;
+    return uniqueCount([id]);
+  }
+  function buildNav(host) {
+    if (!host) return;
+    host.textContent = '';
+    CATEGORIES.forEach(function (cat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-item' + (cat.id === 'home' ? ' active' : '');
+      btn.dataset.cat = cat.id;
+      if (cat.id === 'home') btn.setAttribute('aria-current', 'page');
+      btn.appendChild(svgIcon(cat.icon));
+      var label = document.createElement('span');
+      label.textContent = cat.label;
+      btn.appendChild(label);
+      var count = categoryCount(cat.id);
+      if (count !== null) {
+        var small = document.createElement('small');
+        small.dataset.navCount = cat.id;
+        small.textContent = String(count);
+        btn.appendChild(small);
+      }
+      host.appendChild(btn);
+    });
+  }
+  function updateCounts() {
+    document.querySelectorAll('[data-section-count]').forEach(function (el) {
+      var n = el.dataset.sectionCount === 'general' ? uniqueCount(GENERAL) : uniqueCount([el.dataset.sectionCount]);
+      el.textContent = n ? n + ' قناة' : '';
+      var grid = document.getElementById(el.dataset.sectionCount === 'general' ? 'general-grid' : 'grid-' + el.dataset.sectionCount);
+      if (grid) grid.hidden = !n;
+      if (!n && grid) {
+        var head = el.closest('.section-head');
+        if (head && el.dataset.sectionCount !== 'general') head.hidden = true;
+      }
+    });
+    document.querySelectorAll('#generalSubNav .sub-btn').forEach(function (btn) {
+      var n = uniqueCount([btn.dataset.sub]);
+      var small = btn.querySelector('small') || document.createElement('small');
+      small.textContent = String(n);
+      btn.appendChild(small);
+    });
+    var statChannels = document.getElementById('statChannels');
+    if (statChannels) statChannels.textContent = String(list.length);
+    var statServers = document.getElementById('statServers');
+    if (statServers) {
+      statServers.textContent = String(list.reduce(function (sum, meta) { return sum + Math.max(0, meta.serverCount - 1); }, 0));
+    }
+    var sideCount = document.getElementById('sideChannelCount');
+    if (sideCount) sideCount.textContent = list.length + ' قناة';
+  }
+
+  if (typeof CHANNELS === 'undefined' || !Array.isArray(CHANNELS)) {
+    errors.push('ملف channels.js لم يُحمَّل أو فيه خطأ في الكتابة (قوس أو فاصلة ناقصة).');
+  } else {
+    var slugCounts = Object.create(null);
+    CHANNELS.forEach(function (c, i) {
+      var err = validate(c, i);
+      if (err) { errors.push(err); return; }
+      var title = c.title || c.name;
+      var baseSlug = slugify(title);
+      slugCounts[baseSlug] = (slugCounts[baseSlug] || 0) + 1;
+      var id = slugCounts[baseSlug] > 1 ? baseSlug + '-' + slugCounts[baseSlug] : baseSlug;
+      var meta = {
+        id: id,
+        index: i,
+        name: c.name,
+        title: title,
+        groups: c.groups.slice(),
+        icon: c.icon || '',
+        logo: c.logo || '',
+        type: c.type || '',
+        serverCount: Array.isArray(c.servers) ? c.servers.length : 1,
+        legacyOnclick: legacyOnclickOf(c),
+        searchText: normalizeText([c.name, title].concat(c.groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' ')),
+        raw: c
+      };
+      list.push(meta);
+      byId[id] = meta;
+      if (!byTitle[title]) byTitle[title] = meta;
+      c.groups.forEach(function (g) {
+        var host = document.getElementById(GENERAL.indexOf(g) > -1 ? 'general-grid' : 'grid-' + g);
+        if (host) host.appendChild(makeCard(meta, g));
+      });
+    });
+    buildHomeRails();
+  }
+
+  buildNav(document.getElementById('sideNav'));
+  buildNav(document.getElementById('topNav'));
+  updateCounts();
+
+  window.__PITA_META = {
+    GENERAL: GENERAL,
+    SECTIONS: SECTIONS,
+    GROUP_LABELS: GROUP_LABELS,
+    CATEGORIES: CATEGORIES,
+    list: list,
+    byId: byId,
+    byTitle: byTitle,
+    normalizeText: normalizeText,
+    initials: initials,
+    svgIcon: svgIcon,
+    makeAvatar: makeAvatar,
+    makeCard: makeCard,
+    makeRail: makeRail,
+    playById: playById
+  };
+  window.__PITA_UPDATE_NAV_COUNTS = function (favs, history) {
+    document.querySelectorAll('[data-nav-count="favs"]').forEach(function (el) { el.textContent = String(favs || 0); });
+    document.querySelectorAll('[data-nav-count="history"]').forEach(function (el) { el.textContent = String(history || 0); });
+    var favCount = document.getElementById('favCount');
+    if (favCount) {
+      favCount.textContent = String(favs || 0);
+      favCount.hidden = !favs;
+    }
+  };
+
+  if (errors.length) {
+    console.error('[channels.js]', errors);
+    var bar = document.createElement('div');
+    bar.className = 'channels-error';
+    bar.setAttribute('role', 'alert');
+    var text = document.createElement('p');
+    text.textContent = 'أخطاء في channels.js:\n' + errors.map(function (e) { return '• ' + e; }).join('\n');
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.textContent = 'إخفاء';
+    dismiss.addEventListener('click', function () { bar.remove(); });
+    bar.appendChild(text);
+    bar.appendChild(dismiss);
+    document.body.appendChild(bar);
+  }
+})();
+
+
+// Category Filtering
+    var currentCategory = 'home';
+    var currentSub = 'algerian';
+    var categoryBeforeSearch = 'home';
+    var searchActive = false;
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    function pitaStorageGet(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function pitaStorageSet(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (e) { return false; }
+    }
+    function pitaStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+    var navPillFrame = 0;
+    function placeNavPill(host) {
+      if (!host) return;
+      var pill = host.querySelector(':scope > .nav-pill');
+      var btn = host.querySelector(':scope > .nav-item.active');
+      if (!pill) return;
+      if (!btn || !btn.offsetWidth || getComputedStyle(host).display === 'none') { pill.style.opacity = '0'; return; }
+      pill.style.top = btn.offsetTop + 'px';
+      pill.style.left = btn.offsetLeft + 'px';
+      pill.style.width = btn.offsetWidth + 'px';
+      pill.style.height = btn.offsetHeight + 'px';
+      pill.style.opacity = '1';
+    }
+    function scheduleNavPills() {
+      cancelAnimationFrame(navPillFrame);
+      navPillFrame = requestAnimationFrame(function () {
+        placeNavPill(document.getElementById('sideNav'));
+        placeNavPill(document.getElementById('topNav'));
+      });
+    }
+    function centreActiveNavItem(selector) {
+      var btn = document.querySelector(selector);
+      if (!btn) return;
+      requestAnimationFrame(function () {
+        var host = btn.parentElement;
+        if (host && host.scrollWidth > host.clientWidth) {
+          var hostRect = host.getBoundingClientRect();
+          var btnRect = btn.getBoundingClientRect();
+          var delta = (btnRect.left + btnRect.width / 2) - (hostRect.left + hostRect.width / 2);
+          var target = host.scrollLeft + delta;
+          try { host.scrollTo({ left: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
+          catch (e) { host.scrollLeft = target; }
+        }
+        scheduleNavPills();
+      });
+    }
+    function syncNavigation(catId) {
+      document.querySelectorAll('[data-cat]').forEach(function (btn) {
+        var on = btn.dataset.cat === catId;
+        btn.classList.toggle('active', on);
+        if (on && (btn.classList.contains('nav-item') || btn.classList.contains('bn-item'))) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+      scheduleNavPills();
+      if (window.innerWidth > 760 && window.innerWidth <= 1023) centreActiveNavItem('#topNav .nav-item.active');
+      if (window.innerWidth <= 760) centreActiveNavItem('#bottomNav .bn-item.active');
+    }
+    function initSlidingNav() {
+      ['sideNav', 'topNav'].forEach(function (id) {
+        var host = document.getElementById(id);
+        if (!host || host.querySelector(':scope > .nav-pill')) return;
+        var pill = document.createElement('span');
+        pill.className = 'nav-pill no-transition';
+        pill.setAttribute('aria-hidden', 'true');
+        host.insertBefore(pill, host.firstChild);
+        placeNavPill(host);
+        requestAnimationFrame(function () { pill.classList.remove('no-transition'); });
+      });
+      scheduleNavPills();
+      window.addEventListener('resize', scheduleNavPills);
+      window.addEventListener('load', scheduleNavPills);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleNavPills);
+      setTimeout(scheduleNavPills, 350);
+    }
+    function makeDragScrollable(el) {
+      if (!el) return;
+      var drag = null;
+      var suppressClick = false;
+      el.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        drag = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false };
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 6) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          el.classList.add('is-dragging');
+          try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        }
+        el.scrollLeft = drag.left - dx;
+        e.preventDefault();
+      });
+      function endDrag(e) {
+        if (!drag || (e && drag.id !== e.pointerId)) return;
+        suppressClick = drag.moved;
+        drag = null;
+        el.classList.remove('is-dragging');
+        if (suppressClick) setTimeout(function () { suppressClick = false; }, 0);
+      }
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+      el.addEventListener('click', function (e) {
+        if (!suppressClick) return;
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClick = false;
+      }, true);
+    }
+    function closeSearchPanel() {
+      document.body.classList.remove('search-open');
+      var toggle = document.getElementById('searchToggle');
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'فتح البحث');
+      }
+      var suggestions = document.getElementById('searchSuggestions');
+      if (suggestions) suggestions.hidden = true;
+    }
+    function openSearchPanel() {
+      var input = document.getElementById('searchInput');
+      if (window.innerWidth <= 760) {
+        document.body.classList.add('search-open');
+        var toggle = document.getElementById('searchToggle');
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', 'true');
+          toggle.setAttribute('aria-label', 'إغلاق البحث');
+        }
+      }
+      if (input) {
+        input.focus();
+        input.select();
+        renderSearchSuggestions();
+      }
+    }
+    var MATCH_LEADS = {
+      live: 'مواعيد المباريات وروابط المشاهدة لليوم — مرّر داخل النافذة لأعلى/أسفل بعجلة الفأرة أو شريط التمرير كما في قارئ النصوص.',
+      sat: 'دليل القنوات الناقلة عبر السات مع النتائج والإحصائيات — مرّر داخل النافذة لأعلى/أسفل لتصفح الدليل كاملًا.'
+    };
+
+    function activeMatchPane() {
+      var tab = document.querySelector('.matches-tabs .sub-btn.active');
+      return (tab && tab.getAttribute('data-match-tab')) || 'live';
+    }
+
+    function matchesStageEl(pane) {
+      return document.getElementById(pane === 'sat' ? 'matchesStageSat' : 'matchesStageLive');
+    }
+
+    function matchesFrameEl(pane) {
+      return document.getElementById(pane === 'sat' ? 'matchesFrameSat' : 'matchesFrameLive');
+    }
+
+    function loadMatchesFrame(pane) {
+      pane = pane || activeMatchPane();
+      const frame = matchesFrameEl(pane);
+      const stage = matchesStageEl(pane);
+      if (!frame || !stage) return;
+      if (!frame.getAttribute('src') && frame.dataset.src) {
+        stage.classList.remove('is-ready');
+        frame.src = frame.dataset.src;
+        frame.addEventListener('load', function () { stage.classList.add('is-ready'); }, { once: true });
+        setTimeout(function () { stage.classList.add('is-ready'); }, 10000);
+      } else {
+        stage.classList.add('is-ready');
+      }
+    }
+
+    var MATCH_TITLES = {
+      live: 'جدول البث المباشر',
+      sat: 'دليل السات والنتائج'
+    };
+
+    function syncMatchesExpandUi(expanded) {
+      var btn = document.getElementById('matchesExpandBtn');
+      var chrome = document.getElementById('matchesExpandChrome');
+      var title = document.getElementById('matchesExpandTitle');
+      var pane = activeMatchPane();
+      var stage = matchesStageEl(pane);
+      if (title) title.textContent = MATCH_TITLES[pane] || MATCH_TITLES.live;
+      if (chrome) chrome.hidden = !expanded;
+      if (btn) {
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (stage) btn.setAttribute('aria-controls', stage.id);
+        var icon = btn.querySelector('i');
+        var label = btn.querySelector('.matches-expand-label');
+        if (icon) icon.className = expanded ? 'fas fa-compress' : 'fas fa-expand';
+        if (label) label.textContent = expanded ? 'تصغير العرض' : 'تكبير العرض';
+        btn.title = expanded ? 'العودة للصفحة السابقة' : 'تكبير عرض الصفحة';
+      }
+    }
+
+    function setMatchesExpanded(on, opts) {
+      var expanded = !!on;
+      var was = document.body.classList.contains('matches-expanded');
+      opts = opts || {};
+      if (expanded) loadMatchesFrame();
+      document.body.classList.toggle('matches-expanded', expanded);
+      syncMatchesExpandUi(expanded);
+      try {
+        if (expanded && !was) history.pushState({ matchesExpand: true }, '');
+        else if (!expanded && was && opts.clearHistory) history.replaceState(null, '');
+        else if (!expanded && was && !opts.fromPopstate && history.state && history.state.matchesExpand) history.back();
+      } catch (e) { /* ignore */ }
+    }
+
+    function expandMatchesView() {
+      setMatchesExpanded(true);
+    }
+
+    function collapseMatchesView(fromPopstate) {
+      if (!document.body.classList.contains('matches-expanded')) return;
+      setMatchesExpanded(false, { fromPopstate: !!fromPopstate });
+    }
+
+    function toggleMatchesExpand() {
+      if (document.body.classList.contains('matches-expanded')) collapseMatchesView();
+      else expandMatchesView();
+    }
+    window.expandMatchesView = expandMatchesView;
+    window.collapseMatchesView = collapseMatchesView;
+    window.toggleMatchesExpand = toggleMatchesExpand;
+
+    function switchMatchTab(pane) {
+      pane = pane === 'sat' ? 'sat' : 'live';
+      document.querySelectorAll('.matches-tabs .sub-btn').forEach(function (b) {
+        var on = b.getAttribute('data-match-tab') === pane;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.matches-stage').forEach(function (st) {
+        var on = st.getAttribute('data-match-pane') === pane;
+        st.hidden = !on;
+        st.classList.toggle('is-active', on);
+      });
+      var lead = document.getElementById('matchesLead');
+      if (lead) lead.textContent = MATCH_LEADS[pane] || MATCH_LEADS.live;
+      loadMatchesFrame(pane);
+      if (document.body.classList.contains('matches-expanded')) syncMatchesExpandUi(true);
+    }
+    window.switchMatchTab = switchMatchTab;
+
+    function activateSection(catId) {
+      document.querySelectorAll('.category-section').forEach(function (sec) {
+        sec.classList.toggle('active', sec.id === catId);
+      });
+    }
+    function updateLocationHash(catId) {
+      try {
+        var url = new URL(window.location.href);
+        url.searchParams.delete('channel');
+        url.hash = catId && catId !== 'home' && catId !== 'search' ? catId : '';
+        history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+      } catch (e) { /* file:// وبعض المتصفحات القديمة */ }
+    }
+    function filterCategory(catId, opts) {
+      opts = opts || {};
+      var section = document.getElementById(catId);
+      if (!section || !section.classList.contains('category-section')) catId = 'home';
+      if (catId !== 'search' && searchActive) clearSearch(false);
+      if (catId !== 'matches' && document.body.classList.contains('matches-expanded')) {
+        setMatchesExpanded(false, { clearHistory: true });
+      }
+      currentCategory = catId;
+      if (catId !== 'search') categoryBeforeSearch = catId;
+      activateSection(catId);
+      syncNavigation(catId);
+      if (!opts.keepSearchPanel) closeSearchPanel();
+      if (catId === 'matches') loadMatchesFrame();
+      if (!opts.keepHash) updateLocationHash(catId);
+      if (!opts.noScroll) {
+        try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
+        catch (e) { window.scrollTo(0, 0); }
+      }
+      if (opts.focus) {
+        var heading = section.querySelector('h1, h2');
+        if (heading) {
+          if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      }
+    }
+    window.filterCategory = filterCategory;
+
+    function filterSub(subClass) {
+      currentSub = subClass;
+      document.querySelectorAll('#generalSubNav .sub-btn').forEach(function (btn) {
+        var on = btn.dataset.sub === subClass;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var generalGrid = document.getElementById('general-grid');
+      if (generalGrid) generalGrid.hidden = false;
+      document.querySelectorAll('#general-grid .channel-card').forEach(function (card) {
+        card.hidden = card.dataset.group !== subClass;
+      });
+      var count = document.querySelector('[data-section-count="general"]');
+      if (count) {
+        var n = document.querySelectorAll('#general-grid .channel-card:not([hidden])').length;
+        count.textContent = n + ' قناة';
+      }
+    }
+    window.filterSub = filterSub;
+
+    var recentSearches = pitaStorageGet('pita_recent_searches_v1', []);
+    if (!Array.isArray(recentSearches)) recentSearches = [];
+    recentSearches = recentSearches.filter(function (term) { return typeof term === 'string' && term.trim(); }).slice(0, 6);
+    var searchTimer = null;
+
+    function rememberSearch(term) {
+      term = String(term || '').trim();
+      if (term.length < 2) return;
+      recentSearches = [term].concat(recentSearches.filter(function (item) {
+        return window.__PITA_META.normalizeText(item) !== window.__PITA_META.normalizeText(term);
+      })).slice(0, 6);
+      pitaStorageSet('pita_recent_searches_v1', recentSearches);
+    }
+    function renderSearchSuggestions() {
+      var box = document.getElementById('searchSuggestions');
+      var input = document.getElementById('searchInput');
+      if (!box || !input || input.value.trim() || !recentSearches.length) {
+        if (box) box.hidden = true;
+        return;
+      }
+      box.textContent = '';
+      var label = document.createElement('p');
+      label.textContent = 'عمليات بحث أخيرة';
+      box.appendChild(label);
+      recentSearches.forEach(function (term) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.appendChild(window.__PITA_META.svgIcon('history'));
+        btn.appendChild(document.createTextNode(term));
+        btn.addEventListener('click', function () {
+          input.value = term;
+          box.hidden = true;
+          renderSearch(term, true);
+        });
+        box.appendChild(btn);
+      });
+      box.hidden = false;
+    }
+    function searchScore(meta, normalizedTerm, tokens) {
+      var name = window.__PITA_META.normalizeText(meta.name);
+      var title = window.__PITA_META.normalizeText(meta.title);
+      if (name === normalizedTerm || title === normalizedTerm) return 100;
+      if (name.indexOf(normalizedTerm) === 0 || title.indexOf(normalizedTerm) === 0) return 80;
+      if (meta.searchText.indexOf(normalizedTerm) > -1) return 60;
+      if (tokens.every(function (token) { return meta.searchText.indexOf(token) > -1; })) return 40;
+      return 0;
+    }
+    function renderSearch(rawTerm, remember) {
+      var term = String(rawTerm || '').trim();
+      var input = document.getElementById('searchInput');
+      var clear = document.getElementById('searchClear');
+      if (clear) clear.hidden = !term;
+      if (!term) {
+        clearSearch(true);
+        return;
+      }
+      if (!searchActive && currentCategory !== 'search') categoryBeforeSearch = currentCategory;
+      searchActive = true;
+      currentCategory = 'search';
+      activateSection('search');
+      syncNavigation('search');
+      var suggestions = document.getElementById('searchSuggestions');
+      if (suggestions) suggestions.hidden = true;
+
+      var normalized = window.__PITA_META.normalizeText(term);
+      var tokens = normalized.split(' ').filter(Boolean);
+      var results = window.__PITA_META.list
+        .map(function (meta) { return { meta: meta, score: searchScore(meta, normalized, tokens) }; })
+        .filter(function (item) { return item.score > 0; })
+        .sort(function (a, b) { return b.score - a.score || a.meta.index - b.meta.index; })
+        .slice(0, 96);
+
+      var grid = document.getElementById('search-grid');
+      var empty = document.getElementById('searchEmpty');
+      var metaEl = document.getElementById('searchMeta');
+      if (grid) {
+        grid.textContent = '';
+        results.forEach(function (item) { grid.appendChild(window.__PITA_META.makeCard(item.meta, item.meta.groups[0])); });
+      }
+      if (empty) empty.hidden = results.length > 0;
+      if (metaEl) {
+        metaEl.textContent = results.length
+          ? 'وجدنا ' + results.length + ' نتيجة عن «' + term + '».'
+          : 'لا توجد نتائج عن «' + term + '».';
+      }
+      if (remember) rememberSearch(term);
+      if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
+      if (input && document.activeElement === input && window.innerWidth <= 760) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    }
+    function clearSearch(returnToPrevious) {
+      var input = document.getElementById('searchInput');
+      var clear = document.getElementById('searchClear');
+      var grid = document.getElementById('search-grid');
+      var empty = document.getElementById('searchEmpty');
+      if (input) input.value = '';
+      if (clear) clear.hidden = true;
+      if (grid) grid.textContent = '';
+      if (empty) empty.hidden = true;
+      searchActive = false;
+      closeSearchPanel();
+      if (returnToPrevious) filterCategory(categoryBeforeSearch || 'home');
+    }
+    window.__PITA_CLEAR_SEARCH = clearSearch;
+
+    initSlidingNav();
+    makeDragScrollable(document.getElementById('topNav'));
+    makeDragScrollable(document.getElementById('bottomNav'));
+
+    var searchInput = document.getElementById('searchInput');
+    var searchForm = document.getElementById('searchForm');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        var term = searchInput.value;
+        var clear = document.getElementById('searchClear');
+        if (clear) clear.hidden = !term.trim();
+        if (!term.trim()) {
+          renderSearchSuggestions();
+          searchTimer = setTimeout(function () { clearSearch(true); }, 120);
+          return;
+        }
+        searchTimer = setTimeout(function () { renderSearch(term, false); }, 90);
+      });
+      searchInput.addEventListener('focus', renderSearchSuggestions);
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          if (searchInput.value) clearSearch(true);
+          else closeSearchPanel();
+        }
+      });
+    }
+    if (searchForm) {
+      searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var term = searchInput ? searchInput.value : '';
+        renderSearch(term, true);
+        closeSearchPanel();
+        var first = document.querySelector('#search-grid .card-main');
+        if (first) first.focus();
+      });
+    }
+    ['searchClear', 'searchReset'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', function () { clearSearch(true); });
+    });
+    document.addEventListener('click', function (e) {
+      var searchBox = document.getElementById('searchForm');
+      if (searchBox && !searchBox.contains(e.target)) {
+        var suggestions = document.getElementById('searchSuggestions');
+        if (suggestions) suggestions.hidden = true;
+      }
+      var catBtn = e.target.closest && e.target.closest('[data-cat]');
+      if (catBtn) {
+        filterCategory(catBtn.dataset.cat);
+        return;
+      }
+      var subBtn = e.target.closest && e.target.closest('[data-sub]');
+      if (subBtn) {
+        filterSub(subBtn.dataset.sub);
+        return;
+      }
+      var actionBtn = e.target.closest && e.target.closest('[data-action]');
+      if (actionBtn) {
+        if (actionBtn.dataset.action === 'search') openSearchPanel();
+      }
+    });
+    var searchToggle = document.getElementById('searchToggle');
+    if (searchToggle) {
+      searchToggle.addEventListener('click', function () {
+        if (document.body.classList.contains('search-open')) closeSearchPanel();
+        else openSearchPanel();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      var modalEl = document.getElementById('videoModal');
+      if (e.key === '/' && (!modalEl || modalEl.hidden) && !/input|textarea|select/i.test((e.target && e.target.tagName) || '') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        openSearchPanel();
+      }
+    });
+
+    document.querySelectorAll('.matches-tabs [data-match-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { switchMatchTab(b.getAttribute('data-match-tab')); });
+    });
+
+    /* تمرير نافذة المباريات كقارئ نصوص: عجلة الفأرة / سحب / لوحة مفاتيح */
+    (function bindMatchesReaderScroll() {
+      document.querySelectorAll('.matches-stage .matches-scroll-catcher').forEach(function (c) {
+        c.hidden = false;
+      });
+
+      document.querySelectorAll('.matches-stage').forEach(function (stage) {
+        var catcher = stage.querySelector('[data-matches-catcher]');
+        var drag = null;
+
+        stage.addEventListener('keydown', function (e) {
+          var step = Math.max(120, Math.round(stage.clientHeight * 0.85));
+          if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            stage.scrollBy({ top: e.key === 'ArrowDown' ? 80 : step, behavior: 'smooth' });
+          } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            stage.scrollBy({ top: e.key === 'ArrowUp' ? -80 : -step, behavior: 'smooth' });
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            stage.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            stage.scrollTo({ top: stage.scrollHeight, behavior: 'smooth' });
+          }
+        });
+
+        if (!catcher) return;
+
+        catcher.addEventListener('wheel', function (e) {
+          stage.scrollTop += e.deltaY;
+          e.preventDefault();
+          e.stopPropagation();
+        }, { passive: false });
+
+        catcher.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          /* نقرة قصيرة → تفاعل مع الروابط داخل الإطار؛ سحب → تمرير */
+          drag = { id: e.pointerId, y: e.clientY, top: stage.scrollTop, moved: false, t: Date.now() };
+          try { catcher.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        });
+
+        catcher.addEventListener('pointermove', function (e) {
+          if (!drag || drag.id !== e.pointerId) return;
+          var dy = e.clientY - drag.y;
+          if (!drag.moved && Math.abs(dy) < 5) return;
+          drag.moved = true;
+          stage.classList.add('is-dragging');
+          stage.scrollTop = drag.top - dy;
+          e.preventDefault();
+        });
+
+        function endDrag(e) {
+          if (!drag || (e && drag.id !== e.pointerId)) return;
+          var wasDrag = drag.moved;
+          var quickTap = !wasDrag && (Date.now() - drag.t) < 450;
+          drag = null;
+          stage.classList.remove('is-dragging');
+          if (quickTap) {
+            stage.classList.add('is-frame-interactive');
+          }
+        }
+        catcher.addEventListener('pointerup', endDrag);
+        catcher.addEventListener('pointercancel', endDrag);
+
+        stage.addEventListener('mouseleave', function () {
+          stage.classList.remove('is-frame-interactive', 'is-dragging');
+          drag = null;
+        });
+        stage.addEventListener('focusout', function () {
+          setTimeout(function () {
+            if (!stage.contains(document.activeElement)) stage.classList.remove('is-frame-interactive');
+          }, 0);
+        });
+      });
+    })();
+
+    var matchesExpandBtn = document.getElementById('matchesExpandBtn');
+    if (matchesExpandBtn) matchesExpandBtn.addEventListener('click', toggleMatchesExpand);
+    var matchesCollapseBtn = document.getElementById('matchesCollapseBtn');
+    if (matchesCollapseBtn) matchesCollapseBtn.addEventListener('click', function () { collapseMatchesView(); });
+    var matchesShrinkBtn = document.getElementById('matchesShrinkBtn');
+    if (matchesShrinkBtn) matchesShrinkBtn.addEventListener('click', function () { collapseMatchesView(); });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.body.classList.contains('matches-expanded')) {
+        e.preventDefault();
+        collapseMatchesView();
+      }
+    });
+    window.addEventListener('popstate', function () {
+      if (document.body.classList.contains('matches-expanded')) collapseMatchesView(true);
+    });
+    // Player Logic
+    // رابط الوسيط HTTPS (Cloudflare Worker) — ضع هنا رابط الـ Worker الخاص بك بعد النشر
+    const PROXY_BASE = 'https://pita-proxy.khaled26101992.workers.dev/';
+    // الوسيط الثاني (خارج Cloudflare): خادم Docker على VPS/حاسوبك (مجلد docker/) — أو أي وسيط آخر.
+    // يُستعمل للسيرفرات التي ترفض Cloudflare بخطأ 403، ولتحويل الصوت MP2→AAC. Cloudflare يبقى الأساس لباقي القنوات.
+    // (الرابط الحالي هو وسيط Deno القديم وهو معلَّق ← استبدله برابط خادمك بعد تشغيله)
+    // اجعلها true فقط إذا كان الوسيط الثاني هو خادم docker/ (ffmpeg موجود فيه)؛ عندها تُحوَّل القنوات ذات الصوت غير المدعوم تلقائيًا.
+    const ALT_SUPPORTS_AAC = false;
+    const ALT_BASE = 'https://comfortable-lamprey-2251.pitadz14.deno.net/';
+    // سيرفرات تُرسَل مباشرة إلى الوسيط الثاني. فارغة مؤقتًا لأن الوسيط الثاني (Deno) معلَّق؛ بعد تشغيل خادمك أعدها:
+    // const ALT_HOSTS = ['131.123.40.197', '185.149.233.33', 'duckdns.org'];
+    const ALT_HOSTS = [];
+    function needsAlt(url) {
+      try { const h = new URL(url).hostname; return ALT_HOSTS.some((d) => h === d || h.endsWith('.' + d)); }
+      catch (e) { return false; }
+    }
+    // ===== تشغيل بث TS المباشر (روابط تنتهي بـ .ts) عبر مكتبة mpegts.js =====
+    let tsPlayer = null;
+    function loadMpegts() {
+      if (window.mpegts) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'vendor/mpegts.js';
+        sc.onload = resolve;
+        sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+
+    // ===== القنوات الفرنسية: الرابط داخل البطاقة نفسها، والتشغيل عبر المشغّل الحالي =====
+    function frenchNotice(title, text, pageUrl) {
+      srvReset();
+      clearCastState();
+      const modal = document.getElementById('videoModal');
+      const container = document.getElementById('playerContainer');
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('loadingSpinner').style.display = 'none';
+      destroyTsPlayer();
+      destroyHlsPlayer();
+      const old = container.querySelector('iframe'); if (old) old.remove();
+      container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
+      if (!document.getElementById('playerElement')) {
+        const d = document.createElement('div'); d.id = 'playerElement'; container.appendChild(d);
+      }
+      showPlayerMsg(text);
+      if (pageUrl) {
+        const a = document.createElement('a');
+        a.className = 'open-source-btn centered';
+        a.href = pageUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = 'فتح صفحة المصدر في تبويب جديد ↗';
+        container.appendChild(a);
+      }
+      modal.hidden = false;
+      window.dispatchEvent(new CustomEvent('pita:modal-open'));
+    }
+    // playFrench(الاسم, رابط_البث, النوع): ضع الرابط المرخّص في الوسيط الثاني داخل onclick للبطاقة (النوع الاختياري: 'ts' لروابط .ts)
+    function playFrench(name, url, type) {
+      url = (url || '').trim();
+      if (!/^https?:\/\//i.test(url)) { frenchNotice(name, 'هذه القناة غير مفعّلة بعد: لا يوجد رابط بث مُعدّ لها.'); return; }
+      playChannel(name, url, type);
+    }
+
+    // ===== رسالة خطأ واضحة فوق المشغّل + تشخيص تلقائي لسبب فشل بثّ TS =====
+    function clearPlayerMsg() {
+      const m = document.getElementById('playerMsg');
+      if (m) m.remove();
+    }
+    function showPlayerMsg(text, retryAction) {
+      clearPlayerMsg();
+      const container = document.getElementById('playerContainer');
+      if (!container) return;
+      const m = document.createElement('div');
+      m.id = 'playerMsg';
+      m.className = 'player-msg';
+      m.setAttribute('role', 'status');
+      const span = document.createElement('span');
+      span.textContent = text;
+      m.appendChild(span);
+      if (typeof retryAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'إعادة المحاولة';
+        btn.addEventListener('click', function () { clearPlayerMsg(); retryAction(); });
+        m.appendChild(btn);
+      }
+      container.appendChild(m);
+    }
+    function printable(u8) {
+      return new TextDecoder().decode(u8).replace(/[^\x20-\x7E؀-ۿ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    }
+    // يطلب البث مرة أخرى عبر الوسيط ويقرأ أول بايتات منه ليعرف: هل هو HLS؟ TS سليم؟ أم خطأ من السيرفر؟
+    async function diagnoseTsFailure(title, origUrl, proxied, t, d, info, mediaInfo, fallbackDone, usedAlt, type, att) {
+      if (srvStale(att)) return;                                  // أُلغيت المحاولة (تحويل/قناة جديدة/إغلاق)
+      if (!document.getElementById('tsVideo')) return;           // أُغلقت النافذة
+      try { if (tsPlayer) tsPlayer.unload(); } catch (e) { }       // نحرّر اتصال المشغّل أولًا (بعض السيرفرات تسمح باتصال واحد)
+      let note;
+      try {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 12000);
+        const r = await fetch(proxied, { signal: ac.signal });
+        const reader = r.body ? r.body.getReader() : null;
+        const first = reader ? (await reader.read()).value || new Uint8Array(0) : new Uint8Array(0);
+        try { ac.abort(); } catch (e) { }
+        clearTimeout(timer);
+        const txt = printable(first.subarray(0, 600));
+        if (srvStale(att)) return;
+        if (!r.ok && r.status === 403 && !usedAlt && proxied.startsWith(PROXY_BASE) && /^http:\/\//i.test(origUrl)) {
+          showPlayerMsg('السيرفر يرفض Cloudflare (403) — أجرّب الوسيط الثاني تلقائيًا…');
+          playEngine(title, origUrl, type || 'ts', fallbackDone, true);
+          return;
+        }
+        if (!r.ok) {
+          note = 'السيرفر ردّ بخطأ HTTP ' + r.status + (txt ? ' — ' + txt : '') +
+            '. (403/404/458/884 غالبًا: السيرفر يرفض عناوين Cloudflare أو الاشتراك منتهٍ أو الاتصالات ممتلئة)';
+        } else if (/^#EXTM3U/.test(txt) && !fallbackDone) {
+          showPlayerMsg('الرابط قائمة HLS وليس TS — أبدّل المشغّل تلقائيًا…');
+          playEngine(title, origUrl, 'hls', true, usedAlt);
+          return;
+        } else if (first[0] === 0x47) {
+          const codecs = mediaInfo ? ' (فيديو: ' + (mediaInfo.videoCodec || '؟') + ' / صوت: ' + (mediaInfo.audioCodec || '؟') + ')' : '';
+          note = 'البثّ يصل سليمًا لكن المتصفح لا يستطيع فك ترميزه' + codecs +
+            '. السبب الغالب: ترميز صوت غير مدعوم في المتصفح (MP2 أو AC3/EAC3) أو فيديو HEVC — جرّب نسخة أخرى من القناة.';
+        } else {
+          note = 'الرد ليس بثًّا صالحًا: ' + (txt || '(فارغ)') + ' — [' + (r.headers.get('Content-Type') || 'بدون نوع') + ']';
+        }
+      } catch (e) {
+        note = e.name === 'AbortError'
+          ? 'لم يصل أي ردّ من الوسيط/السيرفر خلال 12 ثانية — قد يكون الاتصال محجوزًا بتشغيل آخر لنفس القناة، أو السيرفر بطيء.'
+          : 'تعذّر الاتصال بالوسيط/السيرفر (' + e.message + ').';
+      }
+      if (srvStale(att)) return;
+      if (srvFail(att, 'ts-diagnose', note)) return;              // سيرفر آخر متاح ⇒ تحويل تلقائي بدل عرض الرسالة
+      showPlayerMsg('⚠ ' + note + '  [' + (d || t) + (info && info.msg ? ': ' + String(info.msg).slice(0, 80) : '') + ']', function () { playEngine(title, origUrl, type, fallbackDone, usedAlt); });
+    }
+    function destroyTsPlayer() {
+      try {
+        if (tsPlayer) {
+          tsPlayer.pause(); tsPlayer.unload();
+          tsPlayer.detachMediaElement(); tsPlayer.destroy();
+        }
+      } catch (e) { }
+      tsPlayer = null;
+      const v = document.getElementById('tsVideo');
+      if (v) v.remove();
+    }
+
+    // ===== تشغيل HLS (روابط m3u8) عبر مكتبة hls.js — بديل JW Player =====
+    // تُحمَّل المكتبة عند أول تشغيل فقط (لا تُثقل الصفحة الرئيسية)، وفي Safari/iOS بدون MSE نستخدم التشغيل الأصلي.
+    let hlsPlayer = null;
+    let hlsLoading = null;
+    function loadHls() {
+      if (window.Hls) return Promise.resolve();
+      if (hlsLoading) return hlsLoading;
+      hlsLoading = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'vendor/hls.min.js?v=1.7.4';
+        sc.onload = resolve;
+        sc.onerror = (e) => { hlsLoading = null; reject(e); };
+        document.head.appendChild(sc);
+      });
+      return hlsLoading;
+    }
+    function destroyHlsPlayer() {
+      try { if (hlsPlayer) hlsPlayer.destroy(); } catch (e) { }
+      hlsPlayer = null;
+      const v = document.getElementById('hlsVideo');
+      if (v) {
+        v.onerror = null;
+        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { }   // يقطع اتصال التشغيل الأصلي (Safari)
+        v.remove();
+      }
+    }
+    // يحاول التشغيل بالصوت؛ إن منعه المتصفح يشغّل بلا صوت؛ وإن مُنع كليًا ينتظر ضغطة المشاهد دون اعتباره فشلًا
+    function hlsAutoplay(video, att, spinner) {
+      const p = video.play();
+      if (!p || !p.catch) return;
+      p.catch((err) => {
+        if (!err || err.name !== 'NotAllowedError' || !video.isConnected) return;
+        video.muted = true;
+        const p2 = video.play();
+        const blocked = () => { srvDisarm(att); spinner.style.display = 'none'; };
+        if (p2 && p2.then) {
+          p2.then(() => {
+            showPlayerMsg('🔇 بدأ البث بلا صوت (سياسة المتصفح) — اضغط زر الصوت في المشغّل.');
+            setTimeout(() => { if (video.isConnected && video.muted) clearPlayerMsg(); }, 4000);
+          }).catch(blocked);
+        } else blocked();
+      });
+    }
+    // أخطاء تعني أن المتصفح لا يدعم ترميز البث أصلًا: إعادة المحاولة عبثية
+    const HLS_CODEC_DEAD = { bufferIncompatibleCodecsError: 1, bufferAddCodecError: 1, manifestIncompatibleCodecsError: 1 };
+
+    // أي رابط http://...m3u8 أو ...ts يمرّ تلقائياً عبر الوسيط ليعمل على HTTPS — لا حاجة لأي تعديل إضافي
+    function autoProxy(url, force, useAlt, aac) {
+      // قناة اشتراك محمية: ch:المعرّف  ← الرابط الحقيقي محفوظ في سرّ الـ Worker وليس في هذا الملف
+      if (/^ch:/i.test(url)) return PROXY_BASE + '?c=' + encodeURIComponent(url.slice(3));
+      if (aac && /^https?:\/\//i.test(url)) return ALT_BASE + '?aac=1&u=' + encodeURIComponent(url);
+      return (/^http:\/\//i.test(url) && (force || /\.m3u8/i.test(url) || /\.ts(\?|#|$)/i.test(url)))
+        ? ((useAlt || needsAlt(url)) ? ALT_BASE : PROXY_BASE) + '?u=' + encodeURIComponent(url)
+        : url;
+    }
+
+    // ===== قنوات elahmad.ru/tv: تُعرض صفحة القناة الرسمية كما هي داخل إطار (iframe) — بلا سحب لروابط البث =====
+    // (أُلغي الاستخراج عبر الـ Worker لأن الموقع صار يقدّم فيديو mp4 مسجّلًا بدل البث المباشر.)
+    // أي قناة رابطها يبدأ بـ https://www.elahmad.ru/tv تمرّ تلقائيًا من هنا (لا حاجة لتعديل بطاقاتها).
+    // ===== إرسال البث الحالي إلى Web Video Caster (المخطط الرسمي wvc-x-callback) =====
+    let castState = null;
+    function syncCastButton() {
+      var btn = document.getElementById('modalCast');
+      if (!btn) return;
+      btn.disabled = !castState;
+      btn.classList.toggle('ready', !!castState);
+      btn.title = castState ? 'إرسال «' + castState.title + '» إلى Web Video Caster' : 'Web Video Caster';
+    }
+    function setCastState(title, url, type) {
+      if (!url || typeof url !== 'string') { castState = null; syncCastButton(); return; }
+      var kind = type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url) ? 'ts'
+        : (type === 'hls' || /m3u8/i.test(url) || /^ch:/i.test(url) ? 'hls' : 'page');
+      var absolute = url;
+      try { absolute = new URL(url, window.location.href).href; } catch (e) { /* keep original */ }
+      castState = { title: title || 'PITA DZ TV', url: absolute, kind: kind };
+      syncCastButton();
+    }
+    function clearCastState() { castState = null; syncCastButton(); }
+    function buildWvcUrl() {
+      if (!castState) return '';
+      var params = new URLSearchParams();
+      params.set('title', castState.title);
+      params.set('url', castState.url);
+      params.set('secure_uri', 'true');
+      if (castState.kind === 'hls') params.set('mime_type', 'application/vnd.apple.mpegurl');
+      if (castState.kind === 'ts') params.set('mime_type', 'video/mp2t');
+      try {
+        var streamUrl = new URL(castState.url);
+        var proxyUrl = new URL(PROXY_BASE);
+        if (streamUrl.hostname === proxyUrl.hostname) {
+          params.append('header', 'Referer: ' + window.location.origin + window.location.pathname);
+          params.append('header', 'Origin: ' + window.location.origin);
+        }
+        params.set('poster', new URL('logo.svg', window.location.href).href);
+      } catch (e) { /* optional headers/poster */ }
+      return 'wvc-x-callback://open?' + params.toString();
+    }
+    window.__PITA_CAST_TO_WVC = function () {
+      if (!castState) return { ok: false, reason: 'unavailable' };
+      var link = buildWvcUrl();
+      window.__PITA_LAST_WVC_URL = link;
+      var ua = navigator.userAgent || '';
+      var isAndroid = /Android/i.test(ua);
+      var isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isAndroid && !isIos) return { ok: false, reason: 'desktop', url: link };
+      var fallbackTimer = null;
+      function cancelFallback() {
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        document.removeEventListener('visibilitychange', onVisibility);
+      }
+      function onVisibility() { if (document.hidden) cancelFallback(); }
+      document.addEventListener('visibilitychange', onVisibility);
+      if (isAndroid) {
+        fallbackTimer = setTimeout(function () {
+          cancelFallback();
+          if (!document.hidden) window.location.href = 'https://play.google.com/store/apps/details?id=com.instantbits.cast.webvideo';
+        }, 1900);
+      }
+      window.location.href = link;
+      return { ok: true, reason: isAndroid ? 'android' : 'ios', url: link };
+    };
+
+    const ELAHMAD_PREFIX = 'https://www.elahmad.ru/tv';
+    function isElahmadPage(u) { return typeof u === 'string' && u.indexOf(ELAHMAD_PREFIX + '/') === 0; }
+
+    // ===== نوع السيرفر 'capture': التقاط رابط HLS من صفحة خارجية عبر الـ Worker (?mode=capture) =====
+    // كل تشغيل = التقاط جديد خاص بهذا المشاهد؛ الرابط الملتقط يبقى في متغيّر محلي فقط (لا تخزين) ويُهمَل عند إغلاق البطاقة.
+    // إن لم يُعثر على رابط بث في الصفحة (أو فشل التحقق) نعرض الصفحة نفسها في إطار كما في قنوات elahmad.
+    // الاستعمال: playChannel('الاسم', 'https://صفحة-خارجية', 'capture')  أو  {name:'Server 2', url:'…', type:'capture'}
+    let captureCtl = null;
+    function captureCancel() { if (captureCtl) { try { captureCtl.abort(); } catch (e) {} captureCtl = null; } }
+
+    async function playCaptured(title, pageUrl) {
+      fillTheaterRail(title);
+      const seq = ++playSeq;
+      const modal = document.getElementById('videoModal');
+      const spinner = document.getElementById('loadingSpinner');
+
+      document.getElementById('modalTitle').textContent = title;
+      destroyTsPlayer();
+      clearPlayerMsg();
+      destroyHlsPlayer();
+      const __pc = document.getElementById('playerContainer');
+      if (__pc) __pc.classList.remove('matches-mode');
+      const __oldIf = __pc && __pc.querySelector('iframe');
+      if (__oldIf) __oldIf.remove();
+      if (!document.getElementById('playerElement')) {
+        const d = document.createElement('div'); d.id = 'playerElement'; __pc.appendChild(d);
+      }
+      spinner.style.display = 'block';
+      modal.hidden = false;
+      window.dispatchEvent(new CustomEvent('pita:modal-open'));
+      showPlayerMsg('جاري التقاط رابط البث…');
+
+      captureCancel();
+      const ctl = new AbortController();
+      captureCtl = ctl;
+      let streamUrl = '';
+      let ok = false;
+      const timer = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const r = await fetch(PROXY_BASE + '?mode=capture&u=' + encodeURIComponent(pageUrl), { signal: ctl.signal, cache: 'no-store' });
+        const data = r.ok ? await r.json() : null;
+        if (data && data.ok && data.url) {
+          // الرابط الملتقط يمرّ عبر نفس الـ Worker (قد يكون مربوطًا بعنوان IP الذي جُلب منه)
+          streamUrl = PROXY_BASE + '?u=' + encodeURIComponent(data.url) + '&type=hls';
+          const check = await fetch(streamUrl, { signal: ctl.signal, cache: 'no-store' });
+          const body = check.ok ? await check.text() : '';
+          ok = check.ok && /^\s*#EXTM3U/.test(body);
+        }
+      } catch (e) {
+        console.error('Capture error:', e);
+        ok = false;
+      } finally {
+        clearTimeout(timer);
+      }
+
+      if (captureCtl === ctl) captureCtl = null;
+      if (seq !== playSeq || modal.hidden) return;   // أغلق المشاهد البطاقة أو بدّل القناة
+
+      if (ok) playEngine(title, streamUrl, 'hls');
+      else { console.error('تعذّر التقاط رابط بث من الصفحة؛ عرض الصفحة في إطار'); playEngine(title, pageUrl, 'iframe'); }
+    }
+
+    // =====================================================================
+    // نظام تعدد السيرفرات + التحويل التلقائي (Auto Failover)
+    // ---------------------------------------------------------------------
+    // الفكرة: بطاقات القنوات القديمة لا تتغيّر إطلاقاً (playChannel('الاسم', 'الرابط', 'النوع') كما هي).
+    // لإضافة سيرفرات بديلة لقناة، أضف سطراً في CHANNEL_SERVERS مفتاحه اسم القناة تماماً كما كُتب
+    // في أول وسيط لـ playChannel. رابط البطاقة نفسه يبقى «Server 1» تلقائياً، وما تضيفه يأتي بعده.
+    //
+    //   const CHANNEL_SERVERS = {
+    //     'Bein1': [
+    //       { name: 'Server 2', url: 'https://example.com/bein1-b.m3u8', type: 'hls' },
+    //       { name: 'Server 3', url: 'https://example.com/embed/bein1',  type: 'iframe' }
+    //     ]
+    //   };
+    //
+    // أنواع type المسموحة: 'hls' | 'ts' | 'tsaac' | 'iframe' | 'auto' (أو احذفه ليُكتشف النوع تلقائياً كما في النظام القديم).
+    // روابط http:// و ch: و elahmad تمرّ كما هي عبر نفس آليات الـ Proxy/الـ Worker الحالية (autoProxy).
+    // طريقة بديلة (قائمة كاملة داخل البطاقة نفسها):
+    //   onclick="playChannel('اسم', [{name:'Server 1',url:'...',type:'hls'},{name:'Server 2',url:'...'}])"
+    // =====================================================================
+    const CHANNEL_SERVERS = {
+    };
+    const SRV_START_TIMEOUT = 25000;    // أقصى انتظار لبدء تشغيل HLS/TS قبل اعتبار السيرفر فاشلاً (مللي ثانية)
+    const SRV_IFRAME_TIMEOUT = 30000;   // أقصى انتظار لحدث تحميل الإطار الخارجي (iframe)
+    const SRV_SWITCH_DELAY = 800;       // مهلة قصيرة تُعرض فيها رسالة «جارٍ التحويل…» قبل السيرفر التالي
+    const SRV_MAX_SWITCH_CYCLES = 3;    // سقف التحويلات المتتالية دون استقرار = عدد السيرفرات × 3
+    const SRV_STABLE_MS = 60000;        // بعد دقيقة تشغيل مستقر يُصفَّر عدّاد التحويلات
+    let SRV = null;                     // جلسة القناة الحالية (null = لا قناة مفتوحة)
+    let srvNoteTimer = null;
+
+    function srvEl(id) { return document.getElementById(id); }
+
+    function srvNormalize(list) {
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach((s) => {
+        if (typeof s === 'string') s = { url: s };
+        if (!s || typeof s.url !== 'string' || !s.url.trim()) return;
+        const t = String(s.type || '').toLowerCase();
+        out.push({ name: (s.name && String(s.name).trim()) || '', url: s.url.trim(), type: (t && t !== 'auto') ? t : undefined });
+      });
+      return out;
+    }
+
+    // يبني قائمة السيرفرات: (أ) مصفوفة/كائن servers مباشرة، أو (ب) رابط البطاقة = Server 1 + ما في CHANNEL_SERVERS
+    function srvBuild(title, url, type) {
+      let list;
+      if (Array.isArray(url)) list = srvNormalize(url);
+      else if (url && typeof url === 'object' && Array.isArray(url.servers)) list = srvNormalize(url.servers);
+      else {
+        list = [{ name: '', url: url, type: type }];                 // المسار القديم: يُمرَّر كما هو دون أي تعديل
+        const extra = Object.prototype.hasOwnProperty.call(CHANNEL_SERVERS, title) ? CHANNEL_SERVERS[title] : null;
+        srvNormalize(Array.isArray(extra) ? extra : (extra && extra.servers)).forEach((s) => {
+          if (s.url === String(url).trim()) { if (s.name) list[0].name = s.name; return; }   // نفس رابط البطاقة: لا نكرره
+          list.push(s);
+        });
+      }
+      list.forEach((s, i) => { if (!s.name) s.name = 'Server ' + (i + 1); });
+      return list;
+    }
+
+    // نوع السيرفر لأغراض العرض فقط (لا يؤثر على منطق التشغيل)
+    function srvKind(s) {
+      const u = String(s.url);
+      if (s.type === 'iframe') return 'iframe';
+      if (s.type === 'capture') return 'hls';
+      if (s.type === 'hls' || /m3u8/i.test(u) || /^ch:/i.test(u)) return 'hls';
+      if (s.type === 'ts' || s.type === 'tsaac' || /\.ts(\?|#|$)/i.test(u)) return 'ts';
+      return 'iframe';
+    }
+    function srvKindLabel(k) { return k === 'hls' ? 'HLS' : (k === 'ts' ? 'TS' : 'إطار'); }
+
+    // ---------- الواجهة ----------
+    function srvNote(text, kind) {
+      const n = srvEl('srvNote'); if (!n) return;
+      clearTimeout(srvNoteTimer);
+      if (!text) { n.style.display = 'none'; n.textContent = ''; return; }
+      n.textContent = text; n.className = 'srv-note ' + (kind || ''); n.style.display = 'block';
+    }
+    function srvTriedCount(S) { let c = 0; for (let i = 0; i < S.servers.length; i++) if (S.tried[i]) c++; return c; }
+
+    function srvUi() {
+      const btn = srvEl('serversBtn'), panel = srvEl('serversPanel');
+      if (!btn || !panel) return;
+      const S = SRV;
+      if (!S || S.servers.length < 2) {                      // قناة بسيرفر واحد: لا واجهة إضافية إطلاقاً
+        btn.style.display = 'none'; panel.classList.remove('open'); panel.textContent = '';
+        btn.setAttribute('aria-expanded', 'false'); return;
+      }
+      btn.style.display = 'inline-flex';
+      btn.querySelector('.cnt').textContent = (S.idx + 1) + '/' + S.servers.length;
+      btn.setAttribute('aria-expanded', S.panelOpen ? 'true' : 'false');
+      panel.classList.toggle('open', !!S.panelOpen);
+      panel.textContent = '';
+
+      const head = document.createElement('div'); head.className = 'srv-head';
+      const ttl = document.createElement('strong'); ttl.textContent = 'السيرفرات المتاحة (' + S.servers.length + ')';
+      const auto = document.createElement('button');
+      auto.type = 'button'; auto.className = 'srv-auto' + (S.auto ? ' on' : '');
+      auto.setAttribute('role', 'switch'); auto.setAttribute('aria-checked', S.auto ? 'true' : 'false');
+      auto.textContent = S.auto ? 'تحويل تلقائي: مفعّل' : 'تحويل تلقائي: متوقف';
+      head.appendChild(ttl); head.appendChild(auto); panel.appendChild(head);
+
+      let hasFrame = false;
+      S.servers.forEach((s, i) => {
+        const att = S.attempt, active = i === S.idx;
+        const failed = active ? !!(att && att.failed) : !!S.failed[i];
+        const loading = active && att && !att.failed && !att.playing;
+        const kind = srvKind(s); if (kind === 'iframe') hasFrame = true;
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'srv-item' + (active ? ' active' : '') + (failed ? ' failed' : '') + (loading ? ' loading' : '');
+        b.dataset.i = String(i);
+        if (active) b.setAttribute('aria-current', 'true');
+        const dot = document.createElement('span'); dot.className = 'srv-dot';
+        const nm = document.createElement('span'); nm.className = 'srv-name'; nm.textContent = s.name;
+        const meta = document.createElement('span'); meta.className = 'srv-meta';
+        const tag = document.createElement('span'); tag.className = 'srv-tag'; tag.textContent = srvKindLabel(kind);
+        const st = document.createElement('span');
+        if (failed) st.textContent = 'فشل';
+        else if (loading) st.textContent = 'جارٍ التحميل…';
+        else if (active) st.textContent = (kind === 'iframe' ? 'محمّل' : 'يعمل') + ' · ' + (S.by[i] === 'manual' ? 'اختيار يدوي' : 'اختيار تلقائي');
+        if (failed && active) st.textContent += ' · ' + (S.by[i] === 'manual' ? 'يدوي' : 'تلقائي');
+        meta.appendChild(tag); if (st.textContent) meta.appendChild(st);
+        b.appendChild(dot); b.appendChild(nm); b.appendChild(meta);
+        panel.appendChild(b);
+      });
+      if (S.allFailed) {
+        const r = document.createElement('button'); r.type = 'button'; r.className = 'srv-retry';
+        r.textContent = 'إعادة المحاولة من أول سيرفر'; panel.appendChild(r);
+      }
+      if (hasFrame) {
+        const f = document.createElement('div'); f.className = 'srv-foot';
+        f.textContent = 'ملاحظة: فشل روابط «إطار» الخارجية لا يمكن اكتشافه تلقائياً بسبب قيود المتصفح؛ التحويل لها يتم فقط عند تعذّر تحميل الإطار.';
+        panel.appendChild(f);
+      }
+    }
+    function srvPanel(open) { if (SRV) { SRV.panelOpen = open; srvUi(); } }
+
+    // ---------- دورة حياة الجلسة ----------
+    function srvReset() {
+      const S = SRV;
+      if (S) { clearTimeout(S.timer); if (S.attempt) { S.attempt.dead = true; clearTimeout(S.attempt.wd); } }
+      SRV = null; srvNote(''); srvUi();
+    }
+    function srvStale(att) { return !!att && (att.dead || !SRV || SRV.attempt !== att); }
+
+    function srvStart(idx, by) {
+      const S = SRV; if (!S) return;
+      clearTimeout(S.timer); S.timer = null;
+      if (S.attempt) { S.attempt.dead = true; clearTimeout(S.attempt.wd); }   // أي مؤقت/حدث متأخر من المحاولة السابقة يُهمَل
+      S.idx = idx; S.by[idx] = by; S.tried[idx] = true; S.failed[idx] = false; S.allFailed = false;
+      const att = { S: S, idx: idx, dead: false, failed: false, playing: false, wd: null, okAt: 0 };
+      S.attempt = att;
+      srvUi();
+      const s = S.servers[idx];
+      playEngine(S.title, s.url, s.type);   // المحرّك القديم نفسه: يُنظّف المشغّل السابق ثم يُهيّئ المصدر الجديد
+    }
+
+    // مؤقت «لم يبدأ التشغيل»: يُفعَّل فقط للقنوات متعددة السيرفرات
+    function srvArm(att, ms, probe) {
+      if (!att || !SRV || SRV.servers.length < 2) return;
+      clearTimeout(att.wd);
+      att.wd = setTimeout(() => {
+        if (att.dead || att.playing || att.failed) return;
+        try { if (probe && probe()) return; } catch (e) { }
+        srvFail(att, 'timeout', 'لم يبدأ التشغيل خلال ' + Math.round(ms / 1000) + ' ثانية');
+      }, ms);
+    }
+    function srvDisarm(att) { if (att) clearTimeout(att.wd); }
+
+    function srvOk(att) {
+      const S = SRV;
+      if (!att || !S || att.dead || S.attempt !== att) return;
+      clearTimeout(att.wd);
+      if (att.playing) return;
+      if (att.failed && S.timer) { clearTimeout(S.timer); S.timer = null; att.failed = false; }   // نجح متأخراً قبل التحويل: نلغي التحويل
+      att.playing = true; att.okAt = Date.now();
+      S.tried = []; S.tried[S.idx] = true; S.failed = []; S.allFailed = false;                       // نجاح = بداية دورة جديدة
+      if (S.noteShown) {
+        S.noteShown = false;
+        srvNote('يعمل الآن: ' + S.servers[S.idx].name, 'ok');
+        srvNoteTimer = setTimeout(() => srvNote(''), 2500);
+      }
+      srvUi();
+    }
+
+    // يُعيد true إذا تولّى النظام الأمر (تحويل/رسالة)، وfalse ليكمل المحرّك سلوكه القديم (قناة بسيرفر واحد)
+    function srvFail(att, reason, detail) {
+      if (!att) return false;
+      if (srvStale(att)) return true;                      // محاولة قديمة: تجاهل كامل
+      const S = SRV;
+      if (S.servers.length < 2) return false;
+      if (att.failed) {                                    // فشل واحد فقط لكل محاولة (التقارير المكررة تُهمَل)
+        const sp = srvEl('loadingSpinner'); if (sp && S.timer) sp.style.display = 'block';   // المحرّك القديم يخفي المؤشر عند كل خطأ
+        return true;
+      }
+      att.failed = true; clearTimeout(att.wd);
+      S.failed[att.idx] = true;
+      console.warn('[PITA servers] فشل', S.servers[att.idx].name, '—', reason, detail || '');
+      if (att.okAt && Date.now() - att.okAt > SRV_STABLE_MS) S.switches = 0;
+      if (!S.auto) {                                       // اختيار يدوي: لا تحويل تلقائي
+        const sp = srvEl('loadingSpinner'); if (sp) sp.style.display = 'none';
+        srvNote('تعذّر تشغيل «' + S.servers[att.idx].name + '». اختر سيرفراً آخر من زر «السيرفرات» أو فعّل التحويل التلقائي.', 'err');
+        S.noteShown = true; S.panelOpen = true; srvUi(); return true;
+      }
+      srvAdvance(att, detail);
+      return true;
+    }
+
+    // يختار أول سيرفر لم يُجرَّب في الدورة الحالية؛ وإذا لم يبقَ أحد يعرض رسالة الفشل الشامل
+    function srvAdvance(att, detail) {
+      const S = att.S, n = S.servers.length, sp = srvEl('loadingSpinner');
+      let next = -1;
+      if (S.switches < n * SRV_MAX_SWITCH_CYCLES) {
+        for (let k = 1; k < n; k++) { const j = (att.idx + k) % n; if (!S.tried[j]) { next = j; break; } }
+      }
+      if (next < 0) {
+        S.allFailed = true; S.noteShown = true; S.panelOpen = true;
+        if (sp) sp.style.display = 'none';
+        srvNote('تعذّر تشغيل القناة على جميع السيرفرات (' + n + ').' + (detail ? ' آخر خطأ: ' + detail : '') + ' اختر سيرفراً يدوياً أو أعد المحاولة.', 'err');
+        srvUi(); return;
+      }
+      S.switches++; S.noteShown = true;
+      if (sp) sp.style.display = 'block';
+      srvNote('تعذّر «' + S.servers[att.idx].name + '» — جارٍ التحويل إلى «' + S.servers[next].name + '» (' + (srvTriedCount(S) + 1) + '/' + n + ')…', 'load');
+      S.timer = setTimeout(() => { S.timer = null; if (SRV === S && S.attempt === att) srvStart(next, 'auto'); }, SRV_SWITCH_DELAY);
+      srvUi();
+    }
+
+    // اختيار يدوي: يوقف التحويل التلقائي ويعتبر السيرفر المختار هو المفضّل الحالي
+    function srvPick(i) {
+      const S = SRV; if (!S || i < 0 || i >= S.servers.length) return;
+      const att = S.attempt;
+      if (i === S.idx && att && !att.failed && !S.allFailed) { srvPanel(false); return; }   // هو النشط ويعمل
+      S.auto = false; S.switches = 0; S.tried = []; S.panelOpen = false; S.noteShown = true;
+      srvNote('جارٍ تشغيل «' + S.servers[i].name + '»…', 'load');
+      srvStart(i, 'manual');
+    }
+    function srvSetAuto(on) {
+      const S = SRV; if (!S) return;
+      S.auto = on;
+      const att = S.attempt;
+      if (on && att && att.failed && !S.timer) {          // السيرفر الحالي فاشل: نبدأ دورة تحويل جديدة منه
+        S.tried = []; S.tried[S.idx] = true; S.allFailed = false; S.switches = 0;
+        srvAdvance(att, ''); return;
+      }
+      srvUi();
+    }
+    function srvRestart() {
+      const S = SRV; if (!S) return;
+      S.auto = true; S.tried = []; S.failed = []; S.allFailed = false; S.switches = 0; S.panelOpen = false; S.noteShown = true;
+      srvNote('إعادة المحاولة من «' + S.servers[0].name + '»…', 'load');
+      srvStart(0, 'auto');
+    }
+
+    // ---------- نقطة الدخول العامة: نفس توقيع playChannel القديم تماماً ----------
+    function playChannel(title, url, type) {
+      try { srvPlay(title, url, type); }
+      catch (e) {                                           // أي عطل في طبقة السيرفرات ⇒ نرجع للمشغّل القديم مباشرة
+        console.error('[PITA servers] fallback to legacy player', e);
+        SRV = null;
+        if (Array.isArray(url) && url[0]) { type = url[0].type; url = url[0].url; }
+        playEngine(title, url, type);
+      }
+    }
+    function srvPlay(title, url, type) {
+      srvReset();                                           // يلغي أي جلسة/مؤقت/تحويل للقناة السابقة
+      const servers = srvBuild(title, url, type);
+      if (!servers.length) { frenchNotice(title, 'لا يوجد رابط بث مُعدّ لهذه القناة.'); return; }
+      SRV = { title: title, servers: servers, idx: 0, auto: true, tried: [], failed: [], by: [], switches: 0,
+              attempt: null, timer: null, allFailed: false, panelOpen: false, noteShown: false };
+      srvStart(0, 'auto');                                  // يبدأ بالسيرفر الأول (الأساسي)
+    }
+
+    // شارة عدد السيرفرات على البطاقات + ربط أحداث الواجهة (تُستدعى مرة واحدة عند التهيئة)
+    function srvInit() {
+      const btn = srvEl('serversBtn'), panel = srvEl('serversPanel');
+      if (!btn || !panel) return;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); if (SRV) srvPanel(!SRV.panelOpen); });
+      panel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const t = e.target.closest ? e.target : null; if (!t) return;
+        const it = t.closest('.srv-item'); if (it) { srvPick(parseInt(it.dataset.i, 10)); return; }
+        if (t.closest('.srv-auto')) { if (SRV) srvSetAuto(!SRV.auto); return; }
+        if (t.closest('.srv-retry')) srvRestart();
+      });
+      document.addEventListener('click', () => { if (SRV && SRV.panelOpen) srvPanel(false); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && SRV && SRV.panelOpen) { e.stopImmediatePropagation(); srvPanel(false); }
+      });
+    }
+    // حماية: أي استثناء داخل دوال النظام الجديد لا يجوز أن يوقف المحرّك القديم (يُسجَّل في الـ console فقط)
+    [['srvArm', undefined], ['srvDisarm', undefined], ['srvOk', undefined], ['srvFail', false], ['srvStale', false], ['srvUi', undefined], ['srvNote', undefined]].forEach(function (p) {
+      const f = window[p[0]];
+      window[p[0]] = function () { try { return f.apply(this, arguments); } catch (e) { console.error('[PITA servers]', p[0], e); return p[1]; } };
+    });
+    const srvInitRaw = srvInit;
+    srvInit = function () { try { srvInitRaw(); } catch (e) { console.error('[PITA servers] init', e); } };
+
+    // الوسيط الثالث اختياري: 'hls' لقناة رابطها بدون .m3u8 في آخره
+    let playSeq = 0;   // يميّز جلسة التشغيل الحالية (لإلغاء إعادة المحاولة إذا غيّر المستخدم القناة)
+
+    var zapState = { group: 'sports', peers: [], index: -1 };
+    var zapFocusFrame = 0;
+    var zapPinned = false;
+
+    function zapListEl() { return document.getElementById('theaterRailList'); }
+    function zapActiveItem() {
+      var list = zapListEl();
+      return list ? list.querySelector('.theater-item.active') : null;
+    }
+    function updateZapPosition() {
+      var pos = document.getElementById('theaterRailPosition');
+      if (pos) pos.textContent = zapState.peers.length ? (zapState.index + 1) + ' / ' + zapState.peers.length : '— / —';
+    }
+    function centreZapItem(item, behavior) {
+      var list = zapListEl();
+      if (!list || !item) return;
+      var top = item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+      try { list.scrollTo({ top: Math.max(0, top), behavior: behavior || 'smooth' }); }
+      catch (e) { list.scrollTop = Math.max(0, top); }
+      scheduleZapFocus();
+    }
+    function updateZapFocus() {
+      var list = zapListEl();
+      if (!list) return;
+      var rect = list.getBoundingClientRect();
+      var centre = rect.top + rect.height / 2;
+      var range = Math.max(120, rect.height * 0.42);
+      list.querySelectorAll('.theater-item:not([hidden])').forEach(function (item) {
+        var r = item.getBoundingClientRect();
+        var distance = Math.abs((r.top + r.height / 2) - centre);
+        var focus = Math.max(0, 1 - distance / range);
+        item.style.setProperty('--focus', focus.toFixed(3));
+      });
+    }
+    function scheduleZapFocus() {
+      cancelAnimationFrame(zapFocusFrame);
+      zapFocusFrame = requestAnimationFrame(updateZapFocus);
+    }
+    function filterZapList() {
+      var list = zapListEl();
+      var input = document.getElementById('theaterRailSearch');
+      var api = window.__PITA_META;
+      if (!list || !api) return;
+      var term = api.normalizeText(input ? input.value : '');
+      var visible = 0;
+      list.querySelectorAll('.theater-item').forEach(function (item) {
+        var meta = api.byId[item.dataset.id];
+        var show = !term || (meta && api.normalizeText(meta.name + ' ' + meta.title).indexOf(term) > -1);
+        item.hidden = !show;
+        if (show) visible++;
+      });
+      var empty = list.querySelector('.theater-rail-empty');
+      if (empty) empty.hidden = visible > 0;
+      scheduleZapFocus();
+    }
+    function fillTheaterRail(title) {
+      const list = zapListEl();
+      if (!list) return;
+      const api = window.__PITA_META;
+      const current = (api && api.byId[window.__PITA_CURRENT_ID]) || (api && api.byTitle[title]) || null;
+      const wantedGroup = window.__PITA_CURRENT_GROUP;
+      const group = current && current.groups.indexOf(wantedGroup) > -1 ? wantedGroup : ((current && current.groups[0]) || 'sports');
+      const groupChanged = zapState.group !== group;
+      const peers = (api ? api.list : []).filter(function (meta) { return meta.groups.indexOf(group) > -1; });
+      zapState = {
+        group: group,
+        peers: peers,
+        index: current ? peers.findIndex(function (meta) { return meta.id === current.id; }) : -1
+      };
+      const heading = document.getElementById('theaterRailTitle');
+      const count = document.getElementById('theaterRailCount');
+      const search = document.getElementById('theaterRailSearch');
+      if (heading) heading.textContent = 'قنوات ' + ((api && api.GROUP_LABELS[group]) || group);
+      if (count) count.textContent = peers.length + ' قناة في القسم نفسه';
+      if (search && groupChanged) search.value = '';
+      list.textContent = '';
+      peers.forEach(function (meta, i) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theater-item' + (current && meta.id === current.id ? ' active' : '');
+        btn.dataset.id = meta.id;
+        btn.dataset.group = group;
+        btn.dataset.index = String(i);
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', current && meta.id === current.id ? 'true' : 'false');
+        if (current && meta.id === current.id) btn.setAttribute('aria-current', 'true');
+        btn.setAttribute('aria-label', 'تشغيل ' + meta.name);
+
+        const index = document.createElement('span');
+        index.className = 'zap-index';
+        index.textContent = String(i + 1).padStart(2, '0');
+        btn.appendChild(index);
+        btn.appendChild(api.makeAvatar(meta, group));
+
+        const copy = document.createElement('span');
+        copy.className = 'zap-copy';
+        const nm = document.createElement('span');
+        nm.className = 'nm';
+        nm.textContent = meta.name;
+        const sub = document.createElement('span');
+        sub.className = 'meta';
+        sub.textContent = (api.GROUP_LABELS[group] || group) + ' · ' +
+          (meta.serverCount > 1 ? meta.serverCount + ' سيرفرات' : (meta.type === 'open' ? 'نافذة مستقلة' : 'بث مباشر'));
+        copy.appendChild(nm);
+        copy.appendChild(sub);
+        btn.appendChild(copy);
+
+        const equalizer = document.createElement('span');
+        equalizer.className = 'zap-equalizer';
+        equalizer.setAttribute('aria-hidden', 'true');
+        equalizer.appendChild(document.createElement('i'));
+        equalizer.appendChild(document.createElement('i'));
+        equalizer.appendChild(document.createElement('i'));
+        btn.appendChild(equalizer);
+        btn.addEventListener('click', function () { api.playById(meta.id, btn); });
+        list.appendChild(btn);
+      });
+      const empty = document.createElement('div');
+      empty.className = 'theater-rail-empty';
+      empty.textContent = peers.length ? 'لا قناة بهذا الاسم داخل القسم.' : 'لا قنوات مقترحة لهذا القسم.';
+      empty.hidden = peers.length > 0;
+      list.appendChild(empty);
+      filterZapList();
+      updateZapPosition();
+      requestAnimationFrame(function () {
+        var active = zapActiveItem();
+        if (active && !active.hidden) centreZapItem(active, 'auto');
+        scheduleZapFocus();
+        var rail = document.getElementById('theaterRail');
+        if (active && rail && rail.classList.contains('is-open') &&
+            window.__PITA_LAST_TRIGGER && window.__PITA_LAST_TRIGGER.closest &&
+            window.__PITA_LAST_TRIGGER.closest('#theaterRail')) {
+          active.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    function setTheaterRail(open) {
+      const rail = document.getElementById('theaterRail');
+      const toggle = document.getElementById('theaterRailToggle');
+      if (!rail) return;
+      rail.classList.toggle('is-open', !!open);
+      rail.setAttribute('aria-hidden', open ? 'false' : 'true');
+      const panel = rail.querySelector('.theater-rail-panel');
+      if (panel) {
+        if ('inert' in panel) panel.inert = !open;
+        else if (open) panel.removeAttribute('inert');
+        else panel.setAttribute('inert', '');
+      }
+      if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) requestAnimationFrame(function () {
+        var active = zapActiveItem();
+        if (active && !active.hidden) centreZapItem(active, 'smooth');
+        scheduleZapFocus();
+      });
+    }
+    function zapChannel(delta) {
+      var api = window.__PITA_META;
+      if (!api || !zapState.peers.length) return false;
+      var next = (zapState.index + delta + zapState.peers.length) % zapState.peers.length;
+      var meta = zapState.peers[next];
+      return api.playById(meta.id, zapActiveItem() || document.getElementById('theaterRailToggle'));
+    }
+    window.__PITA_ZAP_CHANNEL = zapChannel;
+
+    (function setupTheaterRailUX() {
+      const rail = document.getElementById('theaterRail');
+      const panel = rail ? rail.querySelector('.theater-rail-panel') : null;
+      const hot = document.getElementById('theaterHotzone');
+      const toggle = document.getElementById('theaterRailToggle');
+      const closeBtn = document.getElementById('theaterRailClose');
+      const prevBtn = document.getElementById('theaterPrev');
+      const nextBtn = document.getElementById('theaterNext');
+      const search = document.getElementById('theaterRailSearch');
+      const list = zapListEl();
+      const dragHead = document.getElementById('theaterRailDrag');
+      if (!rail) return;
+      setTheaterRail(false);
+      let hideTimer = null;
+      function open(pinned) {
+        clearTimeout(hideTimer);
+        if (pinned) zapPinned = true;
+        setTheaterRail(true);
+      }
+      function close() {
+        clearTimeout(hideTimer);
+        zapPinned = false;
+        setTheaterRail(false);
+      }
+      function scheduleClose() {
+        if (zapPinned) return;
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () { setTheaterRail(false); }, 320);
+      }
+      if (hot) {
+        hot.addEventListener('mouseenter', function () { open(false); });
+        hot.addEventListener('mouseleave', scheduleClose);
+      }
+      rail.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+      rail.addEventListener('mouseleave', scheduleClose);
+      if (toggle) toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (rail.classList.contains('is-open') && zapPinned) close();
+        else open(true);
+      });
+      if (closeBtn) closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        close();
+        if (toggle) toggle.focus({ preventScroll: true });
+      });
+      if (prevBtn) prevBtn.addEventListener('click', function () { zapChannel(-1); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { zapChannel(1); });
+      if (search) {
+        search.addEventListener('input', filterZapList);
+        search.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && search.value) {
+            e.preventDefault();
+            e.stopPropagation();
+            search.value = '';
+            filterZapList();
+          }
+        });
+      }
+      if (list) {
+        list.addEventListener('scroll', scheduleZapFocus, { passive: true });
+        list.addEventListener('keydown', function (e) {
+          var items = Array.prototype.slice.call(list.querySelectorAll('.theater-item:not([hidden])'));
+          if (!items.length) return;
+          var at = items.indexOf(document.activeElement);
+          var target = null;
+          if (e.key === 'ArrowDown') target = items[Math.min(items.length - 1, at + 1)];
+          else if (e.key === 'ArrowUp') target = items[Math.max(0, at - 1)];
+          else if (e.key === 'Home') target = items[0];
+          else if (e.key === 'End') target = items[items.length - 1];
+          if (!target) return;
+          e.preventDefault();
+          target.focus({ preventScroll: true });
+          centreZapItem(target, 'smooth');
+        });
+      }
+      document.addEventListener('pointerdown', function (e) {
+        if (!rail.classList.contains('is-open')) return;
+        if (rail.contains(e.target) || (toggle && toggle.contains(e.target))) return;
+        var modal = document.getElementById('videoModal');
+        if (modal && !modal.hidden && modal.contains(e.target)) close();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !rail.classList.contains('is-open')) return;
+        var panelEl = document.getElementById('serversPanel');
+        if (panelEl && panelEl.classList.contains('open')) return;
+        if (search && document.activeElement === search && search.value) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close();
+        if (toggle) toggle.focus({ preventScroll: true });
+      }, true);
+      if (dragHead && panel) {
+        let drag = null;
+        dragHead.addEventListener('pointerdown', function (e) {
+          if (e.target.closest('button,input')) return;
+          drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          panel.style.transition = 'none';
+          try { dragHead.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        });
+        dragHead.addEventListener('pointermove', function (e) {
+          if (!drag || drag.id !== e.pointerId) return;
+          var dx = e.clientX - drag.x;
+          var dy = e.clientY - drag.y;
+          if (window.innerWidth <= 760) {
+            panel.style.transform = 'translateY(' + Math.max(0, dy) + 'px)';
+          } else {
+            var rtl = document.documentElement.dir === 'rtl';
+            var closing = rtl ? Math.max(0, dx) : Math.min(0, dx);
+            panel.style.transform = 'translateX(' + closing + 'px)';
+          }
+        });
+        function endDrag(e) {
+          if (!drag || (e && drag.id !== e.pointerId)) return;
+          var dx = e ? e.clientX - drag.x : 0;
+          var dy = e ? e.clientY - drag.y : 0;
+          var rtl = document.documentElement.dir === 'rtl';
+          var shouldClose = window.innerWidth <= 760 ? dy > 76 : (rtl ? dx > 82 : dx < -82);
+          drag = null;
+          panel.style.transition = '';
+          panel.style.transform = '';
+          if (shouldClose) close();
+        }
+        dragHead.addEventListener('pointerup', endDrag);
+        dragHead.addEventListener('pointercancel', endDrag);
+      }
+    })();
+
+    function playEngine(title, url, type, _fallbackDone, _useAlt, _retry) {
+      if (!type && isElahmadPage(url)) type = 'iframe';   // elahmad: الصفحة الرسمية في إطار، دون استخراج
+      if (type === 'capture') { playCaptured(title, url); return; }
+      captureCancel();   // أي التقاط جارٍ لقناة سابقة يُلغى
+      const origUrl = url;
+      const att = SRV ? SRV.attempt : null;   // محاولة السيرفر الحالية (نظام تعدد السيرفرات)
+      const mySeq = ++playSeq;
+      _retry = _retry || 0;
+      const modal = document.getElementById('videoModal');
+      const titleEl = document.getElementById('modalTitle');
+      const container = document.getElementById('playerContainer');
+      const spinner = document.getElementById('loadingSpinner');
+
+      titleEl.textContent = title;
+      container.classList.remove('matches-mode');
+      fillTheaterRail(title);
+      var zapRail = document.getElementById('theaterRail');
+      var keepZapOpen = !!((zapRail && zapRail.classList.contains('is-open')) ||
+        (window.__PITA_LAST_TRIGGER && window.__PITA_LAST_TRIGGER.closest &&
+        window.__PITA_LAST_TRIGGER.closest('#theaterRail')));
+      setTheaterRail(keepZapOpen);
+      if (/^ch:/i.test(url) && !type) type = 'hls'; // قناة محمية بدون نوع = HLS
+      // رابط يدل على HLS (…m3u8 في المسار أو في الاستعلام مثل extension=m3u8) يُعامل كـ HLS حتى لو كُتب له النوع 'ts'
+      const looksHls = /m3u8/i.test(url);
+      if (looksHls && (type === 'ts' || type === 'tsaac')) type = 'hls';
+      const isTs = !looksHls && (type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url));
+      destroyTsPlayer();
+      destroyHlsPlayer();
+      clearPlayerMsg();
+      url = autoProxy(url, type === 'hls' || type === 'ts' || type === 'tsaac', _useAlt, type === 'tsaac');
+      setCastState(title, url, isTs ? 'ts' : type);
+
+      // تنظيف المحتوى السابق (إطار/أزرار)؛ مشغّلا TS وHLS نُظِّفا أعلاه
+      const oldIframe = container.querySelector('iframe');
+      if (oldIframe) oldIframe.remove();
+      container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
+
+      // عنصر حاجز يُحذف عند إنشاء مشغّل الفيديو أو الإطار، ويُعاد عند الإغلاق
+      let playerDiv = document.getElementById('playerElement');
+      if (!playerDiv) {
+        playerDiv = document.createElement('div');
+        playerDiv.id = 'playerElement';
+        container.appendChild(playerDiv);
+      }
+
+      spinner.style.display = 'block';
+
+      if (isTs) {
+        playerDiv.remove();
+        const video = document.createElement('video');
+        video.id = 'tsVideo';
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.setAttribute('aria-label', 'مشغّل ' + title);
+        video.setAttribute('aria-label', 'مشغّل ' + title);
+        video.addEventListener('playing', () => { spinner.style.display = 'none'; srvOk(att); });
+        container.appendChild(video);
+        srvArm(att, SRV_START_TIMEOUT);
+        loadMpegts().then(() => {
+          if (!video.isConnected) return; // أُغلقت النافذة قبل تحميل المكتبة
+          if (!window.mpegts || !mpegts.isSupported()) throw new Error('mpegts unsupported');
+          tsPlayer = mpegts.createPlayer(
+            { type: 'mpegts', isLive: true, url: url },
+            {
+              enableWorker: true,
+              enableStashBuffer: false,              // زمن تأخير أقل وتعافٍ أسرع في البث المباشر
+              liveBufferLatencyChasing: true,
+              liveBufferLatencyMaxLatency: 6,
+              liveBufferLatencyMinRemain: 1,
+              autoCleanupSourceBuffer: true,         // يمنع امتلاء مخزن MSE (سبب شائع لخطأ MediaMSEError)
+              autoCleanupMaxBackwardDuration: 30,
+              autoCleanupMinBackwardDuration: 15
+            }
+          );
+          tsPlayer.attachMediaElement(video);
+          let tsInfo = null;
+          tsPlayer.on(mpegts.Events.MEDIA_INFO, (mi) => { tsInfo = mi; });
+          tsPlayer.on(mpegts.Events.ERROR, (t, d, info) => {
+            console.error('mpegts error', t, d, info);
+            spinner.style.display = 'none';
+            // أخطاء الترميز/الانقطاع المؤقت: نعيد التشغيل تلقائيًا حتى 3 مرات. أما رفض السيرفر (HTTP) فنشخّصه مباشرة.
+            // صوت غير مدعوم في المتصفح (MP2 مثلًا) يظهر كـ MediaMSEError: نحوّله على الخادم إن كان متاحًا
+            if (d === 'MediaMSEError' && type !== 'tsaac' && ALT_SUPPORTS_AAC) {
+              showPlayerMsg('الصوت غير مدعوم في المتصفح — أحوّله إلى AAC على الخادم…');
+              playEngine(title, origUrl, 'tsaac', _fallbackDone, _useAlt);
+              return;
+            }
+            if (d !== 'HttpStatusCodeInvalid' && _retry < 3) {
+              showPlayerMsg('انقطع البث (' + (d || t) + ') — إعادة المحاولة ' + (_retry + 1) + '/3…');
+              setTimeout(() => {
+                if (mySeq === playSeq && document.getElementById('tsVideo')) playEngine(title, origUrl, type, _fallbackDone, _useAlt, _retry + 1);
+              }, 1200);
+              return;
+            }
+            diagnoseTsFailure(title, origUrl, url, t, d, info, tsInfo, _fallbackDone, _useAlt, type, att);
+          });
+          tsPlayer.load();
+          const pr = tsPlayer.play();
+          if (pr && pr.catch) pr.catch((err) => { if (err && err.name === 'NotAllowedError') srvDisarm(att); });   // المتصفح منع التشغيل التلقائي: ننتظر المستخدم بدل التحويل
+        }).catch((e) => {
+          console.error('TS player failed', e);
+          if (srvFail(att, 'mpegts-load', 'تعذّر تحميل مشغّل TS')) return;
+          spinner.style.display = 'none';
+          showPlayerMsg('⚠ تعذّر تحميل مشغّل TS.', function () { playEngine(title, origUrl, type, _fallbackDone, _useAlt); });
+        });
+      } else if (type === 'hls' || url.includes('.m3u8')) {
+        playerDiv.remove();
+        const video = document.createElement('video');
+        video.id = 'hlsVideo';
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'auto';
+        container.appendChild(video);
+
+        const stale = () => mySeq !== playSeq || !video.isConnected;   // بدّل المشاهد القناة أو أغلق النافذة
+        let everPlayed = false;
+        const fail = (reason, detail) => {
+          if (stale()) return;
+          console.error('HLS error:', reason, detail);
+          spinner.style.display = 'none';
+          if (srvFail(att, reason, detail)) return;   // سيرفر آخر متاح ⇒ تحويل تلقائي
+          showPlayerMsg('⚠ تعذّر تشغيل HLS: ' + (detail || reason) + ' — يمكنك إعادة المحاولة أو اختيار سيرفر آخر إن توفر.', function () { playEngine(title, origUrl, type, _fallbackDone, _useAlt); });
+        };
+        video.addEventListener('playing', () => {
+          everPlayed = true;
+          spinner.style.display = 'none';
+          srvOk(att);
+        });
+        video.addEventListener('waiting', () => { if (everPlayed && !stale()) spinner.style.display = 'block'; });
+
+        // المتصفح منع التشغيل التلقائي (البث جاهز لكنه متوقف بانتظار المشاهد) ⇒ ليس فشلًا
+        srvArm(att, SRV_START_TIMEOUT, () => video.paused && video.readyState >= 2);
+
+        loadHls().then(() => {
+          if (stale()) return;
+          if (window.Hls && Hls.isSupported()) {
+            const h = new Hls({
+              backBufferLength: 30,          // يحدّ ذاكرة المخزن في البث الطويل (الافتراضي بلا حد)
+              liveDurationInfinity: true      // شريط تقدّم مناسب للبث المباشر
+            });
+            hlsPlayer = h;
+            let mediaTries = 0, netTries = 0;
+            h.on(Hls.Events.MANIFEST_PARSED, () => { if (!stale()) hlsAutoplay(video, att, spinner); });
+            // كل مقطع يُضاف بنجاح يعني أن البث سليم: نُصفّر عدّادات الإصلاح حتى تبقى متاحة لأعطال لاحقة
+            h.on(Hls.Events.FRAG_BUFFERED, () => { mediaTries = 0; netTries = 0; });
+            h.on(Hls.Events.ERROR, (_e, d) => {
+              if (!d || !d.fatal || h !== hlsPlayer || stale()) return;
+              const code = d.response && d.response.code;
+              const detail = d.details + (code ? ' / HTTP ' + code : '');
+              if (HLS_CODEC_DEAD[d.details]) { fail('hls-codec', 'المتصفح لا يدعم ترميز هذا البث (' + d.details + ')'); return; }
+              if (d.type === Hls.ErrorTypes.MEDIA_ERROR && mediaTries < 2) {
+                // المحاولة الأولى: إصلاح مباشر؛ الثانية: تبديل ترميز الصوت ثم الإصلاح (توصية hls.js)
+                if (mediaTries++ === 1) h.swapAudioCodec();
+                h.recoverMediaError();
+                return;
+              }
+              // انقطاع لحظي في بث كان يعمل: نستأنف التحميل مرة واحدة قبل اعتباره فشلًا
+              if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netTries++ < 1 && !(code >= 400 && code < 500)) {
+                showPlayerMsg('انقطع البث لحظيًا — إعادة الاتصال…');
+                setTimeout(() => { if (h === hlsPlayer && !stale()) { clearPlayerMsg(); h.startLoad(); } }, 1500);
+                return;
+              }
+              fail('hls-error', detail);
+            });
+            h.attachMedia(video);
+            h.loadSource(url);
+          } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = url;                                   // Safari/iOS: تشغيل HLS الأصلي
+            video.onloadedmetadata = () => { if (!stale()) hlsAutoplay(video, att, spinner); };
+            video.onerror = () => {
+              const e = video.error;
+              fail('hls-native', 'خطأ في التشغيل الأصلي' + (e ? ' (code ' + e.code + ')' : ''));
+            };
+          } else {
+            fail('hls-unsupported', 'المتصفح لا يدعم تشغيل HLS');
+          }
+        }).catch((e) => {
+          console.error('hls.js load failed', e);
+          fail('hls-load', 'تعذّر تحميل مشغّل HLS');
+        });
+      } else {
+        // Iframe fallback
+        playerDiv.remove(); // Remove the div so iframe takes space
+
+        const iframe = document.createElement('iframe');
+        // صفحات elahmad: لا نضع sandbox إطلاقًا — سكربت unsandbox في صفحة المصدر
+        // يكتشف وجود خاصية sandbox على وسم الـ iframe ويعرض نافذة تحذير
+        // "The sandbox attribute is not allowed on the <iframe> tag" عند كل تشغيل،
+        // وبعض صفحاتهم قد ترفض إكمال التشغيل داخل إطار مقيّد.
+        // الثمن المقبول: قد تظهر نوافذ/إعلانات صفحة المصدر نفسها كما في موقعهم الأصلي.
+        // صفحات elahmad: نضمن إرسال Referer (أصل موقعنا) صراحة — سكربت في صفحة المصدر
+        // يعرض غطاء "Access Denied / Enable Referrer" ويعطّل المشاهدة إن كانت الصفحة
+        // داخل إطار وكان document.referrer فارغًا (يحدث مع متصفحات/إعدادات تحجب الـ Referer).
+        if (isElahmadPage(url)) {
+          iframe.referrerPolicy = 'origin-when-cross-origin';
+        }
+        iframe.title = title;
+        iframe.src = url;
+        iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+        iframe.allowFullscreen = true;
+        // مطابقة إعدادات الموقع المرجعي لمضيف syria-player (بقية الـ iframes لا تتأثر)
+        if (/^https?:\/\/([^\/]+\.)?syria-player\.info\//i.test(url)) {
+          iframe.referrerPolicy = 'no-referrer';
+          iframe.allow = 'autoplay; encrypted-media; fullscreen; screen-wake-lock';
+          // تمت إزالة sandbox هنا: صفحة syria-player ترفض العمل داخل iframe مقيّد
+        }
+        iframe.onload = () => { spinner.style.display = 'none'; srvOk(att); };
+        container.appendChild(iframe);
+        srvArm(att, SRV_IFRAME_TIMEOUT);   // لا يمكن مراقبة محتوى الإطار الخارجي؛ نراقب فقط تأخر حدث التحميل
+        // زر صغير يوجّه المشاهد إلى رابط البث الرسمي في الموقع الأصلي (يعمل هناك حتى لو رفضت الصفحة العمل داخل الإطار)
+        if (isElahmadPage(url)) {
+          const a = document.createElement('a');
+          a.className = 'open-source-btn';
+          a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.title = 'فتح رابط البث الرسمي في تبويب جديد';
+          a.textContent = 'البث الرسمي ↗';
+          container.appendChild(a);
+        }
+      }
+
+      modal.hidden = false;
+      window.dispatchEvent(new CustomEvent('pita:modal-open'));
+    }
+
+    function closeModal() {
+      srvReset();   // إيقاف مؤقتات/محاولات التحويل المرتبطة بالقناة
+      captureCancel();   // إلغاء أي التقاط جارٍ؛ الرابط الملتقط لا يُحفظ في أي مكان
+      const modal = document.getElementById('videoModal');
+      const container = document.getElementById('playerContainer');
+      const spinner = document.getElementById('loadingSpinner');
+
+      // Hide spinner first
+      if (spinner) {
+        spinner.style.display = 'none';
+      }
+
+      destroyTsPlayer();
+      destroyHlsPlayer();
+      clearPlayerMsg();
+      if (container) container.classList.remove('matches-mode');
+
+      container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
+      // Remove iframe if exists
+      const iframe = container.querySelector('iframe');
+      if (iframe) {
+        iframe.src = 'about:blank';
+        iframe.remove();
+      }
+      const railList = document.getElementById('theaterRailList');
+      if (railList) railList.textContent = '';
+      const railSearch = document.getElementById('theaterRailSearch');
+      if (railSearch) railSearch.value = '';
+      zapPinned = false;
+      clearCastState();
+      setTheaterRail(false);
+
+
+      // Clean up only the player div, not the entire container
+      const oldPlayerDiv = document.getElementById('playerElement');
+      if (oldPlayerDiv) {
+        oldPlayerDiv.remove();
+      }
+
+      // Re-add fresh player div
+      const playerDiv = document.createElement('div');
+      playerDiv.id = 'playerElement';
+      container.appendChild(playerDiv);
+
+      const wasOpen = !modal.hidden;
+      modal.hidden = true;
+      if (wasOpen) window.dispatchEvent(new CustomEvent('pita:modal-close'));
+    }
+
+    window.__PITA_CLOSE_MODAL_RAW = closeModal;
+    window.closeModal = closeModal;
+
+    // Close modal on outside click
+    document.getElementById('videoModal').addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeModal();
+      }
+    });
+
+    // Initialize
+    filterCategory('home', { noScroll: true, keepHash: true });
+    filterSub('algerian');
+    srvInit();
+
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((registration) => {
+            console.log('Service Worker registered successfully:', registration.scope);
+          })
+          .catch((error) => {
+            console.log('Service Worker registration failed:', error);
+          });
+      });
+    }
+
+/* ===== المفضلة والسجل والبطل وإدارة نافذة المشغل ===== */
+(function () {
+  'use strict';
+  var metaApi = window.__PITA_META;
+  if (!metaApi) return;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function validIds(value) {
+    if (!Array.isArray(value)) return [];
+    var seen = Object.create(null);
+    return value.filter(function (id) {
+      if (typeof id !== 'string' || !metaApi.byId[id] || seen[id]) return false;
+      seen[id] = true;
+      return true;
+    });
+  }
+  function migrateFavorites() {
+    var stored = pitaStorageGet('pita_favorites_v2', null);
+    if (Array.isArray(stored)) {
+      pitaStorageRemove('pita_favs');
+      return validIds(stored);
+    }
+    var legacy = pitaStorageGet('pita_favs', []);
+    var migrated = [];
+    if (Array.isArray(legacy)) {
+      var byLegacy = Object.create(null);
+      metaApi.list.forEach(function (meta) { byLegacy[meta.legacyOnclick] = meta.id; });
+      migrated = validIds(legacy.map(function (key) { return byLegacy[key]; }));
+    }
+    pitaStorageSet('pita_favorites_v2', migrated);
+    pitaStorageRemove('pita_favs');
+    return migrated;
+  }
+  function migrateHistory() {
+    var stored = pitaStorageGet('pita_history_v2', null);
+    var legacy = pitaStorageGet('pita_last', null);
+    var history = [];
+    if (Array.isArray(stored)) {
+      var seen = Object.create(null);
+      history = stored.filter(function (entry) {
+        if (!entry || typeof entry.id !== 'string' || !metaApi.byId[entry.id] || seen[entry.id]) return false;
+        seen[entry.id] = true;
+        return true;
+      }).map(function (entry) {
+        return { id: entry.id, title: metaApi.byId[entry.id].title, at: Number(entry.at) || 0 };
+      }).slice(0, 24);
+    } else if (legacy && typeof legacy.t === 'string' && metaApi.byTitle[legacy.t]) {
+      var meta = metaApi.byTitle[legacy.t];
+      history = [{ id: meta.id, title: meta.title, at: Date.now() }];
+      pitaStorageSet('pita_history_v2', history);
+    }
+    /* النسخة القديمة كانت تحفظ رابط البث نفسه؛ نحذفها بعد ترحيل الاسم فقط. */
+    pitaStorageRemove('pita_last');
+    return history;
+  }
+
+  var favorites = migrateFavorites();
+  var watchHistory = migrateHistory();
+  var featuredId = null;
+  var toastTimer = null;
+
+  function showToast(message, duration) {
+    var toast = $('#toast');
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = setTimeout(function () { toast.hidden = true; }, duration || 3200);
+  }
+  window.__PITA_TOAST = showToast;
+
+  var deferredInstallPrompt = null;
+  function isInstalledDisplay() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function syncInstallButtons() {
+    var installed = isInstalledDisplay();
+    $$('.js-install-app').forEach(function (btn) {
+      btn.hidden = installed;
+      btn.classList.toggle('ready', !!deferredInstallPrompt);
+    });
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    syncInstallButtons();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    syncInstallButtons();
+    showToast('تم تثبيت تطبيق PITA TV بنجاح.');
+  });
+  $$('.js-install-app').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      if (deferredInstallPrompt) {
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        syncInstallButtons();
+        try {
+          await promptEvent.prompt();
+          var choice = await promptEvent.userChoice;
+          if (!choice || choice.outcome !== 'accepted') showToast('لم يتم التثبيت. يمكنك المحاولة لاحقًا من زر التثبيت أو قائمة المتصفح.', 5200);
+        } catch (e) {
+          showToast('تعذّر فتح نافذة التثبيت الآن. جرّب قائمة المتصفح ثم «تثبيت التطبيق».', 5600);
+        }
+        return;
+      }
+      var ua = navigator.userAgent || '';
+      if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        showToast('للتثبيت على آيفون: اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية».', 6500);
+      } else if (/Android/i.test(ua)) {
+        showToast('للتثبيت: افتح قائمة Chrome ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', 6500);
+      } else {
+        showToast('للتثبيت: اختر أيقونة التثبيت في شريط العنوان أو «تثبيت PITA TV» من قائمة المتصفح.', 6500);
+      }
+    });
+  });
+  syncInstallButtons();
+
+  function isFavorite(id) { return favorites.indexOf(id) > -1; }
+  function syncFavorites() {
+    $$('.fav-btn[data-fav-id]').forEach(function (btn) {
+      var meta = metaApi.byId[btn.dataset.favId];
+      var on = isFavorite(btn.dataset.favId);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (meta) btn.setAttribute('aria-label', (on ? 'إزالة ' : 'إضافة ') + meta.name + (on ? ' من المفضلة' : ' إلى المفضلة'));
+    });
+    var heroFav = $('#heroFav');
+    if (heroFav && featuredId) {
+      var heroOn = isFavorite(featuredId);
+      heroFav.classList.toggle('on', heroOn);
+      heroFav.setAttribute('aria-pressed', heroOn ? 'true' : 'false');
+    }
+    var modalFav = $('#modalFav');
+    if (modalFav && window.__PITA_CURRENT_ID) {
+      var modalOn = isFavorite(window.__PITA_CURRENT_ID);
+      modalFav.classList.toggle('on', modalOn);
+      modalFav.setAttribute('aria-pressed', modalOn ? 'true' : 'false');
+      modalFav.setAttribute('aria-label', modalOn ? 'إزالة القناة من المفضلة' : 'إضافة القناة إلى المفضلة');
+    }
+    if (window.__PITA_UPDATE_NAV_COUNTS) window.__PITA_UPDATE_NAV_COUNTS(favorites.length, watchHistory.length);
+    var favsCount = $('#favsCount');
+    if (favsCount) favsCount.textContent = favorites.length ? favorites.length + ' قناة' : '';
+  }
+  window.__PITA_SYNC_FAVORITES = syncFavorites;
+
+  function renderPersonal() {
+    var favGrid = $('#favs-grid');
+    var favEmpty = $('#favs-empty');
+    if (favGrid) {
+      favGrid.textContent = '';
+      favorites.forEach(function (id) {
+        var meta = metaApi.byId[id];
+        if (meta) favGrid.appendChild(metaApi.makeCard(meta, 'favs'));
+      });
+    }
+    if (favEmpty) favEmpty.hidden = favorites.length > 0;
+
+    var historyGrid = $('#history-grid');
+    var historyEmpty = $('#history-empty');
+    if (historyGrid) {
+      historyGrid.textContent = '';
+      watchHistory.forEach(function (entry) {
+        var meta = metaApi.byId[entry.id];
+        if (meta) historyGrid.appendChild(metaApi.makeCard(meta, 'history'));
+      });
+    }
+    if (historyEmpty) historyEmpty.hidden = watchHistory.length > 0;
+    var clearHistory = $('#clearHistory');
+    if (clearHistory) clearHistory.hidden = watchHistory.length === 0;
+
+    var personal = $('#personal-rails');
+    if (personal) {
+      personal.textContent = '';
+      if (watchHistory.length) {
+        personal.appendChild(metaApi.makeRail(
+          'تابع المشاهدة',
+          watchHistory.slice(0, 12).map(function (entry) { return metaApi.byId[entry.id]; }).filter(Boolean),
+          'history',
+          function () { window.filterCategory('history'); },
+          watchHistory.length
+        ));
+      }
+      if (favorites.length) {
+        personal.appendChild(metaApi.makeRail(
+          'مفضلتك',
+          favorites.slice(0, 12).map(function (id) { return metaApi.byId[id]; }).filter(Boolean),
+          'favs',
+          function () { window.filterCategory('favs'); },
+          favorites.length
+        ));
+      }
+    }
+    syncFavorites();
+  }
+  function toggleFavorite(id) {
+    var meta = metaApi.byId[id];
+    if (!meta) return;
+    var index = favorites.indexOf(id);
+    if (index > -1) {
+      favorites.splice(index, 1);
+      showToast('أُزيلت «' + meta.name + '» من المفضلة.');
+    } else {
+      favorites.unshift(id);
+      showToast('أُضيفت «' + meta.name + '» إلى المفضلة.');
+    }
+    pitaStorageSet('pita_favorites_v2', favorites);
+    renderPersonal();
+  }
+  function recordHistory(id) {
+    var meta = metaApi.byId[id];
+    if (!meta) return;
+    watchHistory = [{ id: id, title: meta.title, at: Date.now() }].concat(
+      watchHistory.filter(function (entry) { return entry.id !== id; })
+    ).slice(0, 24);
+    pitaStorageSet('pita_history_v2', watchHistory);
+    renderPersonal();
+  }
+
+  function setFeatured(id, kicker, sub) {
+    var meta = metaApi.byId[id] || metaApi.list[0];
+    if (!meta) return;
+    featuredId = meta.id;
+    var title = $('#heroTitle');
+    var metaEl = $('#heroMeta');
+    var kickerEl = $('#heroKicker');
+    var subEl = $('#heroSub');
+    var avatar = $('#heroAvatar');
+    if (title) title.textContent = meta.name;
+    if (kickerEl) kickerEl.textContent = kicker || 'اختيار PITA TV';
+    if (subEl && sub) subEl.textContent = sub;
+    if (metaEl) {
+      var groups = meta.groups.map(function (g) { return metaApi.GROUP_LABELS[g] || g; }).join(' · ');
+      metaEl.textContent = groups + (meta.serverCount > 1 ? ' · ' + meta.serverCount + ' سيرفرات بديلة' : ' · بث مباشر');
+    }
+    if (avatar) {
+      avatar.textContent = '';
+      avatar.style.background = 'linear-gradient(145deg,color-mix(in srgb,var(--g-' + meta.groups[0] + ', var(--green)) 82%,#fff),var(--g-' + meta.groups[0] + ', var(--green)))';
+      if (meta.logo) {
+        var img = document.createElement('img');
+        img.src = meta.logo;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        img.onerror = function () { avatar.textContent = metaApi.initials(meta.name); };
+        avatar.appendChild(img);
+      } else if (meta.icon) {
+        avatar.appendChild(metaApi.svgIcon(meta.icon));
+      } else {
+        avatar.textContent = metaApi.initials(meta.name);
+      }
+    }
+    syncFavorites();
+  }
+
+  document.addEventListener('click', function (e) {
+    var fav = e.target.closest && e.target.closest('.fav-btn[data-fav-id]');
+    if (!fav) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(fav.dataset.favId);
+  }, true);
+
+  var heroPlay = $('#heroPlay');
+  if (heroPlay) heroPlay.addEventListener('click', function () {
+    if (featuredId) metaApi.playById(featuredId, heroPlay);
+  });
+  var heroFav = $('#heroFav');
+  if (heroFav) heroFav.addEventListener('click', function () {
+    if (featuredId) toggleFavorite(featuredId);
+  });
+  var clearHistory = $('#clearHistory');
+  if (clearHistory) clearHistory.addEventListener('click', function () {
+    watchHistory = [];
+    pitaStorageSet('pita_history_v2', watchHistory);
+    renderPersonal();
+    showToast('تم مسح سجل المشاهدة من هذا الجهاز.');
+  });
+
+  var modal = $('#videoModal');
+  var modalWasOpen = false;
+  var modalHistoryPushed = false;
+  var closingFromPopstate = false;
+  var modalTrigger = null;
+
+  function isModalOpen() { return !!(modal && !modal.hidden); }
+  function updatePipButton() {
+    var btn = $('#modalPip');
+    var video = $('#playerContainer video');
+    if (!btn) return;
+    btn.hidden = !(video && document.pictureInPictureEnabled && typeof video.requestPictureInPicture === 'function');
+  }
+  function focusModal() {
+    var close = $('#modalClose');
+    if (close) close.focus({ preventScroll: true });
+  }
+  window.addEventListener('pita:channel-play', function (e) {
+    var detail = e.detail || {};
+    modalTrigger = detail.trigger || document.activeElement || null;
+    if (detail.id) {
+      recordHistory(detail.id);
+      setFeatured(detail.id, 'آخر ما شاهدت', 'تابع من حيث توقفت، أو اكتشف قنوات قريبة من اختيارك الأخير.');
+    }
+    syncFavorites();
+  });
+  window.addEventListener('pita:modal-open', function () {
+    document.body.style.overflow = 'hidden';
+    if (!modalWasOpen) {
+      modalWasOpen = true;
+      try {
+        if (!(history.state && history.state.pitaModal)) {
+          history.pushState({ pitaModal: 1 }, '');
+          modalHistoryPushed = true;
+        }
+      } catch (e) { /* ignore */ }
+      requestAnimationFrame(focusModal);
+    }
+    syncFavorites();
+    updatePipButton();
+  });
+  window.addEventListener('pita:modal-close', function () {
+    document.body.style.overflow = '';
+    var wasOpen = modalWasOpen;
+    modalWasOpen = false;
+    if (wasOpen && modalHistoryPushed && !closingFromPopstate && history.state && history.state.pitaModal) {
+      modalHistoryPushed = false;
+      try { history.back(); } catch (e) { /* ignore */ }
+    } else if (closingFromPopstate) {
+      modalHistoryPushed = false;
+    }
+    closingFromPopstate = false;
+    if (wasOpen && modalTrigger && document.contains(modalTrigger)) {
+      modalTrigger.focus({ preventScroll: true });
+    }
+    updatePipButton();
+  });
+  window.addEventListener('popstate', function () {
+    if (isModalOpen()) {
+      closingFromPopstate = true;
+      if (typeof window.__PITA_CLOSE_MODAL_RAW === 'function') window.__PITA_CLOSE_MODAL_RAW();
+    }
+  });
+
+  var modalClose = $('#modalClose');
+  if (modalClose) modalClose.addEventListener('click', function () { window.closeModal(); });
+  var modalFav = $('#modalFav');
+  if (modalFav) modalFav.addEventListener('click', function () {
+    if (window.__PITA_CURRENT_ID) toggleFavorite(window.__PITA_CURRENT_ID);
+  });
+  var modalShare = $('#modalShare');
+  if (modalShare) modalShare.addEventListener('click', async function () {
+    var meta = metaApi.byId[window.__PITA_CURRENT_ID];
+    var url = new URL(window.location.href);
+    url.hash = '';
+    if (meta) url.searchParams.set('channel', meta.id);
+    var shareData = {
+      title: meta ? meta.name + ' — PITA DZ TV' : 'PITA DZ TV',
+      text: meta ? 'شاهد ' + meta.name + ' مباشرة على PITA DZ TV' : 'PITA DZ TV',
+      url: url.toString()
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareData.url);
+        showToast('نُسخ رابط القناة.');
+      } else {
+        showToast('انسخ رابط الصفحة من شريط العنوان لمشاركة القناة.');
+      }
+    } catch (e) {
+      if (!e || e.name !== 'AbortError') showToast('تعذّرت المشاركة الآن.');
+    }
+  });
+  var modalCast = $('#modalCast');
+  if (modalCast) modalCast.addEventListener('click', function () {
+    var result = window.__PITA_CAST_TO_WVC ? window.__PITA_CAST_TO_WVC() : { ok: false, reason: 'unavailable' };
+    if (result.ok) showToast('جارٍ فتح Web Video Caster…');
+    else if (result.reason === 'desktop') showToast('إرسال البث إلى Web Video Caster يعمل من الهاتف بعد تثبيت التطبيق.');
+    else showToast('لا يوجد رابط بث جاهز للإرسال في هذه القناة.');
+  });
+  async function lockLandscapeOrientation() {
+    var touchDevice = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    if (!touchDevice || !screen.orientation || !screen.orientation.lock) return;
+    try { await screen.orientation.lock('landscape'); } catch (e) { /* بعض المتصفحات تمنع قفل الاتجاه */ }
+  }
+  function unlockOrientation() {
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (e) { /* ignore */ }
+  }
+  var theaterElement = $('.modal-content.theater');
+  var controlsHideTimer = null;
+  var suppressPlayerClick = false;
+  function theaterPanelOpen() {
+    var panel = $('#serversPanel');
+    var rail = $('#theaterRail');
+    return !!((panel && panel.classList.contains('open')) || (rail && rail.classList.contains('is-open')));
+  }
+  function scheduleControlsHide() {
+    clearTimeout(controlsHideTimer);
+    if (!theaterElement || !theaterElement.classList.contains('is-fullscreen')) return;
+    controlsHideTimer = setTimeout(function () {
+      if (!theaterElement.classList.contains('is-fullscreen')) return;
+      var keyboardFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest('.modal-header,.srv-panel,.theater-rail') && document.activeElement.matches(':focus-visible');
+      if (theaterPanelOpen() || keyboardFocus) {
+        scheduleControlsHide();
+        return;
+      }
+      theaterElement.classList.add('controls-hidden');
+    }, 2600);
+  }
+  function revealTheaterControls() {
+    if (!theaterElement) return;
+    theaterElement.classList.remove('controls-hidden');
+    scheduleControlsHide();
+  }
+  function syncFullscreenUi() {
+    if (!theaterElement) return;
+    var active = !!document.fullscreenElement;
+    theaterElement.classList.toggle('is-fullscreen', active);
+    if (active) revealTheaterControls();
+    else {
+      clearTimeout(controlsHideTimer);
+      theaterElement.classList.remove('controls-hidden');
+    }
+  }
+  if (theaterElement) {
+    ['pointermove', 'wheel', 'touchstart'].forEach(function (type) {
+      theaterElement.addEventListener(type, revealTheaterControls, { passive: true });
+    });
+    theaterElement.addEventListener('pointerdown', function () {
+      if (theaterElement.classList.contains('is-fullscreen') && theaterElement.classList.contains('controls-hidden')) suppressPlayerClick = true;
+      revealTheaterControls();
+    }, true);
+    theaterElement.addEventListener('click', function (e) {
+      if (!suppressPlayerClick) return;
+      suppressPlayerClick = false;
+      if (!e.target.closest('button,a,input,.srv-panel,.theater-rail')) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    theaterElement.addEventListener('focusin', revealTheaterControls);
+    theaterElement.addEventListener('focusout', scheduleControlsHide);
+  }
+  document.addEventListener('fullscreenchange', function () {
+    syncFullscreenUi();
+    if (document.fullscreenElement) lockLandscapeOrientation();
+    else unlockOrientation();
+  });
+  var modalFullscreen = $('#modalFullscreen');
+  if (modalFullscreen) modalFullscreen.addEventListener('click', async function () {
+    try {
+      if (document.fullscreenElement) {
+        unlockOrientation();
+        await document.exitFullscreen();
+      } else {
+        var theater = $('.modal-content.theater');
+        if (theater && theater.requestFullscreen) {
+          await theater.requestFullscreen();
+          syncFullscreenUi();
+          if (theaterElement) {
+            theaterElement.classList.add('is-fullscreen');
+            revealTheaterControls();
+          }
+          await lockLandscapeOrientation();
+        }
+      }
+    } catch (e) { showToast('ملء الشاشة غير متاح في هذا المتصفح.'); }
+  });
+  var modalPip = $('#modalPip');
+  if (modalPip) modalPip.addEventListener('click', async function () {
+    var video = $('#playerContainer video');
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else if (video && video.requestPictureInPicture) await video.requestPictureInPicture();
+    } catch (e) { showToast('النافذة المصغرة غير متاحة لهذا البث.'); }
+  });
+  var playerContainer = $('#playerContainer');
+  if (playerContainer && window.MutationObserver) {
+    new MutationObserver(updatePipButton).observe(playerContainer, { childList: true, subtree: false });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!isModalOpen()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      window.closeModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      var focusable = $$('#videoModal button:not([hidden]):not([disabled]), #videoModal a[href], #videoModal video, #videoModal iframe')
+        .filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if (/input|textarea|select/i.test((e.target && e.target.tagName) || '') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'PageDown' || e.key === 'PageUp') {
+      e.preventDefault();
+      if (window.__PITA_ZAP_CHANNEL) window.__PITA_ZAP_CHANNEL(e.key === 'PageDown' ? 1 : -1);
+      return;
+    }
+    var key = String(e.key || '').toLowerCase();
+    var video = $('#playerContainer video');
+    if (key === 'f') { e.preventDefault(); if (modalFullscreen) modalFullscreen.click(); }
+    else if (key === 'p') { e.preventDefault(); if (modalPip && !modalPip.hidden) modalPip.click(); }
+    else if (key === 'c') { e.preventDefault(); var castBtn = $('#modalCast'); if (castBtn && !castBtn.disabled) castBtn.click(); }
+    else if (key === 'm' && video) { e.preventDefault(); video.muted = !video.muted; }
+    else if (key === 'k' && video) {
+      e.preventDefault();
+      if (video.paused) video.play().catch(function () { /* ignore */ });
+      else video.pause();
+    }
+  });
+
+  renderPersonal();
+  var params = new URLSearchParams(window.location.search);
+  var sharedId = params.get('channel');
+  var hashCategory = String(window.location.hash || '').replace(/^#/, '');
+  if (sharedId && metaApi.byId[sharedId]) {
+    setFeatured(sharedId, 'قناة مُشاركة معك', 'اضغط «تشغيل الآن» لمشاهدة القناة التي وصلتك عبر الرابط.');
+    window.filterCategory('home', { noScroll: true, keepHash: true });
+    showToast('القناة المُشاركة جاهزة في أعلى الصفحة.');
+  } else if (watchHistory.length && metaApi.byId[watchHistory[0].id]) {
+    setFeatured(watchHistory[0].id, 'آخر ما شاهدت', 'تابع من حيث توقفت، أو اكتشف قنوات قريبة من اختيارك الأخير.');
+    if (hashCategory && document.getElementById(hashCategory)) window.filterCategory(hashCategory, { noScroll: true, keepHash: true });
+  } else {
+    var firstAlgerian = metaApi.list.find(function (meta) { return meta.groups.indexOf('algerian') > -1; }) || metaApi.list[0];
+    if (firstAlgerian) setFeatured(firstAlgerian.id, 'اختيار PITA TV');
+    if (hashCategory && document.getElementById(hashCategory)) window.filterCategory(hashCategory, { noScroll: true, keepHash: true });
+  }
+  syncFavorites();
+  updatePipButton();
+})();
+
