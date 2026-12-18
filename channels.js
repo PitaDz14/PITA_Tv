@@ -544,10 +544,22 @@ var CHANNELS = [
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-movies-1-premiere-720p-ojo18f", type: "hls" }
     ] },
+  { name: "Bein Movies 2 Action", groups: ["movies"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-movies-2-action-1w2j10", type: "hls" }
+    ] },
+  { name: "Bein Movies 3 Drama", groups: ["movies"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-movies-3-drama-6g1xko", type: "hls" }
+    ] },
+  { name: "Bein Movies 4 Family", groups: ["movies"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-movies-4-family-ufgso1", type: "hls" }
+    ] },
   { name: "Aflam ", groups: ["movies"], icon: "film" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=aflam-vzrj7t", type: "hls" }
-    ] },
+    ] },   
   // ───────── أطفال ─────────
   { name: "MBC 3", groups: ["kids"], icon: "child" ,
     servers: [ 
