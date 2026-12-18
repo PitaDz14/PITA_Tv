@@ -99,7 +99,11 @@ var CHANNELS = [
   { name: "Elnas TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Delnastv&title=Elnas%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
   { name: "Azhari TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannel.php%3Fid%3Dazharitv&title=Azhari%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
   { name: "Al Rahma", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalrahma_1&title=Al%20Rahma&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
-  { name: "El Sharq", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Delsharqtv1&title=El%20Sharq&bare=1", type: "iframe", groups: ["egyptian"] },
+  { name: "El Sharq", groups: ["egyptian"] ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=el-sharq-c3597u", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Delsharqtv1&title=El%20Sharq&bare=1", type: "iframe" }
+    ] }, 
   { name: "Alfath TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalfath_tv&title=Alfath%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
   { name: "Watan TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dwatanegypt&title=Watan%20TV&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "ERTU 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Degypt_channel1&title=ERTU%201&bare=1", type: "iframe", groups: ["egyptian"] },
