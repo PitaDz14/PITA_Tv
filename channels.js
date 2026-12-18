@@ -187,7 +187,7 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=link-2akhqr", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dqoran_tv&title=%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85&bare=1", type: "iframe" }
     ] },
-  { name: "السنة النبوية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsuna_tv1&title=%D8%A7%D9%84%D8%B3%D9%86%D8%A9%20%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
+  { name: "السنة النبوية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsuna_tv1&title=%D8%A7%D9%84%D8%B3%D9%86%D8%A9%20%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["saudi", "islamic"], icon: "mosque" },
   { name: "الأولى السعودية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsaudi_1&title=%D8%A7%D9%84%D8%A3%D9%88%D9%84%D9%89%20%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["saudi"] },
   { name: "القناة الإخبارية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dekhbariyatv&title=%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%A5%D8%AE%D8%A8%D8%A7%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["saudi"], icon: "newspaper" },
   { name: "KSA Sports 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dsaudi_sport&title=KSA%20Sports%201&bare=1", type: "iframe", groups: ["saudi"], icon: "futbol" },
