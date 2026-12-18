@@ -535,8 +535,8 @@ var CHANNELS = [
   // ───────── وثائقية ─────────
   { name: "AD NAT GEO HD", groups: ["docs"], icon: "film" ,
     servers: [
-   { name: "Server 0", url: "{proxy}?c=ad-nat-geo-hd-server-0-htfe7j", type: "hls" },
-   { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dnational_geo&title=AD%20NAT%20GEO%20HD&bare=1", type: "iframe" }
+   { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dnational_geo&title=AD%20NAT%20GEO%20HD&bare=1", type: "iframe" },
+   { name: "Server 0", url: "{proxy}?c=ad-nat-geo-hd-server-0-htfe7j", type: "hls" }
     ] },
   { name: "Al Jazeera Documentary", groups: ["docs"], icon: "film" ,
     servers: [
