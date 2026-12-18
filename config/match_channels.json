@@ -1,0 +1,170 @@
+{
+  "_شرح": "قواعد دوري إلى قناة. القناة باسم العائلة دون رقم لأن رقم beIN/Thmanyah يتغير حسب المباراة ولا يعلنه المصدر المجاني. احذف أي دوري أو غيّر قناته هنا دون لمس السكربت. الدوريات غير المدرجة لا تدخل الملف أبدًا.",
+  "max_matches": 8,
+  "site_url": "https://pitadz14.github.io/PITA_Tv/",
+  "leagues": [
+    {
+      "code": "caf.champions",
+      "channel": "Bein Sport",
+      "priority": 1,
+      "max": 3
+    },
+    {
+      "code": "caf.confed",
+      "channel": "Bein Sport",
+      "priority": 2,
+      "max": 2
+    },
+    {
+      "code": "uefa.champions",
+      "channel": "Bein Sport",
+      "priority": 3,
+      "max": 4
+    },
+    {
+      "code": "eng.1",
+      "channel": "Bein Sport",
+      "priority": 4,
+      "max": 4
+    },
+    {
+      "code": "esp.1",
+      "channel": "Bein Sport",
+      "priority": 5,
+      "max": 4
+    },
+    {
+      "code": "fra.1",
+      "channel": "Bein Sport",
+      "priority": 6,
+      "max": 4
+    },
+    {
+      "code": "uefa.europa",
+      "channel": "Bein Sport",
+      "priority": 7,
+      "max": 4
+    },
+    {
+      "code": "ksa.1",
+      "channel": "Thmanyah",
+      "priority": 8,
+      "max": 2
+    },
+    {
+      "code": "tur.1",
+      "channel": "Bein Sport",
+      "priority": 9,
+      "max": 2
+    },
+    {
+      "code": "eng.fa",
+      "channel": "Bein Sport",
+      "priority": 10,
+      "max": 4
+    },
+    {
+      "code": "eng.league_cup",
+      "channel": "Bein Sport",
+      "priority": 11,
+      "max": 4
+    },
+    {
+      "code": "esp.copa_del_rey",
+      "channel": "Bein Sport",
+      "priority": 12,
+      "max": 4
+    },
+    {
+      "code": "fra.coupe_de_france",
+      "channel": "Bein Sport",
+      "priority": 13,
+      "max": 2
+    }
+  ],
+  "team_ar": {
+    "Liverpool": "ليفربول",
+    "Tottenham Hotspur": "توتنهام",
+    "Manchester City": "مانشستر سيتي",
+    "Manchester United": "مانشستر يونايتد",
+    "Arsenal": "أرسنال",
+    "Chelsea": "تشيلسي",
+    "Newcastle United": "نيوكاسل",
+    "Aston Villa": "أستون فيلا",
+    "Brighton & Hove Albion": "برايتون",
+    "West Ham United": "وست هام",
+    "Everton": "إيفرتون",
+    "Fulham": "فولهام",
+    "Barcelona": "برشلونة",
+    "Real Madrid": "ريال مدريد",
+    "Atlético Madrid": "أتلتيكو مدريد",
+    "Atletico Madrid": "أتلتيكو مدريد",
+    "Sevilla": "إشبيلية",
+    "Valencia": "فالنسيا",
+    "Villarreal": "فياريال",
+    "Real Sociedad": "ريال سوسيداد",
+    "Athletic Club": "أتلتيك بيلباو",
+    "Paris Saint-Germain": "باريس سان جيرمان",
+    "Marseille": "مارسيليا",
+    "Monaco": "موناكو",
+    "Nice": "نيس",
+    "Toulouse": "تولوز",
+    "Lille": "ليل",
+    "Lyon": "ليون",
+    "Lens": "لانس",
+    "Fenerbahçe": "فنربخشة",
+    "Fenerbahce": "فنربخشة",
+    "Galatasaray": "غلطة سراي",
+    "Besiktas": "بشكتاش",
+    "Beşiktaş": "بشكتاش",
+    "Kasimpasa": "قاسم باشا",
+    "Kasımpaşa": "قاسم باشا",
+    "Pyramids FC": "بيراميدز",
+    "Al Hilal Omdurman": "الهلال السوداني",
+    "Esperance Sportive de Tunis": "الترجي",
+    "Petro de Luanda": "بترو أتلتيكو",
+    "CR Belouizdad": "شباب بلوزداد",
+    "AS Maniema Union": "مانييما يونيون",
+    "MC Alger": "مولودية الجزائر",
+    "Club Africain": "النادي الإفريقي",
+    "Zamalek": "الزمالك",
+    "Al Ahly": "الأهلي",
+    "Young Africans": "يانغ أفريكانز",
+    "Maghreb As De Fès": "المغرب الفاسي",
+    "Al Hilal": "الهلال",
+    "Al Nassr": "النصر",
+    "Al Ittihad": "الاتحاد",
+    "Al Ahli Saudi": "الأهلي السعودي",
+    "Al Taawoun": "التعاون",
+    "Al Khaleej": "الخليج",
+    "Al Faisaly": "الفيصلي",
+    "Al Diriyah": "الدرعية",
+    "West Bromwich Albion": "وست بروميتش",
+    "Sheffield United": "شيفيلد يونايتد"
+  },
+  "big_teams": [
+    "Liverpool",
+    "Tottenham Hotspur",
+    "Manchester City",
+    "Manchester United",
+    "Arsenal",
+    "Chelsea",
+    "Barcelona",
+    "Real Madrid",
+    "Atlético Madrid",
+    "Paris Saint-Germain",
+    "Marseille",
+    "MC Alger",
+    "CR Belouizdad",
+    "Al Ahly",
+    "Zamalek",
+    "Esperance Sportive de Tunis",
+    "Club Africain",
+    "Al Hilal",
+    "Al Nassr",
+    "Al Ittihad",
+    "Fenerbahçe",
+    "Galatasaray",
+    "Pyramids FC"
+  ]
+}
