@@ -189,7 +189,7 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=l-equipe-server-0-2", type: "hls" },
       { name: "Server 1", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls" }
     ] },
-
+  { name: "Chasse et pêche", url: "{proxy}?c=chasse-et-pe-che-geapgm", type: "hls", groups: ["french"],  },
   // ───────── القنوات السعودية ─────────
   { name: "القرآن الكريم", groups: ["saudi", "islamic"], icon: "quran",
     servers: [
