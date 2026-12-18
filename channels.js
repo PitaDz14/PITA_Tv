@@ -491,6 +491,10 @@ var CHANNELS = [
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server-0", type: "hls" }
     ] },
+  { name: "CANAL+ SPORT", groups: ["sports_fr"], icon: "futbol",
+    servers: [
+   { name: "Server 0", url: "{proxy}?c=canal-sport-server-0", type: "hls" }
+    ] },
   
   // ───────── إسلامية ─────────
 
