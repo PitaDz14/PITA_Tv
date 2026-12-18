@@ -1,1 +1,70 @@
-{"date":"2026-12-18","matches":[{"away":"الهلال السوداني","channel":"Bein Sport 1","home":"بيراميدز","id":"pyramids-al-hilal-sudan","time":"17:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"تولوز","channel":"Bein Sport 2","home":"نيس","id":"nice-toulouse","time":"18:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"فنربخشة","channel":"Bein Sport 3","home":"قاسم باشا","id":"kasimpasa-fenerbahce","time":"18:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"مانييما يونيون","channel":"Bein Sport 5","home":"شباب بلوزداد","id":"cr-belouizdad-maniema-union","time":"20:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"بترو أتلتيكو","channel":"Bein Sport 1","home":"الترجي","id":"esperance-petro-atletico","time":"20:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"شيفيلد يونايتد","channel":"Bein Sport 4","home":"وست بروميتش","id":"west-brom-sheffield-united","time":"21:00","url":"https://pitadz14.github.io/PITA_Tv/"}],"note":"مباريات الجمعة 18 ديسمبر 2026 بتوقيت الجزائر، صافرة البداية لا بداية البث، مختارة مما له قناة موجودة في موقع PITA TV. بايرن ميونخ × فيردر بريمن 20:30 على Shahid فقط فلم تُدرج."}
+{
+  "date": "2026-12-18",
+  "matches": [
+    {
+      "id": "al-khaleej-al-diriyah",
+      "home": "الخليج",
+      "away": "الدرعية",
+      "time": "14:00",
+      "channel": "Thmanyah",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "al-taawoun-al-faisaly",
+      "home": "التعاون",
+      "away": "الفيصلي",
+      "time": "15:45",
+      "channel": "Thmanyah",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "pyramids-fc-al-hilal-omdurman",
+      "home": "بيراميدز",
+      "away": "الهلال السوداني",
+      "time": "17:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "amed-sfk-goztepe",
+      "home": "Amed SFK",
+      "away": "Goztepe",
+      "time": "18:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "kasimpasa-fenerbahce",
+      "home": "قاسم باشا",
+      "away": "فنربخشة",
+      "time": "18:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "nice-toulouse",
+      "home": "نيس",
+      "away": "تولوز",
+      "time": "18:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "esperance-sportive-de-tunis-petro-de-luanda",
+      "home": "الترجي",
+      "away": "بترو أتلتيكو",
+      "time": "20:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "cr-belouizdad-as-maniema-union",
+      "home": "شباب بلوزداد",
+      "away": "مانييما يونيون",
+      "time": "20:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    }
+  ],
+  "note": "حُدّث آليًا من جدول ESPN العام؛ الأوقات صافرة البداية بتوقيت الجزائر، والقناة باسم عائلتها دون رقم لأن الرقم يتغير حسب المباراة. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
+}
