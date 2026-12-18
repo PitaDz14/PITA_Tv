@@ -486,6 +486,7 @@ var CHANNELS = [
     ] },
   { name: "BEIN SPORT 2 FR", groups: ["sports_fr"], icon: "futbol" ,
     servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-sport-2-fr-server-0", type: "hls" },
       { name: "Server 1", url: "{proxy}?c=bein-sport-2-fr-server-1", type: "hls" }
     ] },
   { name: "BEIN SPORT 3 FR", groups: ["sports_fr"], icon: "futbol",
@@ -500,7 +501,11 @@ var CHANNELS = [
   // ───────── إسلامية ─────────
 
   // ───────── وثائقية ─────────
-  { name: "AD NAT GEO HD", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dnational_geo&title=AD%20NAT%20GEO%20HD&bare=1", type: "iframe", groups: ["docs"], icon: "film" },
+  { name: "AD NAT GEO HD", groups: ["docs"], icon: "film" ,
+    servers: [
+   { name: "Server 0", url: "{proxy}?c=ad-nat-geo-hd-server-0-htfe7j", type: "hls" },
+   { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dnational_geo&title=AD%20NAT%20GEO%20HD&bare=1", type: "iframe" }
+    ] },
   { name: "Al Jazeera Documentary", groups: ["docs"], icon: "film" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-server-0-", type: "hls",  },
