@@ -70,7 +70,7 @@ var CHANNELS = [
       { name: "Server 0", url: "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", type: "hls" },
       { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3D2mmonde&title=Server%201&bare=1", type: "iframe" }
     ] },
-  { name: "الرياضية المغربية", title: "Arryadia3 الرياضية", groups: ["moroccan"], icon: "futbol" ,
+  { name: "الرياضية المغربية", title: "Arryadia الرياضية", groups: ["moroccan"], icon: "futbol" ,
     servers: [
       { name: "Server 1", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Darryadia1&title=Server%201&bare=1", type: "iframe" }
