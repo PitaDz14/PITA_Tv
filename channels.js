@@ -540,7 +540,7 @@ var CHANNELS = [
     ] },
   { name: "Al Jazeera Documentary", groups: ["docs"], icon: "film" ,
     servers: [
-      { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-server-0", type: "hls" }
+      { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-5tw2kf", type: "hls" }
     ] },
   // ───────── أفلام ومسلسلات ─────────
   { name: "Bein Movies 1 Premiere", groups: ["movies"], icon: "film" ,
