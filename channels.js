@@ -530,7 +530,11 @@ var CHANNELS = [
   { name: "BEIN SPORT 5 MAX FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-5-fr-server-0", type: "hls" }
-    ] },
+    ] },  
+  { name: "ligue 1+", groups: ["sports_fr"], icon: "futbol",
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=ligue-1-48iufa", type: "hls" }
+    ] },  
    { name: "CANAL+ SPORT", groups: ["sports_fr"], icon: "futbol",
     servers: [
    { name: "Server 0", url: "{proxy}?c=canal-sport-server-0", type: "hls" }
