@@ -393,6 +393,14 @@ var CHANNELS = [
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660394", type: "iframe" },
       { name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein10", type: "iframe" }
     ] },
+  { name: "Bein Sports Xtra 1 AR", groups: ["sports"], icon: "futbol",
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-sports-xtra-1-ar-0x3jzk", type: "hls" }
+    ] },
+  { name: "BBein Sports Xtra 2 AR", groups: ["sports"], icon: "futbol",
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-sports-xtra-2-ar-79k7rt", type: "hls" }
+    ] },   
   { name: "Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http%3A%2F%2Fedge01.cdn.omxx.net%2Flive%2Far%2Fqa%2Fbein%2Fbein_sport_1_hd%2Ftracks-v1a1%2Fmono.ts.m3u8", type: "hls" },
