@@ -542,6 +542,10 @@ var CHANNELS = [
     servers: [
       { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-5tw2kf", type: "hls" }
     ] },
+  { name: "Asharq Documentary", groups: ["docs"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=asharq-documentary-bo05pl", type: "hls" }
+    ] },
   // ───────── أفلام ومسلسلات ─────────
   { name: "Bein Movies 1 Premiere", groups: ["movies"], icon: "film" ,
     servers: [
