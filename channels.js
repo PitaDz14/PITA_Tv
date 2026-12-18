@@ -303,6 +303,10 @@ var CHANNELS = [
       { name: "Server 1", url: "{proxy}?c=dw-arabic-tv-server-1-2", type: "hls",  },
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Ddwtvarabia&title=Server%202&bare=1", type: "iframe" }
     ] },
+  { name: "France 24 Arabic", groups: ["news"], icon: "globe",
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=france-24-arabic-br4v0o", type: "hls" }
+    ] },   
   { name: "Al Ghad TV", url: "{proxy}?c=al-ghad-tv-server-0", type: "hls", groups: ["news"], icon: "globe",  },
   { name: "RT روسيا اليوم", url: "{proxy}?c=rt-server-0", type: "hls", groups: ["news"], icon: "globe",  },
   { name: "Al Mayadeen", title: "Almayadeen", url: "{proxy}?c=al-mayadeen-server-0", type: "hls", groups: ["news"], icon: "globe",  },
