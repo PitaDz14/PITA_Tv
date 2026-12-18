@@ -484,7 +484,7 @@ var CHANNELS = [
   { name: "MBC_ACTION", url: "{proxy}?c=mbc-action-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "https://nazqm3.blogspot.com/p/1.html", type: "iframe" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/222", type: "ts" },
       { name: "Server 1", url: "{proxy}?c=ad-sport-1-hd-server-1-2", type: "hls",  }
     ] },
   { name: "AD SPORT 2 HD", url: "{proxy}?c=ad-sport-2-hd-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
@@ -549,6 +549,10 @@ var CHANNELS = [
     servers: [ 
       { name: "Server 0", url: "{proxy}?c=spacetoon-server-0-2", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dspacetoon_live&title=Spacetoon&bare=1", type: "iframe" }
+    ] },
+  { name: "4Kids_TV Algeria", groups: ["kids"], icon: "rocket" ,
+    servers: [ 
+         { name: "Server 0", url: "{proxy}?c=4kids-tv-n6euix", type: "hls" }
     ] },
   { name: "أطفال ومواهب", url: "{proxy}?c=server-0-33f3c5", groups: ["kids"], icon: "child",  },
   { name: "براعم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dbaraem&title=%D8%A8%D8%B1%D8%A7%D8%B9%D9%85&bare=1", type: "iframe", groups: ["kids"], icon: "seedling" },
