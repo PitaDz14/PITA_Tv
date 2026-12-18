@@ -544,7 +544,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sports ENG Xtra (720p)", groups: ["sports_fr"], icon: "futbol", url: "{proxy}?c=bein-sports-eng-xtra-720p-hw76h5", type: "hls" },
   // ───────── إسلامية ─────────
-
+  { name: "Iqraa Quran", groups: ["islamic"], icon: "futbol", url: "{proxy}?c=iqraa-quran-w1gesk", type: "hls" },
   // ───────── وثائقية ─────────
   { name: "AD NAT GEO HD", groups: ["docs"], icon: "film" ,
     servers: [
