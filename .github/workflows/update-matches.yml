@@ -1,0 +1,47 @@
+name: Update matches.json (daily)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * *"
+    - cron: "15 6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-matches
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build today's matches.json
+        run: python scripts/update_matches.py
+
+      - name: Commit changed file
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add matches.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "تحديث مباريات اليوم (آلي)"
+          for i in 1 2 3 4 5; do
+            git fetch origin "$REF"
+            if git rebase -X theirs "origin/$REF" && git push origin "HEAD:$REF"; then exit 0; fi
+            git rebase --abort || true
+            sleep $((i * 3))
+          done
+          exit 1
