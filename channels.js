@@ -72,7 +72,6 @@ var CHANNELS = [
     ] },
   { name: "الرياضية المغربية", title: "Arryadia3 الرياضية", groups: ["moroccan"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "{proxy}?c=server-0-02dac3", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Darryadia1&title=Server%201&bare=1", type: "iframe" }
     ] },
   // ───────── قنوات مصرية ─────────
