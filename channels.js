@@ -217,7 +217,11 @@ var CHANNELS = [
   { name: "قناة زاد", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dzad_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%B2%D8%A7%D8%AF&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
   { name: "قناة الرسول", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalresoul&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%84&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
   { name: "قناة صاد", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dahl_alquran&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%B5%D8%A7%D8%AF&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
-  { name: "قناة اقرأ", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Diqraa_arabic&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%82%D8%B1%D8%A3&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
+  { name: "قناة اقرأ", groups: ["saudi", "islamic"], icon: "mosque" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=link-8novir", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Diqraa_arabic&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%82%D8%B1%D8%A3&bare=1", type: "iframe" }
+    ] },
   { name: "اقرأ International", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Diqraa_africa&title=%D8%A7%D9%82%D8%B1%D8%A3%20International&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
   { name: "قناة الواقع", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fyoutube.php%3Fid%3Dalwaqetv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%88%D8%A7%D9%82%D8%B9&bare=1", type: "iframe", groups: ["saudi"] },
   { name: "قناة ايات", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dayat_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%8A%D8%A7%D8%AA&bare=1", type: "iframe", groups: ["saudi"], icon: "mosque" },
