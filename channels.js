@@ -500,7 +500,7 @@ var CHANNELS = [
     ] },
   { name: "RMC SPORT 1 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
-   { name: "Server 0", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" },
+   { name: "Server 0", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }
     ] },
   // ───────── إسلامية ─────────
 
