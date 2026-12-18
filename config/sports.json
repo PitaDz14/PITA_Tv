@@ -61,10 +61,22 @@
   },
   {
     "id": "Sports Shahid",
-    "name": "Id Sport Chaker",
+    "name": "Sports Shahid",
     "source": "alwan",
     "source_channel": 11
-  }, 
+  },
+  {
+    "id": "Sports Shahid 2",
+    "name": "Sports Shahid 2",
+    "source": "alwan",
+    "source_channel": 11
+  },
+  {
+    "id": "Sports Shahid 3",
+    "name": "Sports Shahid 3",
+    "source": "alwan",
+    "source_channel": 11
+  },
   {
     "id": "alfajertv1",
     "name": "Alfajer TV 1",
