@@ -104,7 +104,11 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=el-sharq-c3597u", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Delsharqtv1&title=El%20Sharq&bare=1", type: "iframe" }
     ] }, 
-  { name: "Alfath TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalfath_tv&title=Alfath%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
+  { name: "Alfath TV", groups: ["egyptian"], icon: "mosque" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=alfath-tv-7071u7", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalfath_tv&title=Alfath%20TV&bare=1", type: "iframe" }
+    ] }, 
   { name: "Watan TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dwatanegypt&title=Watan%20TV&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "ERTU 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Degypt_channel1&title=ERTU%201&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "Al Masriyah", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalmasriyah&title=Al%20Masriyah&bare=1", type: "iframe", groups: ["egyptian"] },
