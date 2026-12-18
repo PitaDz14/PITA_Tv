@@ -510,6 +510,10 @@ var CHANNELS = [
     servers: [
    { name: "Server 0", url: "{proxy}?c=canal-sport-server-0", type: "hls" }
     ] },
+   { name: "CANAL+ SPORT 360", groups: ["sports_fr"], icon: "futbol",
+    servers: [
+   { name: "Server 0", url: "{proxy}?c=canal-sport-360-server-0", type: "hls" }
+    ] },
   { name: "RMC SPORT 1 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
    { name: "Server 0", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }
