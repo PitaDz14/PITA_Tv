@@ -526,6 +526,7 @@ var CHANNELS = [
     servers: [
    { name: "Server 0", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }
     ] },
+  { name: "Bein Sports ENG Xtra (720p)", url: "{proxy}?c=bein-sports-eng-xtra-720p-hw76h5", type: "hls" },
   // ───────── إسلامية ─────────
 
   // ───────── وثائقية ─────────
