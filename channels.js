@@ -84,7 +84,11 @@ var CHANNELS = [
   { name: "MBC Masr Drama", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmbc_masr_drama&title=MBC%20Masr%20Drama&bare=1", type: "iframe", groups: ["egyptian"], icon: "theater-masks" },
   { name: "On Time Sports 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Don_time_sports1&title=On%20Time%20Sports%201&bare=1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
   { name: "On Time Sports 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Don_time_sports2&title=On%20Time%20Sports%202&bare=1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
-  { name: "الوثائقية المصرية", title: "Alwathaeqya الوثائقية المصرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalwathaeqya&title=Alwathaeqya%20%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["egyptian", "docs"], icon: "film" },
+  { name: "الوثائقية المصرية", title: "Alwathaeqya الوثائقية المصرية", groups: ["egyptian", "docs"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=link-a1w8tn", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalwathaeqya&title=Alwathaeqya%20%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe" }
+    ] },  
   { name: "Cima TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dcima&title=Cima%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "film" },
   { name: "Safa TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsafatv&title=Safa%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
   { name: "Elnas TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Delnastv&title=Elnas%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
