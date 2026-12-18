@@ -537,9 +537,13 @@ var CHANNELS = [
     ] },
   { name: "Al Jazeera Documentary", groups: ["docs"], icon: "film" ,
     servers: [
-      { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-server-0-", type: "hls",  },
+      { name: "Server 0", url: "{proxy}?c=al-jazeera-documentary-server-0-", type: "hls",  }
     ] },
-
+  // ───────── أفلام ومسلسلات ─────────
+  { name: "Bein Movies 1 Premiere (720p)", groups: ["movies"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-movies-1-premiere-720p-ojo18f", type: "hls" }
+    ] },
   // ───────── أطفال ─────────
   { name: "MBC 3", groups: ["kids"], icon: "child" ,
     servers: [ 
