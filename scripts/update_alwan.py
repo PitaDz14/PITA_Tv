@@ -102,10 +102,10 @@ TARGETS = [
      "entry": "Thmanyah 3"},
     {"key": "Sports Shahid", "source_name": "Sports Shahid", "mode": "entry",
      "entry": "Sports Shahid"},
-    {"key": "Sports Shahid 2", "source_name": "Sports Shahid 2", "mode": "entry",
-     "entry": "Sports Shahid"},
-    {"key": "Sports Shahid 3", "source_name": "Sports Shahid 3", "mode": "entry",
-     "entry": "Sports Shahid"},
+    {"key": "Sports Shahid2", "source_name": "Sports Shahid2", "mode": "entry",
+     "entry": "Sports Shahid2"},
+    {"key": "Sports Shahid3", "source_name": "Sports Shahid3", "mode": "entry",
+     "entry": "Sports Shahid3"},
 
 ]
 
