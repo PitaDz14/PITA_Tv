@@ -643,5 +643,8 @@ var CHANNELS = [
   { name: "جيم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Djscc1&title=%D8%AC%D9%8A%D9%85&bare=1", type: "iframe", groups: ["kids"], icon: "gamepad" },
   { name: "طيور الجنة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dtoyoraljanah&title=%D8%B7%D9%8A%D9%88%D8%B1%20%D8%A7%D9%84%D8%AC%D9%86%D8%A9&bare=1", type: "iframe", groups: ["kids"], icon: "dove" },
   { name: "المجد", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dmajid_tv&title=%D8%A7%D9%84%D9%85%D8%AC%D8%AF&bare=1", type: "iframe", groups: ["kids"], icon: "moon" },
-  { name: "Amou Yazid TV", url: "{proxy}?c=amou-yazid-tv-server-0", groups: ["kids"], icon: "smile" },
+  { name: "Amou Yazid TV", groups: ["kids"], icon: "smile" ,
+    servers: [ 
+         { name: "Server 0", url: "{proxy}?c=amou-yazid-tv-server-0", type: "hls" }
+    ] },
 ];
