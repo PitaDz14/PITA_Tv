@@ -1,67 +1,67 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "matches": [
     {
-      "id": "al-khaleej-al-diriyah",
-      "home": "الخليج",
-      "away": "الدرعية",
-      "time": "14:00",
-      "channel": "Thmanyah",
+      "id": "manchester-city-hull-city",
+      "home": "مانشستر سيتي",
+      "away": "Hull City",
+      "time": "16:00",
+      "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "al-taawoun-al-faisaly",
-      "home": "التعاون",
-      "away": "الفيصلي",
-      "time": "15:45",
-      "channel": "Thmanyah",
-      "url": "https://pitadz14.github.io/PITA_Tv/"
-    },
-    {
-      "id": "pyramids-fc-al-hilal-omdurman",
-      "home": "بيراميدز",
-      "away": "الهلال السوداني",
+      "id": "club-africain-mc-alger",
+      "home": "النادي الإفريقي",
+      "away": "مولودية الجزائر",
       "time": "17:00",
       "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "amed-sfk-goztepe",
-      "home": "Amed SFK",
-      "away": "Goztepe",
-      "time": "18:00",
+      "id": "zamalek-young-africans",
+      "home": "الزمالك",
+      "away": "يانغ أفريكانز",
+      "time": "17:00",
       "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "kasimpasa-fenerbahce",
-      "home": "قاسم باشا",
-      "away": "فنربخشة",
-      "time": "18:00",
+      "id": "galatasaray-alanyaspor",
+      "home": "غلطة سراي",
+      "away": "Alanyaspor",
+      "time": "17:00",
       "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "nice-toulouse",
-      "home": "نيس",
-      "away": "تولوز",
-      "time": "18:00",
+      "id": "liverpool-tottenham-hotspur",
+      "home": "ليفربول",
+      "away": "توتنهام",
+      "time": "18:30",
       "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "esperance-sportive-de-tunis-petro-de-luanda",
-      "home": "الترجي",
-      "away": "بترو أتلتيكو",
+      "id": "maghreb-as-de-fes-horoya",
+      "home": "المغرب الفاسي",
+      "away": "Horoya",
       "time": "20:00",
       "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "cr-belouizdad-as-maniema-union",
-      "home": "شباب بلوزداد",
-      "away": "مانييما يونيون",
-      "time": "20:00",
+      "id": "barcelona-real-sociedad",
+      "home": "برشلونة",
+      "away": "ريال سوسيداد",
+      "time": "21:00",
+      "channel": "Bein Sport",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "saint-pierre-milizac-paris-saint-germain",
+      "home": "Saint-Pierre Milizac",
+      "away": "باريس سان جيرمان",
+      "time": "21:00",
       "channel": "Bein Sport",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     }
