@@ -363,6 +363,7 @@ var CHANNELS = [
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 3", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
+      { name: "Server 4", url: "https://garcia.c6v3rich82xy8wdiscussion.xyz/cfall/s2001/v3b/67717833nUE0pQbiY3OfLKxhZGO4p3EgZv50o3N%3D/hedy/sx_1035756/1797697427996.tiff?_ver=1797697434&_s1=49ebd472&_s2=afd9897e81ee6400bb32c36250268ab8", type: "hls" },
       //{ name: "Server 9", url: "https://matchora.pro/embed/channel/1660413", type: "iframe" },
       //{ name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein1", type: "iframe" },
       //{ name: "Server 6", url: "", type: "iframe" }, 
