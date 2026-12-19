@@ -179,8 +179,11 @@ var CHANNELS = [
   { name: "Al Qahera News", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalqahera_news&title=Al%20Qahera%20News&bare=1", type: "iframe", groups: ["egyptian"], icon: "newspaper" },
 
   // ───────── قنوات فلسطينية ─────────
-  { name: "الأقصى", title: "قناة الأقصى الفلسطينية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Daqsatv1&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["palestinian"] },
-
+  { name: "الأقصى", title: "قناة الأقصى الفلسطينية", groups: ["palestinian"] ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=link-hbcdey", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Daqsatv1&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe" }
+    ] },
   // ───────── قنوات تونسية ─────────
   { name: "الوطنية 1", title: "alWataniya الوطنية التونسية 1", groups: ["tunisian"],
     servers: [
