@@ -94,7 +94,11 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=link-a1w8tn", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalwathaeqya&title=Alwathaeqya%20%D8%A7%D9%84%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe" }
     ] },  
-  { name: "Cima TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dcima&title=Cima%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "film" },
+  { name: "Cima TV", groups: ["egyptian"], icon: "film" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=cima-tv-3fcv0n", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dcima&title=Cima%20TV&bare=1", type: "iframe" }
+    ] },  
   { name: "Safa TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsafatv&title=Safa%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
   { name: "Elnas TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Delnastv&title=Elnas%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
   { name: "Azhari TV", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fchannel.php%3Fid%3Dazharitv&title=Azhari%20TV&bare=1", type: "iframe", groups: ["egyptian"], icon: "mosque" },
