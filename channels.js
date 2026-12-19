@@ -493,8 +493,20 @@ var CHANNELS = [
     ] },  
   { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstoresportvip.ai.studio%2Fapi%2Fch%2Fhhs-live.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ASO SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fasosport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
-  { name: "ALWAN SPORTS 1", url: "https://andam.uk/ytlive/alwansport/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
-  { name: "ALWAN SPORTS 2", url: "https://andam.uk/ytlive/sport1you/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "ALWAN SPORTS 1", url: "{proxy}?c=alwan-g9li8k", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "ALWAN SPORTS 2", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=alwan2-5avoqg", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alwan2-server2-knvmim", type: "hls" }
+    ] },  
+  { name: "ALWAN SPORTS 3", url: "{proxy}?c=alwan3-q8pw7s", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "ALWAN SPORTS 4", url: "{proxy}?c=alwan4-bs080x", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "ALWAN SPORTS 5", url: "https://andam.uk/ytlive/alwansport/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=alwan5-flsemp", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alwan5-server2-gz6bpc", type: "hls" }
+    ] },  
+  { name: "ALWAN SPORTS 6", url: "{proxy}?c=alwan6-6g6zxl", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Alkass 1", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-1-d233k2", type: "hls" },
