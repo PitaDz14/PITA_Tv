@@ -371,6 +371,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 2", groups: ["sports"], icon: "futbol",
     servers: [
+      { name: "Server 0", url: "{proxy}?c=syriabein2-kyqbtx", type: "hls" },
       { name: "Server 1 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       //{ name: "Server 7", url: "https://matchora.to/embed/channel/1660411", type: "iframe" },
