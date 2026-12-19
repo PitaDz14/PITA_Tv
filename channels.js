@@ -432,6 +432,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 9", groups: ["sports"], icon: "futbol",
     servers: [
+      { name: "Server 0", url: "{proxy}?c=syriabein9-sk04lc", type: "hls" },
       { name: "Server 1 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660397", type: "iframe" },
@@ -560,6 +561,7 @@ var CHANNELS = [
   { name: "Thmanyah 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/sa/thamanya/thamanya_1hevc/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Thmanyah 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/sa/thamanya/thamanya_2hevc/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Thmanyah 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/sa/thamanya/thamanya_3hevc/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "StarzPlaySport 1", url: "https://pl.matchlivehd.com/?dash_play=ef4fd4e637bcc135e39b7178", type: "iframe", groups: ["sports"], icon: "futbol" },
   { name: "FALCON EYE 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Ffalcone1.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "FALCON EYE 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Ffalcone2.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "FALCON EYE 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ku/ku/mtv/mtv_sport/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
