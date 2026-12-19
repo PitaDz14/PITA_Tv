@@ -512,13 +512,17 @@ var CHANNELS = [
   { name: "الفجر 3", title: "قناة الفجر الفلسطينية الثالثة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dalfajertv3&bare=1", type: "iframe", groups: ["palestinian", "sports"], icon: "futbol" },
   { name: "الفجر 4", title: "قناة الفجر الفلسطينية الرابعة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dalfajertv4&bare=1", type: "iframe", groups: ["palestinian", "sports"], icon: "futbol" },
   { name: "الفجر 5", title: "قناة الفجر الفلسطينية الخامسة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dalfajertv5&bare=1", type: "iframe", groups: ["palestinian", "sports"], icon: "futbol" },
-  { name: "السلام", title: "قناة السلام الفلسطينية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsalam_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["palestinian"] },
+  { name: "السلام", title: "قناة السلام الفلسطينية", groups: ["palestinian"] ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=link-97l80w", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsalam_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe" }
+    ] },
   { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "Koora Sport", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 1", url: "https://sportsoonline.click/channels/hd/hd4.php", type: "iframe" },
-      { name: "Server 2", url: "https://matchora.to/embed/channel/1660411", type: "iframe" }
+      { name: "Server 0", url: "https://sportsoonline.click/channels/hd/hd4.php", type: "iframe" },
+      //{ name: "Server 1", url: "https://matchora.to/embed/channel/1660411", type: "iframe" }
     ] },
   { name: "MBC_ACTION", url: "{proxy}?c=mbc-action-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
