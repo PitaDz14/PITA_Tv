@@ -359,7 +359,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" }
+      { name: "Server 0 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 1", url: "{proxy}?c=bein-sport-1-server-1", type: "hls" },
       { name: "Server 2", url: "https://matchora.pro/embed/channel/1660413", type: "iframe" },
       { name: "Server 3", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
