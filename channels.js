@@ -624,7 +624,7 @@ var CHANNELS = [
     ] },
   { name: "Spacetoon", groups: ["kids"], icon: "rocket" ,
     servers: [ 
-      { name: "Server 0", url: "{proxy}?c=spacetoon-server-0-2", type: "hls",  },
+      { name: "Server 0", url: "{proxy}?c=spacetoon-server-0", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dspacetoon_live&title=Spacetoon&bare=1", type: "iframe" }
     ] },
   { name: "4Kids_TV Algeria", groups: ["kids"], icon: "rocket" ,
