@@ -629,7 +629,7 @@ var CHANNELS = [
     ] },
   { name: "4Kids_TV Algeria", groups: ["kids"], icon: "rocket" ,
     servers: [ 
-         { name: "Server 0", url: "{proxy}?c=4kids-tv-n6euix", type: "hls" }
+         { name: "Server 0", url: "{proxy}?c=4kids-tv-algeria-i8y37b", type: "hls" }
     ] },
   { name: "BabyTV MENA", groups: ["kids"], icon: "rocket" ,
     servers: [ 
