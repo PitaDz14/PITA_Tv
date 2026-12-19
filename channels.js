@@ -84,7 +84,7 @@ var CHANNELS = [
   { name: "MBC Masr 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_masr2&title=MBC%20Masr%202&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "MBC Masr Drama", type: "iframe", groups: ["egyptian"], icon: "theater-masks" ,
     servers: [
-      { name: "Server 0", url: "{proxy}?c=mbc-masr-drama-3i9glk", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=mbc-masr-drama-ecudad", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmbc_masr_drama&title=MBC%20Masr%20Drama&bare=1", type: "iframe" }
     ] },
   { name: "On Time Sports 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Don_time_sports1&title=On%20Time%20Sports%201&bare=1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
