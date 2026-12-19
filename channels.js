@@ -113,7 +113,7 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=alfath-tv-7071u7", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalfath_tv&title=Alfath%20TV&bare=1", type: "iframe" }
     ] }, 
-  { name: "Watan TV", url: "", type: "iframe", groups: ["egyptian"] ,
+  { name: "Watan TV", groups: ["egyptian"] ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=watan-tv-sbipt3", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dwatanegypt&title=Watan%20TV&bare=1", type: "iframe" }
@@ -122,7 +122,11 @@ var CHANNELS = [
   { name: "Al Masriyah", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalmasriyah&title=Al%20Masriyah&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "ERTU 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dal_thaniya&title=ERTU%202&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "Egyptian Tv", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Degyptian_tv&title=Egyptian%20Tv&bare=1", type: "iframe", groups: ["egyptian"] },
-  { name: "Mekameleen", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dmekameleen_tv1&title=Mekameleen&bare=1", type: "iframe", groups: ["egyptian"] },
+  { name: "Mekameleen", groups: ["egyptian"] ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=mekameleen-zqjma8", type: "hls" },
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dmekameleen_tv1&title=Mekameleen&bare=1", type: "iframe" }
+    ] }, 
   { name: "Al-Nahar", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dnahar_tv1&title=Al-Nahar&bare=1", type: "iframe", groups: ["egyptian"] },
   { name: "Al-Nahar Drama", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dnahar_drama1&title=Al-Nahar%20Drama&bare=1", type: "iframe", groups: ["egyptian"], icon: "film" },
   { name: "Al-Nahar Life", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dnahar_life&title=Al-Nahar%20Life&bare=1", type: "iframe", groups: ["egyptian"] },
