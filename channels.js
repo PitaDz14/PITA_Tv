@@ -635,7 +635,10 @@ var CHANNELS = [
     servers: [ 
          { name: "Server 0", url: "{proxy}?c=babytv-mena-z7opa4", type: "hls" }
     ] },
-  { name: "أطفال ومواهب", url: "{proxy}?c=server-0-33f3c5", groups: ["kids"], icon: "child"  },
+  { name: "أطفال ومواهب", groups: ["kids"], icon: "child" ,
+    servers: [ 
+         { name: "Server 0", url: "{proxy}?c=server-0-33f3c5", type: "hls" }
+    ] },
   { name: "براعم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dbaraem&title=%D8%A8%D8%B1%D8%A7%D8%B9%D9%85&bare=1", type: "iframe", groups: ["kids"], icon: "seedling" },
   { name: "جيم", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Djscc1&title=%D8%AC%D9%8A%D9%85&bare=1", type: "iframe", groups: ["kids"], icon: "gamepad" },
   { name: "طيور الجنة", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dtoyoraljanah&title=%D8%B7%D9%8A%D9%88%D8%B1%20%D8%A7%D9%84%D8%AC%D9%86%D8%A9&bare=1", type: "iframe", groups: ["kids"], icon: "dove" },
