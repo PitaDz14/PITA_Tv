@@ -458,7 +458,7 @@ var CHANNELS = [
     ] },   
   { name: "Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http%3A%2F%2Fedge01.cdn.omxx.net%2Flive%2Far%2Fqa%2Fbein%2Fbein_sport_1_hd%2Ftracks-v1a1%2Fmono.ts.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Funtitled-5306.ai.studio%2Fapi%2Flive%2Fok1%2Fstream.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport1", type: "iframe" }
     ] },
   { name: "Sport 2", groups: ["sports"], icon: "futbol",
@@ -501,7 +501,7 @@ var CHANNELS = [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Favasport.m3u8", type: "hls" },
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fsmall-mouse-6148.yusfhaval131.workers.dev%2Fchanles8%2Fplaylist.m3u8", type: "hls" }
     ] },  
-  { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstoresportvip.ai.studio%2Fapi%2Fch%2Fhhs-live.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fnrtsport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ASO SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fasosport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ALWAN SPORTS 1", url: "{proxy}?c=alwan-g9li8k", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ALWAN SPORTS 2", groups: ["sports"], icon: "futbol" ,
