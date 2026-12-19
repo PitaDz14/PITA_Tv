@@ -491,42 +491,42 @@ var CHANNELS = [
   { name: "ALWAN SPORTS 2", url: "https://andam.uk/ytlive/sport1you/index.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Alkass 1", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_1/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-1-d233k2", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass1", type: "hls" }
     ] }, 
   { name: "Alkass 2", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_2/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-2-4ahggy", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass2", type: "hls" }
     ] }, 
    { name: "Alkass 3", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_3/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-3-ofpi1v", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass3", type: "hls" }
     ] }, 
    { name: "Alkass 4", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_4/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-4-5tp6u9", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass4", type: "hls" }
     ] }, 
    { name: "Alkass 5", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_5/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-5-4l92n1", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass5", type: "hls" }
     ] }, 
    { name: "Alkass 6", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_6/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-6-t405qp", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass6", type: "hls" }
     ] }, 
    { name: "Alkass 7", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_7/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-7-4hz4uu", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass7", type: "hls" }
     ] }, 
    { name: "Alkass 8", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "http://edge01.cdn.omxx.net/live/ar/qa/alkass/alkass_8/index.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alkass-8-kpr3wd", type: "hls" },
       { name: "Server 1", url: "{proxy}?r=alkass8", type: "hls" }
     ] }, 
   { name: "Sports Shahid", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
