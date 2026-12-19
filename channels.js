@@ -360,12 +360,12 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 1 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 2", url: "{proxy}?c=bein-sport-1-server-1", type: "hls" },
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 3", url: "{proxy}?c=bein-sport-1-server-1", type: "hls" },
       //{ name: "Server 3", url: "https://matchora.pro/embed/channel/1660413", type: "iframe" },
-      { name: "Server 3", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
-      { name: "Server 4", url: "https://hls.goodgame.ru/hls/223869-video.m3u8", type: "hls" },
-      { name: "Server 5", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 4", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
+      { name: "Server 5", url: "https://hls.goodgame.ru/hls/223869-video.m3u8", type: "hls" },
       { name: "Server 6", url: "{proxy}?c=syriabein1-3od764", type: "hls" },
       { name: "Server 7", url: "https://2cdn.syria-player.info/play.php?channel=bein1", type: "iframe" }
       //{ name: "Server 7", url: "https://matchora.to/embed/channel/1806555", type: "iframe" },
