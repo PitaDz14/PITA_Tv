@@ -517,6 +517,10 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=link-97l80w", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dsalam_tv&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86%D9%8A%D8%A9&bare=1", type: "iframe" }
     ] },
+  { name: "Ajyal TV", groups: ["palestinian", "sports"] ,
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=ajyal-tv-8piakw", type: "hls" }
+    ] },
   { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "Koora Sport", groups: ["sports"], icon: "futbol",
