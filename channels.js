@@ -55,6 +55,7 @@ var CHANNELS = [
     ] },
   { name: "قناة الجزائرية ONE", title: "ONE الجزائرية", groups: ["algerian"], icon: "newspaper" ,
     servers: [
+      { name: "Server 0", url: "https://mkaasii.blogspot.com/p/mm.html?id=5", type: "iframe" },
       { name: "Server 0", url: "{proxy}?c=one-hgco4a", type: "hls" }
     ] },
   { name: "الهداف الجزائرية", title: "قناة الهداف الجزائرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Falgeria_live.php%3Fid%3Delheddaf&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D9%87%D8%AF%D8%A7%D9%81%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["algerian"], icon: "futbol" },
