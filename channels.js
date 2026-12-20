@@ -458,7 +458,7 @@ var CHANNELS = [
     ] },   
   { name: "Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Funtitled-5306.ai.studio%2Fapi%2Flive%2Fok2%2Fstream.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Funtitled-5306.ai.studio%2Fapi%2Flive%2Fok1%2Fstream.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport1", type: "iframe" }
     ] },
   { name: "Sport 2", groups: ["sports"], icon: "futbol",
