@@ -385,8 +385,9 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 3", groups: ["sports"], icon: "futbol",
     servers: [ 
-      { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora3/480p/index.m3u8", type: "hls" },
-      { name: "Server 1 SD", url: "{proxy}?c=kora3bein-nols9o", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=bein-sport-1-frbein-sport-3-h1m8h7", type: "hls" },
+      { name: "Server 1 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora3/480p/index.m3u8", type: "hls" },
+      { name: "Server 2 SD", url: "{proxy}?c=kora3bein-nols9o", type: "hls" },
       //{ name: "Server 2", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-3/?serv=3", type: "iframe" },
       { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 4 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
@@ -621,8 +622,7 @@ var CHANNELS = [
   { name: "BEIN SPORT 1 FR", groups: ["sports_fr"], icon: "futbol" ,  
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-1-fr-server-2-klvd5v", type: "hls" },
-      { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" },
-      { name: "Server 2", url: "{proxy}?c=bein-sport-1-fr-server-1", type: "hls" }
+      { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" }
     ] },
   { name: "BEIN SPORT 2 FR", groups: ["sports_fr"], icon: "futbol" ,
     servers: [
