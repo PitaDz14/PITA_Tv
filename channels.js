@@ -394,6 +394,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 4", groups: ["sports"], icon: "futbol",
     servers: [
+      { name: "Server 0 SD", url: "{proxy}?c=kora4bein-3uawcl", type: "hls" },
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 3", url: "{proxy}?c=syriabein4-vqkin5", type: "hls" }
