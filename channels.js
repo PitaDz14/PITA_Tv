@@ -632,6 +632,7 @@ var CHANNELS = [
     ] },
   { name: "BEIN SPORT 3 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server1-ajem3m", type: "hls" },
       { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server2-7pfyuc", type: "hls" },
       { name: "Server 1", url: "{proxy}?c=bein-sport-3-fr-5ppwbc", type: "hls" }
     ] },
