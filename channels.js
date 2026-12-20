@@ -350,13 +350,15 @@ var CHANNELS = [
   //{ name: "Final Pubg Mobile", url: "https://pull-flv-l11-sg01.tiktokcdn.com/game/stream-1849976229482463324_sd5g2t52.flv?_session_id=048-202612112143113631E312758EA010F423.1796996635231&_webnoredir=1&abr_pts=-2800&expire=1798206193&sign=e616085ab98053e7fbc9359a4e5020f5", type: "ts", groups: ["sports"], icon: "gamepad" },
   { name: "Bein Sport News", groups: ["sports"], icon: "futbol",
        servers: [
-      { name: "Server 1", url: "{proxy}?c=bein-sport-news-uviea4", type: "ts" }, 
-      { name: "Server 0", url: "{proxy}?c=bein-sport-news-server2-k4j8lb", type: "hls" } 
+      { name: "Server 0", url: "{proxy}?c=bein-sport-news-uviea4", type: "ts" }, 
+      { name: "Server 1", url: "{proxy}?c=bein-sport-news-server2-k4j8lb", type: "hls" } 
     ] },
   { name: "Bein Sport Global", groups: ["sports"], icon: "futbol",
        servers: [
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" },
-      { name: "Server 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_fhd/tracks-v1a1/mono.m3u8", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=bein-sport-global-czq8gl", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-global-server-2", type: "ts" },
+      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" },
+      { name: "Server 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_fhd/tracks-v1a1/mono.m3u8", type: "hls" },
     ] },
   { name: "Bein Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
