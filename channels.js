@@ -620,8 +620,9 @@ var CHANNELS = [
   // ───────── رياضة أجنبية أخرى ─────────
   { name: "BEIN SPORT 1 FR", groups: ["sports_fr"], icon: "futbol" ,  
     servers: [
-      { name: "Server 0", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" },
-      { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-1", type: "hls" }
+      { name: "Server 0", url: "{proxy}?c=bein-sport-1-fr-server-2-klvd5v", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" },
+      { name: "Server 2", url: "{proxy}?c=bein-sport-1-fr-server-1", type: "hls" }
     ] },
   { name: "BEIN SPORT 2 FR", groups: ["sports_fr"], icon: "futbol" ,
     servers: [
