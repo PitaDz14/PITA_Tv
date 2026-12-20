@@ -1,9 +1,9 @@
 {
   "channel": "Sport 1",
   "id": "sport1",
-  "stream_url": "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Funtitled-5306.ai.studio%2Fapi%2Flive%2Fok1%2Fstream.m3u8",
+  "stream_url": "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Funtitled-5306.ai.studio%2Fapi%2Flive%2Fok2%2Fstream.m3u8",
   "source_url": null,
-  "updated_at": "2026-12-19T21:37:19Z",
+  "updated_at": "2026-12-20T00:39:23Z",
   "expires_at": null,
   "status": "ok",
   "detail": "Alwan (ALWAN SPORT 1) · يعمل عبر وسيطنا (Referer alwanlive) (HLS سليم)"
