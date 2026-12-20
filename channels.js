@@ -654,6 +654,8 @@ var CHANNELS = [
     ] },  
    { name: "CANAL+ SPORT", groups: ["sports_fr"], icon: "futbol",
     servers: [
+   { name: "Server 0", url: "{proxy}?c=canal-sport-server-2-6t45pd", type: "hls" },
+   { name: "Server 0", url: "{proxy}?c=canal-sport-server-1-6t2mvq", type: "hls" },
    { name: "Server 0", url: "{proxy}?c=canal-sport-server-0", type: "hls" }
     ] },
    { name: "CANAL+ SPORT 360", groups: ["sports_fr"], icon: "futbol",
