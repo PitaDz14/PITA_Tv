@@ -657,6 +657,7 @@ var CHANNELS = [
     servers: [
    { name: "Server 0", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }
     ] },
+  { name: "Bein Sport USA", groups: ["sports_fr"], icon: "futbol", url: "{proxy}?c=bein-sport-usa-eseego", type: "hls" },
   { name: "Bein Sports ENG Xtra (720p)", groups: ["sports_fr"], icon: "futbol", url: "{proxy}?c=bein-sports-eng-xtra-720p-hw76h5", type: "hls" },
   // ───────── إسلامية ─────────
   { name: "Iqraa Quran", groups: ["islamic"], icon: "quran", url: "{proxy}?c=iqraa-quran-w1gesk", type: "hls" },
