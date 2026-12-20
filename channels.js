@@ -384,6 +384,7 @@ var CHANNELS = [
     ] },
   { name: "Bein Sport 3", groups: ["sports"], icon: "futbol",
     servers: [ 
+      { name: "Server 0 SD", url: "{proxy}?c=kora3bein-nols9o", type: "hls" },
       { name: "Server 0", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-3/", type: "iframe" },
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       { name: "Server 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
