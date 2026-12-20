@@ -386,26 +386,28 @@ var CHANNELS = [
       //{ name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein2", type: "iframe" },
     ] },
   { name: "Bein Sport 3", groups: ["sports"], icon: "futbol",
-    servers: [ 
-      { name: "Server 0", url: "{proxy}?c=bein-sport-1-frbein-sport-3-h1m8h7", type: "hls" },
-      { name: "Server 1 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora3/480p/index.m3u8", type: "hls" },
-      { name: "Server 2 SD", url: "{proxy}?c=kora3bein-nols9o", type: "hls" },
+    servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-sport-3-ar-0re88x", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-1-frbein-sport-3-h1m8h7", type: "hls" },
+      { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora3/480p/index.m3u8", type: "hls" },
+      { name: "Server 3 SD", url: "{proxy}?c=kora3bein-nols9o", type: "hls" },
       //{ name: "Server 2", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-3/?serv=3", type: "iframe" },
-      { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 4 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 5", url: "{proxy}?c=syriabein3-s47njx", type: "hls" }
+      { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 5 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 6", url: "{proxy}?c=syriabein3-s47njx", type: "hls" }
        //{ name: "Server 7", url: "https://matchora.to/embed/channel/1660409", type: "iframe" },
       //{ name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein3", type: "iframe" },
     ] },
   { name: "Bein Sport 4", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "{proxy}?c=bein-sport-4-hfwecv", type: "hls" },
-      { name: "Server 1 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora4/480p/index.m3u8", type: "hls" },
-      { name: "Server 2 SD", url: "{proxy}?c=kora4bein-3uawcl", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=bein-sport-4-ar-ix2lrz", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-4-hfwecv", type: "hls" },
+      { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora4/480p/index.m3u8", type: "hls" },
+      { name: "Server 3 SD", url: "{proxy}?c=kora4bein-3uawcl", type: "hls" },
       //{ name: "Server 2", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-4/?serv=3", type: "iframe" },
-      { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 4 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 5", url: "{proxy}?c=syriabein4-vqkin5", type: "hls" }
+      { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 5 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 6", url: "{proxy}?c=syriabein4-vqkin5", type: "hls" }
       //{ name: "Server 8", url: "https://matchora.to/embed/channel/1660408", type: "iframe" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660407", type: "iframe" },
       //{ name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein4", type: "iframe" },
@@ -413,12 +415,13 @@ var CHANNELS = [
   { name: "Bein Sport 5", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-5-ar-nwndiv", type: "hls" },
-      { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora5/480p/index.m3u8", type: "hls" },
-      { name: "Server 1 SD", url: "{proxy}?c=kora5bein-quqamj", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-5-ar-nwndiv", type: "hls" },
+      { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora5/480p/index.m3u8", type: "hls" },
+      { name: "Server 3 SD", url: "{proxy}?c=kora5bein-quqamj", type: "hls" },
       //{ name: "Server 2", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-5/?serv=3", type: "iframe" },
-      { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 4 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 5", url: "{proxy}?c=syriabein5-15zauc", type: "hls" }
+      { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 5 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 6", url: "{proxy}?c=syriabein5-15zauc", type: "hls" }
       //{ name: "Server 8", url: "https://matchora.to/embed/channel/1660406", type: "iframe" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660405", type: "iframe" },
       //{ name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein5", type: "iframe" },
@@ -426,12 +429,13 @@ var CHANNELS = [
   { name: "Bein Sport 6", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-6-ar-nsvl1k", type: "hls" },
-      { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora6/480p/index.m3u8", type: "hls" },
-      { name: "Server 1 SD", url: "{proxy}?c=kora6bein-4frk9p", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-6-ar-nsvl1k", type: "hls" },
+      { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora6/480p/index.m3u8", type: "hls" },
+      { name: "Server 3 SD", url: "{proxy}?c=kora6bein-4frk9p", type: "hls" },
       //{ name: "Server 2", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-6/?serv=3", type: "iframe" },
-      { name: "Server 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 4 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 5", url: "{proxy}?c=syriabein6-6pgwor", type: "hls" }
+      { name: "Server 4", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 5 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 6", url: "{proxy}?c=syriabein6-6pgwor", type: "hls" }
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660404", type: "iframe" },
       //{ name: "Server 3", url: "https://matchora.to/embed/channel/1660403", type: "iframe" },
       //{ name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein6", type: "iframe" },
@@ -439,10 +443,11 @@ var CHANNELS = [
   { name: "Bein Sport 7", groups: ["sports"], icon: "futbol",
     servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-7-ar-gphksf", type: "hls" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 2 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-7-ar-gphksf", type: "hls" },
+      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       //{ name: "Server 2", url: "https://26.shootinggames1.com/albaplayer/bein-sports-hd-7/?serv=3", type: "iframe" },
-      { name: "Server 3", url: "{proxy}?c=syriabein7-oe8xct", type: "hls" }
+      { name: "Server 4", url: "{proxy}?c=syriabein7-oe8xct", type: "hls" }
        //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660402", type: "iframe" },
       //{ name: "Server 3", url: "https://matchora.to/embed/channel/1660401", type: "iframe" },
       //{ name: "Server 4", url: "https://2cdn.syria-player.info/play.php?channel=bein7", type: "iframe" },
