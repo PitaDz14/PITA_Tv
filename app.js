@@ -45,6 +45,10 @@
   var byId = Object.create(null);
   var byTitle = Object.create(null);
   var list = [];
+  /* حالة PITA TV Control القادمة من الوركر: ترتيب القنوات داخل كل قسم.
+     فارغة افتراضيًا = ترتيب channels.js كما هو تمامًا (fail-open). */
+  var controlChannelOrder = Object.create(null);
+  var customIndexCounter = 0;
 
   function normalizeText(value) {
     return String(value || '')
@@ -292,7 +296,7 @@
     if (!host) return;
     host.textContent = '';
     RAIL_ORDER.forEach(function (rail) {
-      var items = list.filter(function (meta) { return meta.groups.indexOf(rail.id) > -1; });
+      var items = orderedForGroup(rail.id);
       if (!items.length) return;
       host.appendChild(makeRail(rail.title, items.slice(0, 18), rail.id, function () {
         window.filterCategory(rail.cat || rail.id);
@@ -345,9 +349,10 @@
       if (el.dataset.sectionCount === 'movies') {
         var moviesEmpty = document.getElementById('movies-empty');
         if (moviesEmpty) moviesEmpty.hidden = n > 0;
-      } else if (!n && grid) {
+      } else if (grid && el.dataset.sectionCount !== 'general') {
+        // إخفاء/إظهار متناظر: قناة مخصصة قد تملأ قسمًا كان فارغًا
         var head = el.closest('.section-head');
-        if (head && el.dataset.sectionCount !== 'general') head.hidden = true;
+        if (head) head.hidden = !n;
       }
     });
     document.querySelectorAll('#generalSubNav .sub-btn').forEach(function (btn) {
@@ -364,6 +369,91 @@
     }
     var sideCount = document.getElementById('sideChannelCount');
     if (sideCount) sideCount.textContent = list.length + ' قناة';
+  }
+  function refreshCountsAndNav() {
+    updateCounts();
+    document.querySelectorAll('[data-nav-count]').forEach(function (el) {
+      var n = categoryCount(el.dataset.navCount);
+      if (n !== null && el.dataset.navCount !== 'favs' && el.dataset.navCount !== 'history') el.textContent = String(n);
+    });
+  }
+  /* كل المعرّفات المقبولة لقناة واحدة في بيانات التحكم: مفتاح المراقبة
+     (قنوات الملف)، مفتاح التحكم الثابت (المخصصة)، ومعرّف البطاقة. */
+  function channelIdentifiers(meta) {
+    var ids = [];
+    [meta.monitorChannelKey, meta.controlKey, meta.altChannelKey, meta.id].forEach(function (k) {
+      if (k && ids.indexOf(k) < 0) ids.push(k);
+    });
+    return ids;
+  }
+  function orderKeysForGroup(group) {
+    if (Array.isArray(controlChannelOrder[group])) return controlChannelOrder[group];
+    // قبول مفتاح «general» الجامع بديلًا عن كل مجموعة عامة على حدة
+    if (GENERAL.indexOf(group) > -1 && Array.isArray(controlChannelOrder.general)) return controlChannelOrder.general;
+    return [];
+  }
+  /* قنوات قسم واحد بترتيب العرض: المذكورة في channelOrder أولًا بترتيبها،
+     ثم البقية بترتيب الملف (المخصصة بعد قنوات الملف بترتيب وصولها).
+     لا إسقاط ولا تكرار مهما كانت القائمة، وقائمة فارغة = ترتيب الملف. */
+  function orderedForGroup(group) {
+    var items = list.filter(function (meta) { return meta.groups.indexOf(group) > -1; });
+    var keys = orderKeysForGroup(group);
+    if (!keys.length) return items;
+    var byKey = Object.create(null);
+    items.forEach(function (meta) {
+      channelIdentifiers(meta).forEach(function (k) { if (!byKey[k]) byKey[k] = meta; });
+    });
+    var seen = Object.create(null);
+    var out = [];
+    keys.forEach(function (k) {
+      var meta = byKey[k];
+      if (meta && !seen[meta.id]) { seen[meta.id] = true; out.push(meta); }
+    });
+    items.forEach(function (meta) {
+      if (!seen[meta.id]) { seen[meta.id] = true; out.push(meta); }
+    });
+    return out;
+  }
+  /* إعادة ترتيب بطاقات الشبكات فعليًا في DOM حتى يطابق العرض channelOrder.
+     الشبكة العامة تجمع المجموعات العامة وتُصفّى بـ hidden، لذا يكفي أن
+     يكون تسلسل كل مجموعة داخلها صحيحًا. بلا أي ترتيب عام نعيد ترتيب
+     الملف الأصلي حرفيًا. */
+  function reorderGrids() {
+    var rankCache = Object.create(null);
+    function rankOf(group, id) {
+      if (!rankCache[group]) {
+        var ranks = Object.create(null);
+        orderedForGroup(group).forEach(function (meta, i) { ranks[meta.id] = i; });
+        rankCache[group] = ranks;
+      }
+      var r = rankCache[group][id];
+      return r == null ? Number.MAX_SAFE_INTEGER : r;
+    }
+    function sortGrid(grid, groupOfCard, useFileOrder) {
+      if (!grid) return;
+      var cards = Array.prototype.slice.call(grid.querySelectorAll(':scope > .channel-card[data-id]'));
+      if (cards.length < 2) return;
+      var decorated = cards.map(function (card, pos) {
+        var meta = byId[card.dataset.id];
+        var group = groupOfCard(card);
+        return {
+          card: card,
+          pos: pos,
+          rank: useFileOrder ? 0 : rankOf(group, card.dataset.id),
+          index: meta ? meta.index : Number.MAX_SAFE_INTEGER,
+          groupPos: meta ? meta.groups.indexOf(group) : 0
+        };
+      });
+      decorated.sort(function (a, b) {
+        return a.rank - b.rank || a.index - b.index || a.groupPos - b.groupPos || a.pos - b.pos;
+      });
+      decorated.forEach(function (item) { grid.appendChild(item.card); });
+    }
+    var generalHasOrder = GENERAL.some(function (g) { return orderKeysForGroup(g).length > 0; });
+    sortGrid(document.getElementById('general-grid'), function (card) { return card.dataset.group; }, !generalHasOrder);
+    SECTIONS.forEach(function (g) {
+      sortGrid(document.getElementById('grid-' + g), function () { return g; }, false);
+    });
   }
 
   if (typeof CHANNELS === 'undefined' || !Array.isArray(CHANNELS)) {
@@ -416,7 +506,12 @@
         type: c.type || '',
         serverCount: Array.isArray(c.servers) ? c.servers.length : 1,
         monitorChannelKey: monChannelKey,
+        controlKey: monChannelKey,
+        altChannelKey: '',
+        custom: false,
         monitorServerKeys: monServerKeys,
+        serverControlKeys: monServerKeys.map(function () { return ''; }),
+        serverOrigIndex: monServerKeys.map(function (_, si) { return si; }),
         legacyOnclick: legacyOnclickOf(c),
         searchText: normalizeText([c.name, title].concat(c.groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' ')),
         raw: c
@@ -450,7 +545,8 @@
     makeAvatar: makeAvatar,
     makeCard: makeCard,
     makeRail: makeRail,
-    playById: playById
+    playById: playById,
+    orderedForGroup: orderedForGroup
   };
   /* ===== مراقبة السيرفرات: إخفاء المعطّلة بقرار خالد من الخزنة =====
      مبدأ fail-open: أي فشل أو تأخر في جلب القائمة يعني ظهور كل السيرفرات
@@ -477,21 +573,265 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return 'c' + h.toString(16).padStart(8, '0');
   }
+  /* ===== PITA TV Control: دمج بيانات الوركر (قنوات مخصصة + ترتيب) =====
+     العقد: {ok, enabled, disabled, disabledChannels, overrides,
+     customChannels:[{key,name,groups,icon,servers:[{name,url,type}]}],
+     channelOrder:{group:[channelKeys]},
+     serverOrder:{channelKey:[serverKeysOrNames]}}
+     الحقول الجديدة اختيارية: غيابها أو فسادها يعني الموقع كما هو اليوم
+     تمامًا (fail-open)، وكل حقل فاسد يُتجاهل وحده دون إسقاط البقية. */
+  function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function cleanOrderList(v) {
+    if (!Array.isArray(v)) return null;
+    var out = [];
+    v.slice(0, 2000).forEach(function (entry) {
+      var s = '';
+      if (typeof entry === 'string') s = entry.trim();
+      else if (typeof entry === 'number' && isFinite(entry)) s = String(entry);
+      else if (isPlainObject(entry)) {
+        var raw = entry.key != null ? entry.key : (entry.id != null ? entry.id : entry.name);
+        if (typeof raw === 'string') s = raw.trim();
+      }
+      if (s) out.push(s);
+    });
+    return out;
+  }
+  function cleanOrderMap(v) {
+    if (!isPlainObject(v)) return null;
+    var out = Object.create(null);
+    Object.keys(v).slice(0, 64).forEach(function (k) {
+      var listForKey = cleanOrderList(v[k]);
+      if (listForKey) out[k] = listForKey;
+    });
+    return out;
+  }
+  function cleanKeyList(v) {
+    var cleaned = cleanOrderList(v);
+    return cleaned || [];
+  }
+  /* رابط سيرفر مخصص: «?c=…» أو «?u=…» يعني عبر وسيط خالد، و{proxy}
+     يبقى كما في channels.js، والباقي كما هو (https أو صفحة محلية). */
+  function normalizeControlUrl(url) {
+    if (typeof url !== 'string') return '';
+    var u = url.trim();
+    if (!u || /^(javascript|data|vbscript):/i.test(u)) return '';
+    if (u.charAt(0) === '?') return '{proxy}' + u;
+    return u;
+  }
+  /* قيمة التجاوز: رمز الخزنة وحده (عقد v3.2) أو «?c=…» أو رابط كامل. */
+  function overrideUrl(value) {
+    if (typeof value !== 'string') return '';
+    var v = value.trim();
+    if (!v || /^(javascript|data|vbscript):/i.test(v)) return '';
+    if (v.indexOf('{proxy}') === 0) return v;
+    if (v.charAt(0) === '?') return '{proxy}' + v;
+    if (/^[A-Za-z0-9._~-]+$/.test(v)) return '{proxy}?c=' + v;
+    return v;
+  }
+  function sanitizeCustomServers(cc) {
+    var rawServers = Array.isArray(cc.servers) ? cc.servers : [];
+    var servers = [];
+    var serverKeys = [];
+    rawServers.slice(0, 50).forEach(function (s) {
+      if (typeof s === 'string') s = { url: s };
+      if (!isPlainObject(s)) return;
+      var url = normalizeControlUrl(s.url);
+      if (!url) return;
+      servers.push({
+        name: typeof s.name === 'string' ? s.name.trim() : '',
+        url: url,
+        type: typeof s.type === 'string' ? s.type.trim().toLowerCase() : ''
+      });
+      var sk = typeof s.key === 'string' ? s.key.trim() : (typeof s.id === 'string' ? s.id.trim() : '');
+      serverKeys.push(sk);
+    });
+    if (!servers.length && typeof cc.url === 'string') {
+      var single = normalizeControlUrl(cc.url);
+      if (single) {
+        servers.push({
+          name: typeof cc.serverName === 'string' ? cc.serverName.trim() : '',
+          url: single,
+          type: typeof cc.type === 'string' ? cc.type.trim().toLowerCase() : ''
+        });
+        serverKeys.push('');
+      }
+    }
+    return { servers: servers, serverKeys: serverKeys };
+  }
+  /* دمج القنوات المخصصة في list/byId وبطاقات الأقسام، بمفتاحها الثابت
+     معرّفًا للبطاقة حتى تعمل المفضلة والسجل والبحث والبطل كما لقنوات
+     الملف. المكرر أو الناقص يُتخطى وحده. يعيد عدد المضافة. */
+  function mergeCustomChannels(customChannels) {
+    if (!Array.isArray(customChannels)) return 0;
+    var knownKeys = Object.create(null);
+    list.forEach(function (meta) {
+      channelIdentifiers(meta).forEach(function (k) { knownKeys[k] = true; });
+    });
+    var added = 0;
+    customChannels.slice(0, 500).forEach(function (cc) {
+      if (!isPlainObject(cc)) return;
+      var name = typeof cc.name === 'string' ? cc.name.trim() : '';
+      if (!name) return;
+      var key = typeof cc.key === 'string' ? cc.key.trim()
+        : (typeof cc.id === 'string' ? cc.id.trim() : '');
+      if (!key) key = 'custom-' + slugify(name);
+      if (knownKeys[key]) return;
+      var groups = [];
+      (Array.isArray(cc.groups) ? cc.groups : []).forEach(function (g) {
+        if (typeof g === 'string' && (GENERAL.indexOf(g) > -1 || SECTIONS.indexOf(g) > -1)
+          && groups.indexOf(g) < 0) groups.push(g);
+      });
+      if (!groups.length) return;
+      var title = typeof cc.title === 'string' && cc.title.trim() ? cc.title.trim() : name;
+      var icon = typeof cc.icon === 'string' ? cc.icon.trim() : '';
+      var logo = typeof cc.logo === 'string' ? cc.logo.trim() : '';
+      if (logo && /^(javascript|data|vbscript):/i.test(logo)) logo = '';
+      if (!logo && icon && (/^https?:\/\//i.test(icon) || icon.indexOf('/') > -1
+        || /\.(png|jpe?g|svg|webp|gif)(?:[?#]|$)/i.test(icon))) {
+        logo = icon;
+        icon = '';
+      }
+      var raw;
+      var serverKeys = [];
+      if (cc.type === 'open' && typeof cc.url === 'string' && normalizeControlUrl(cc.url)) {
+        raw = { name: name, title: title, groups: groups.slice(), icon: icon, logo: logo, type: 'open', url: normalizeControlUrl(cc.url) };
+      } else {
+        var sanitized = sanitizeCustomServers(cc);
+        if (!sanitized.servers.length) return;
+        serverKeys = sanitized.serverKeys;
+        raw = { name: name, title: title, groups: groups.slice(), icon: icon, logo: logo, servers: sanitized.servers };
+      }
+      var id = key;
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || byId[id]) {
+        id = 'custom-' + slugify(key);
+        if (byId[id]) id = id + '-' + monitorChannelKey(key, groups, 1).slice(1);
+      }
+      // مفاتيح مراقبة بنفس خوارزمية قنوات الملف حتى تعمل الإخفاءات
+      // والتجاوزات وترتيب السيرفرات بالمفتاح على المخصصة أيضًا.
+      var monServerKeys = [];
+      var seenSrv = Object.create(null);
+      (raw.servers || []).forEach(function (sv) {
+        var t = String(sv.type || '').toLowerCase();
+        var eligible = (t === 'hls' || t === 'ts' || t === 'tsaac') && !/\.html(?:[?#]|$)/i.test(sv.url);
+        if (!eligible) { monServerKeys.push(''); return; }
+        var sn = monitorNormalizeName(sv.name || '');
+        seenSrv[sn] = (seenSrv[sn] || 0) + 1;
+        monServerKeys.push(monitorServerKey(name, groups, 1, sv.name || '', seenSrv[sn]));
+      });
+      var meta = {
+        id: id,
+        index: 1000000 + (customIndexCounter++),
+        name: name,
+        title: title,
+        groups: groups.slice(),
+        icon: icon,
+        logo: logo,
+        type: raw.type || '',
+        serverCount: Array.isArray(raw.servers) ? raw.servers.length : 1,
+        monitorChannelKey: key,
+        controlKey: key,
+        altChannelKey: monitorChannelKey(name, groups, 1),
+        custom: true,
+        monitorServerKeys: monServerKeys,
+        serverControlKeys: serverKeys,
+        serverOrigIndex: monServerKeys.map(function (_, si) { return si; }),
+        legacyOnclick: legacyOnclickOf(raw),
+        searchText: normalizeText([name, title].concat(groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' ')),
+        raw: raw
+      };
+      list.push(meta);
+      byId[id] = meta;
+      if (!byTitle[title]) byTitle[title] = meta;
+      channelIdentifiers(meta).forEach(function (k) { knownKeys[k] = true; });
+      groups.forEach(function (g) {
+        var host = document.getElementById(GENERAL.indexOf(g) > -1 ? 'general-grid' : 'grid-' + g);
+        if (host) host.appendChild(makeCard(meta, g));
+      });
+      added++;
+    });
+    return added;
+  }
+  /* ترتيب سيرفرات كل قناة: المذكورة أولًا بترتيبها (بالمفتاح أو الاسم)
+     ثم البقية بترتيبها الأصلي، دون إسقاط أو تكرار. خريطة فارغة أو قناة
+     غير مذكورة تعيد الترتيب الأصلي، لأن الحالة الواصلة كاملة دائمًا. */
+  function applyServerOrder(serverOrder) {
+    if (!isPlainObject(serverOrder)) return 0;
+    var changed = 0;
+    list.forEach(function (meta) {
+      var c = meta.raw;
+      if (!Array.isArray(c.servers) || c.servers.length < 2) return;
+      var entries = null;
+      channelIdentifiers(meta).forEach(function (k) {
+        if (entries === null && Array.isArray(serverOrder[k])) entries = serverOrder[k];
+      });
+      var records = c.servers.map(function (s, i) {
+        return {
+          server: s,
+          monKey: (meta.monitorServerKeys || [])[i] || '',
+          ctlKey: (meta.serverControlKeys || [])[i] || '',
+          orig: (meta.serverOrigIndex || [])[i] != null ? meta.serverOrigIndex[i] : i,
+          pos: i
+        };
+      });
+      var base = records.slice().sort(function (a, b) { return a.orig - b.orig || a.pos - b.pos; });
+      var ordered = base;
+      if (entries && entries.length) {
+        var used = Object.create(null);
+        var placed = [];
+        entries.forEach(function (entry) {
+          var normalizedEntry = monitorNormalizeName(entry);
+          for (var bi = 0; bi < base.length; bi++) {
+            if (used[bi]) continue;
+            var r = base[bi];
+            if (entry === r.monKey || entry === r.ctlKey || entry === r.server.name
+              || (r.server.name && normalizedEntry === monitorNormalizeName(r.server.name))) {
+              used[bi] = true;
+              placed.push(r);
+              break;
+            }
+          }
+        });
+        base.forEach(function (r, bi) { if (!used[bi]) placed.push(r); });
+        ordered = placed;
+      }
+      var differs = ordered.some(function (r, i) { return r !== records[i]; });
+      if (!differs) return;
+      meta.raw = Object.assign({}, c, { servers: ordered.map(function (r) { return r.server; }) });
+      meta.monitorServerKeys = ordered.map(function (r) { return r.monKey; });
+      meta.serverControlKeys = ordered.map(function (r) { return r.ctlKey; });
+      meta.serverOrigIndex = ordered.map(function (r) { return r.orig; });
+      meta.legacyOnclick = legacyOnclickOf(meta.raw);
+      changed++;
+    });
+    return changed;
+  }
   function applyMonitorDisabled(disabledKeys, disabledChannelKeys, overrides) {
-    var hasServers = !!(disabledKeys && disabledKeys.length);
-    var hasChannels = !!(disabledChannelKeys && disabledChannelKeys.length);
-    var hasOverrides = !!(overrides && Object.keys(overrides).length);
+    disabledKeys = cleanKeyList(disabledKeys);
+    disabledChannelKeys = cleanKeyList(disabledChannelKeys);
+    overrides = isPlainObject(overrides) ? overrides : {};
+    var hasServers = !!disabledKeys.length;
+    var hasChannels = !!disabledChannelKeys.length;
+    var hasOverrides = !!Object.keys(overrides).length;
     if (!hasServers && !hasChannels && !hasOverrides) return 0;
     var disabled = Object.create(null);
-    (disabledKeys || []).forEach(function (k) { disabled[k] = true; });
+    disabledKeys.forEach(function (k) { disabled[k] = true; });
     var disabledChannels = Object.create(null);
-    (disabledChannelKeys || []).forEach(function (k) { disabledChannels[k] = true; });
+    disabledChannelKeys.forEach(function (k) { disabledChannels[k] = true; });
+    function serverDisabled(meta, si) {
+      return !!(disabled[(meta.monitorServerKeys || [])[si]]
+        || disabled[(meta.serverControlKeys || [])[si]]);
+    }
+    function serverOverride(meta, si) {
+      var value = overrides[(meta.monitorServerKeys || [])[si]];
+      if (value == null) value = overrides[(meta.serverControlKeys || [])[si]];
+      return overrideUrl(value);
+    }
     var hiddenChannels = 0;
     for (var idx = list.length - 1; idx >= 0; idx--) {
       var meta = list[idx];
       var c = meta.raw;
       // قناة معطّلة كاملة بقرار خالد: تختفي مهما كان نوعها وحالة سيرفراتها
-      if (meta.monitorChannelKey && disabledChannels[meta.monitorChannelKey]) {
+      if (channelIdentifiers(meta).some(function (k) { return disabledChannels[k]; })) {
         list.splice(idx, 1);
         delete byId[meta.id];
         if (byTitle[meta.title] === meta) delete byTitle[meta.title];
@@ -499,18 +839,23 @@
         continue;
       }
       if (Array.isArray(c.servers)) {
-        var keys = meta.monitorServerKeys || [];
+        var kept = [];
+        var keptMonKeys = [];
+        var keptCtlKeys = [];
+        var keptOrigIndex = [];
         var overrideApplied = false;
-        var kept = c.servers.filter(function (s, si) {
-          return !disabled[keys[si]];
-        }).map(function (s) {
-          // تجاوز مشفر من المراقبة: الموقع يستعمل ?c= مكان رابط channels.js
-          var k = keys[c.servers.indexOf(s)];
-          if (overrides && overrides[k]) {
+        c.servers.forEach(function (s, si) {
+          if (serverDisabled(meta, si)) return;
+          var url = serverOverride(meta, si);
+          if (url) {
             overrideApplied = true;
-            return Object.assign({}, s, { url: '{proxy}?c=' + overrides[k] });
+            kept.push(Object.assign({}, s, { url: url }));
+          } else {
+            kept.push(s);
           }
-          return s;
+          keptMonKeys.push((meta.monitorServerKeys || [])[si] || '');
+          keptCtlKeys.push((meta.serverControlKeys || [])[si] || '');
+          keptOrigIndex.push((meta.serverOrigIndex || [])[si] != null ? meta.serverOrigIndex[si] : si);
         });
         if (!kept.length) {
           list.splice(idx, 1);
@@ -522,15 +867,18 @@
         if (kept.length !== c.servers.length || overrideApplied) {
           meta.raw = Object.assign({}, c, { servers: kept });
           meta.serverCount = kept.length;
+          meta.monitorServerKeys = keptMonKeys;
+          meta.serverControlKeys = keptCtlKeys;
+          meta.serverOrigIndex = keptOrigIndex;
           meta.legacyOnclick = legacyOnclickOf(meta.raw);
         }
-      } else if (c.url && disabled[(meta.monitorServerKeys || [])[0]]) {
+      } else if (c.url && serverDisabled(meta, 0)) {
         list.splice(idx, 1);
         delete byId[meta.id];
         if (byTitle[meta.title] === meta) delete byTitle[meta.title];
         hiddenChannels++;
-      } else if (c.url && overrides && overrides[(meta.monitorServerKeys || [])[0]]) {
-        meta.raw = Object.assign({}, c, { url: '{proxy}?c=' + overrides[(meta.monitorServerKeys || [])[0]] });
+      } else if (c.url && serverOverride(meta, 0)) {
+        meta.raw = Object.assign({}, c, { url: serverOverride(meta, 0) });
         meta.legacyOnclick = legacyOnclickOf(meta.raw);
       }
     }
@@ -562,16 +910,50 @@
       badge.childNodes.forEach(function (node) { if (node.nodeType === 3) textNode = node; });
       if (textNode) textNode.textContent = label; else badge.textContent = label;
     });
-    updateCounts();
-    document.querySelectorAll('[data-nav-count]').forEach(function (el) {
-      var n = categoryCount(el.dataset.navCount);
-      if (n !== null && el.dataset.navCount !== 'favs' && el.dataset.navCount !== 'history') el.textContent = String(n);
-    });
+    refreshCountsAndNav();
     if (window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
     return hiddenChannels;
   }
+  /* تطبيق رد الوركر كاملًا. enabled:false يوقف إخفاءات المراقبة كما في
+     v3.2، لكنه لا يحذف قنوات مخصصة ولا ترتيبًا أضافهما خالد من التحكم؛
+     إيقافهما يكون بحقلي controlEnabled/customEnabled إن أرسلهما الوركر،
+     أو بإفراغ القوائم. لا حقل صالحًا = لا لمس للصفحة إطلاقًا. */
+  function applyControl(d) {
+    if (!isPlainObject(d) || d.ok === false) return null;
+    var monitorEnabled = d.enabled !== false && d.monitorEnabled !== false;
+    var controlEnabled = d.controlEnabled !== false && d.customEnabled !== false;
+    var hasCustom = controlEnabled && Array.isArray(d.customChannels);
+    var channelOrder = controlEnabled ? cleanOrderMap(d.channelOrder) : null;
+    var serverOrder = controlEnabled ? cleanOrderMap(d.serverOrder) : null;
+    var hasMonitor = monitorEnabled
+      && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || isPlainObject(d.overrides));
+    if (!hasCustom && !channelOrder && !serverOrder && !hasMonitor) return null;
+    var added = hasCustom ? mergeCustomChannels(d.customChannels) : 0;
+    if (serverOrder) applyServerOrder(serverOrder);
+    if (channelOrder) controlChannelOrder = channelOrder;
+    var hidden = hasMonitor
+      ? applyMonitorDisabled(d.disabled || [], d.disabledChannels || [], isPlainObject(d.overrides) ? d.overrides : {})
+      : 0;
+    reorderGrids();
+    buildHomeRails();
+    refreshCountsAndNav();
+    var notified = false;
+    try {
+      window.dispatchEvent(new CustomEvent('pita:control-applied'));
+      notified = true;
+    } catch (e) { /* متصفح قديم: نكتفي بإعادة رسم المفضلة والسجل */ }
+    if (!notified && window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
+    if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
+    return { added: added, hidden: hidden };
+  }
   window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
-  (function fetchMonitorStatus() {
+  window.__PITA_CONTROL = {
+    apply: applyControl,
+    orderedForGroup: orderedForGroup,
+    mergeCustomChannels: mergeCustomChannels,
+    applyServerOrder: applyServerOrder
+  };
+  (function fetchControlStatus() {
     if (typeof fetch !== 'function') return;
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, 2500) : null;
@@ -579,12 +961,18 @@
       cache: 'no-store',
       signal: controller ? controller.signal : undefined
     }).then(function (r) {
-      if (timer) clearTimeout(timer);
       if (!r.ok) return null;
       return r.json();
     }).then(function (d) {
-      if (d && d.enabled && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || d.overrides)) applyMonitorDisabled(d.disabled || [], d.disabledChannels || [], d.overrides || {});
-    }).catch(function () { /* fail-open: كل السيرفرات ظاهرة كما كانت */ });
+      if (timer) clearTimeout(timer);
+      if (d) {
+        try { applyControl(d); }
+        catch (e) { console.error('[PITA control] apply failed, site unchanged where possible', e); }
+      }
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      /* fail-open: الموقع كما هو تمامًا دون أي دمج */
+    });
   })();
 
   window.__PITA_UPDATE_NAV_COUNTS = function (favs, history) {
@@ -1037,6 +1425,15 @@
       if (returnToPrevious) filterCategory(categoryBeforeSearch || 'home');
     }
     window.__PITA_CLEAR_SEARCH = clearSearch;
+    /* بعد دمج التحكم: بطاقات مخصصة جديدة في الشبكة العامة تخضع لتصفية
+       المجموعة الحالية، ونتائج بحث مفتوح تُعاد حتى تشمل المخصصة. */
+    window.addEventListener('pita:control-applied', function () {
+      filterSub(currentSub);
+      if (searchActive) {
+        var input = document.getElementById('searchInput');
+        if (input && input.value.trim()) renderSearch(input.value, false);
+      }
+    });
 
     initSlidingNav();
     makeDragScrollable(document.getElementById('topNav'));
@@ -1905,7 +2302,9 @@
       const wantedGroup = window.__PITA_CURRENT_GROUP;
       const group = current && current.groups.indexOf(wantedGroup) > -1 ? wantedGroup : ((current && current.groups[0]) || 'sports');
       const groupChanged = zapState.group !== group;
-      const peers = (api ? api.list : []).filter(function (meta) { return meta.groups.indexOf(group) > -1; });
+      const peers = api && api.orderedForGroup
+        ? api.orderedForGroup(group)
+        : (api ? api.list : []).filter(function (meta) { return meta.groups.indexOf(group) > -1; });
       zapState = {
         group: group,
         peers: peers,
@@ -2006,6 +2405,14 @@
       return api.playById(meta.id, zapActiveItem() || document.getElementById('theaterRailToggle'));
     }
     window.__PITA_ZAP_CHANNEL = zapChannel;
+    /* دمج التحكم أثناء فتح المشغّل: حدّث رفّ القسم بنفس الترتيب الجديد */
+    window.addEventListener('pita:control-applied', function () {
+      var modal = document.getElementById('videoModal');
+      if (modal && !modal.hidden && zapState.peers.length) {
+        var current = window.__PITA_META && window.__PITA_META.byId[window.__PITA_CURRENT_ID];
+        fillTheaterRail(current ? current.title : '');
+      }
+    });
 
     (function setupTheaterRailUX() {
       const rail = document.getElementById('theaterRail');
@@ -2455,11 +2862,23 @@
       return true;
     });
   }
+  /* معرّفات محفوظة لقنوات لم تصل بعد (مخصصة من الوركر، أو معطّلة مؤقتًا
+     بالمراقبة) تبقى في القائمة وتظهر عند وصولها، بدل حذفها عند الإقلاع.
+     العرض والعدّادات تصفّي بـ byId في كل مكان. */
+  function storedIds(value) {
+    if (!Array.isArray(value)) return [];
+    var seen = Object.create(null);
+    return value.filter(function (id) {
+      if (typeof id !== 'string' || !id || seen[id]) return false;
+      seen[id] = true;
+      return true;
+    }).slice(0, 500);
+  }
   function migrateFavorites() {
     var stored = pitaStorageGet('pita_favorites_v2', null);
     if (Array.isArray(stored)) {
       pitaStorageRemove('pita_favs');
-      return validIds(stored);
+      return storedIds(stored);
     }
     var legacy = pitaStorageGet('pita_favs', []);
     var migrated = [];
@@ -2479,11 +2898,16 @@
     if (Array.isArray(stored)) {
       var seen = Object.create(null);
       history = stored.filter(function (entry) {
-        if (!entry || typeof entry.id !== 'string' || !metaApi.byId[entry.id] || seen[entry.id]) return false;
+        if (!entry || typeof entry.id !== 'string' || !entry.id || seen[entry.id]) return false;
         seen[entry.id] = true;
         return true;
       }).map(function (entry) {
-        return { id: entry.id, title: metaApi.byId[entry.id].title, at: Number(entry.at) || 0 };
+        var meta = metaApi.byId[entry.id];
+        return {
+          id: entry.id,
+          title: meta ? meta.title : (typeof entry.title === 'string' ? entry.title : entry.id),
+          at: Number(entry.at) || 0
+        };
       }).slice(0, 24);
     } else if (legacy && typeof legacy.t === 'string' && metaApi.byTitle[legacy.t]) {
       var meta = metaApi.byTitle[legacy.t];
@@ -2498,6 +2922,9 @@
   var favorites = migrateFavorites();
   var watchHistory = migrateHistory();
   var featuredId = null;
+  var featuredIsDefault = false;
+  var playedSinceLoad = false;
+  var sharedChannelId = null;
   var toastTimer = null;
 
   function showToast(message, duration) {
@@ -2611,7 +3038,7 @@
     }
     if (historyEmpty) historyEmpty.hidden = watchHistory.some(function (entry) { return !!metaApi.byId[entry.id]; });
     var clearHistory = $('#clearHistory');
-    if (clearHistory) clearHistory.hidden = watchHistory.length === 0;
+    if (clearHistory) clearHistory.hidden = !watchHistory.some(function (entry) { return !!metaApi.byId[entry.id]; });
 
     var personal = $('#personal-rails');
     if (personal) {
@@ -2639,12 +3066,57 @@
     }
     syncFavorites();
   }
+  function firstOrderedAlgerian() {
+    var items = metaApi.orderedForGroup
+      ? metaApi.orderedForGroup('algerian')
+      : metaApi.list.filter(function (meta) { return meta.groups.indexOf('algerian') > -1; });
+    return items[0] || metaApi.list[0] || null;
+  }
   window.__PITA_RENDER_PERSONAL = function () {
     renderPersonal();
     if (featuredId && !metaApi.byId[featuredId] && metaApi.list.length) {
-      setFeatured(metaApi.list[0].id, 'اختيار PITA TV');
+      var fallback = firstOrderedAlgerian();
+      if (fallback) {
+        setFeatured(fallback.id, 'اختيار PITA TV');
+        featuredIsDefault = true;
+      }
     }
   };
+  /* بعد دمج التحكم تظهر المخصصة في المفضلة والسجل، ويتبع البطل الافتراضي
+     أول القسم الجزائري بترتيبه الجديد أو القناة المُشاركة إن كانت مخصصة،
+     ما لم يكن المشاهد قد شغّل قناة بنفسه منذ فتح الصفحة. */
+  window.addEventListener('pita:control-applied', function () {
+    watchHistory.forEach(function (entry) {
+      var meta = metaApi.byId[entry.id];
+      if (meta) entry.title = meta.title;
+    });
+    renderPersonal();
+    if (playedSinceLoad) return;
+    if (sharedChannelId && metaApi.byId[sharedChannelId]) {
+      if (featuredId !== sharedChannelId) {
+        setFeatured(sharedChannelId, 'قناة مُشاركة معك', 'اضغط «تشغيل الآن» لمشاهدة القناة التي وصلتك عبر الرابط.');
+      }
+      featuredIsDefault = false;
+      return;
+    }
+    if (featuredIsDefault && watchHistory.length && metaApi.byId[watchHistory[0].id]) {
+      setFeatured(watchHistory[0].id, 'آخر ما شاهدت', 'تابع من حيث توقفت، أو اكتشف قنوات قريبة من اختيارك الأخير.');
+      featuredIsDefault = false;
+      return;
+    }
+    if (featuredId && !metaApi.byId[featuredId]) {
+      var fallback = firstOrderedAlgerian();
+      if (fallback) {
+        setFeatured(fallback.id, 'اختيار PITA TV');
+        featuredIsDefault = true;
+      }
+      return;
+    }
+    if (featuredIsDefault) {
+      var first = firstOrderedAlgerian();
+      if (first && first.id !== featuredId) setFeatured(first.id, 'اختيار PITA TV');
+    }
+  });
   function toggleFavorite(id) {
     var meta = metaApi.byId[id];
     if (!meta) return;
@@ -2753,6 +3225,8 @@
     var detail = e.detail || {};
     modalTrigger = detail.trigger || document.activeElement || null;
     if (detail.id) {
+      playedSinceLoad = true;
+      featuredIsDefault = false;
       recordHistory(detail.id);
       setFeatured(detail.id, 'آخر ما شاهدت', 'تابع من حيث توقفت، أو اكتشف قنوات قريبة من اختيارك الأخير.');
     }
@@ -2975,6 +3449,7 @@
   renderPersonal();
   var params = new URLSearchParams(window.location.search);
   var sharedId = params.get('channel');
+  sharedChannelId = sharedId;
   var hashCategory = String(window.location.hash || '').replace(/^#/, '');
   if (sharedId && metaApi.byId[sharedId]) {
     setFeatured(sharedId, 'قناة مُشاركة معك', 'اضغط «تشغيل الآن» لمشاهدة القناة التي وصلتك عبر الرابط.');
@@ -2985,7 +3460,10 @@
     if (hashCategory && document.getElementById(hashCategory)) window.filterCategory(hashCategory, { noScroll: true, keepHash: true });
   } else {
     var firstAlgerian = metaApi.list.find(function (meta) { return meta.groups.indexOf('algerian') > -1; }) || metaApi.list[0];
-    if (firstAlgerian) setFeatured(firstAlgerian.id, 'اختيار PITA TV');
+    if (firstAlgerian) {
+      setFeatured(firstAlgerian.id, 'اختيار PITA TV');
+      featuredIsDefault = true;
+    }
     if (hashCategory && document.getElementById(hashCategory)) window.filterCategory(hashCategory, { noScroll: true, keepHash: true });
   }
   syncFavorites();
