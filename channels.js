@@ -533,6 +533,15 @@ var CHANNELS = [
     ] },  
   { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fnrtsport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ASO SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fasosport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 1", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "Server 0", url: "https://pl.matchlivehd.com/?dash_play=82ff16ead20a104a8447f1ea", type: "iframe" },
+      { name: "Server 0", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=ssc1", type: "iframe" }
+    ] },  
+  { name: "Shahid 2", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=ssc2", type: "iframe", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 3", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=ssc3", type: "iframe", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 4", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=ssc4", type: "iframe", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 5", url: "https://www.elahmad.ru/tv/live/shahid_shaka.php?id=ssc_5", type: "iframe", groups: ["sports"], icon: "futbol" },
   { name: "ALWAN SPORTS 1", url: "{proxy}?c=alwan-g9li8k", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ALWAN SPORTS 2", groups: ["sports"], icon: "futbol" ,
     servers: [
