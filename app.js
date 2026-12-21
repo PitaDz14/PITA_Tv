@@ -482,8 +482,13 @@
           ? c.servers : (c.url ? [{ name: '', url: c.url, type: c.type }] : []);
         srvs.forEach(function (sv) {
           var t = String((sv && sv.type) || c.type || '').toLowerCase();
+          if (['hls', 'ts', 'tsaac', 'flv', 'mpd'].indexOf(t) < 0 && sv && typeof sv.url === 'string') {
+            if (/\.mpd(?:[?#]|$)/i.test(sv.url) || /[?&]extension=mpd(?:&|$)/i.test(sv.url)) t = 'mpd';
+            else if (/\.m3u8(?:[?#]|$)/i.test(sv.url)) t = 'hls';
+            else if (/\.flv(?:[?#]|$)/i.test(sv.url)) t = 'flv';
+          }
           var eligible = sv && typeof sv.url === 'string' && sv.url
-            && (t === 'hls' || t === 'ts' || t === 'tsaac')
+            && (t === 'hls' || t === 'ts' || t === 'tsaac' || t === 'flv' || t === 'mpd')
             && !/\.html(?:[?#]|$)/i.test(sv.url);
           if (!eligible) { monServerKeys.push(''); return; }
           var sn = monitorNormalizeName(sv.name || '');
@@ -717,7 +722,12 @@
       var seenSrv = Object.create(null);
       (raw.servers || []).forEach(function (sv) {
         var t = String(sv.type || '').toLowerCase();
-        var eligible = (t === 'hls' || t === 'ts' || t === 'tsaac') && !/\.html(?:[?#]|$)/i.test(sv.url);
+        if (['hls', 'ts', 'tsaac', 'flv', 'mpd'].indexOf(t) < 0) {
+          if (/\.mpd(?:[?#]|$)/i.test(sv.url) || /[?&]extension=mpd(?:&|$)/i.test(sv.url)) t = 'mpd';
+          else if (/\.m3u8(?:[?#]|$)/i.test(sv.url)) t = 'hls';
+          else if (/\.flv(?:[?#]|$)/i.test(sv.url)) t = 'flv';
+        }
+        var eligible = (t === 'hls' || t === 'ts' || t === 'tsaac' || t === 'flv' || t === 'mpd') && !/\.html(?:[?#]|$)/i.test(sv.url);
         if (!eligible) { monServerKeys.push(''); return; }
         var sn = monitorNormalizeName(sv.name || '');
         seenSrv[sn] = (seenSrv[sn] || 0) + 1;
@@ -788,7 +798,7 @@
         var id = typeof entry.id === 'string' ? entry.id.trim()
           : (typeof entry.key === 'string' ? entry.key.trim() : '');
         var url = normalizeControlUrl(entry.url);
-        if (!id || !/^https?:\/\//i.test(url)) return;
+        if (!id || !(/^(?:https?:\/\/|\{proxy\})/i.test(url))) return;
         if (ctlKeys.indexOf(id) >= 0) return;
         servers.push({
           name: typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : 'Server',
@@ -1054,10 +1064,90 @@
      v3.2، لكنه لا يحذف قنوات مخصصة ولا ترتيبًا أضافهما خالد من التحكم؛
      إيقافهما يكون بحقلي controlEnabled/customEnabled إن أرسلهما الوركر،
      أو بإفراغ القوائم. لا حقل صالحًا = لا لمس للصفحة إطلاقًا. */
+  /* أقسام جديدة أنشأها خالد من لوحة التحكم: تُسجَّل في SECTIONS
+     وCATEGORIES ويُبنى لها قسم وشبكة وزر رصيف سفلي، فتظهر في شريط
+     الأقسام والقائمة الجانبية والرصيف كأي قسم أصلي. الفاسد أو المكرر
+     يُتجاهل وحده (fail-open)، والقسم بلا قناة ظاهرة يبقى عدّاده صفرًا
+     ورأسه مخفيًا، والوركر لا يرسله أصلًا إن فرغ من القنوات الظاهرة. */
+  function registerCustomSections(sections) {
+    if (!Array.isArray(sections)) return 0;
+    var added = 0;
+    sections.slice(0, 50).forEach(function (sec) {
+      if (!isPlainObject(sec)) return;
+      var key = typeof sec.key === 'string' ? sec.key.trim() : '';
+      var label = typeof sec.label === 'string' ? sec.label.trim().slice(0, 60) : '';
+      if (!/^sec-[a-z0-9][a-z0-9-]*$/.test(key) || !label) return;
+      if (SECTIONS.indexOf(key) > -1 || GENERAL.indexOf(key) > -1) return;
+      if (document.getElementById(key)) return;
+      SECTIONS.push(key);
+      GROUP_LABELS[key] = label;
+      var favsAt = CATEGORIES.findIndex(function (c) { return c.id === 'favs'; });
+      var cat = { id: key, label: label, icon: 'tv' };
+      if (favsAt > -1) CATEGORIES.splice(favsAt, 0, cat); else CATEGORIES.push(cat);
+      var main = document.querySelector('main');
+      var favsSection = document.getElementById('favs');
+      if (main) {
+        var section = document.createElement('section');
+        section.id = key;
+        section.className = 'category-section';
+        section.setAttribute('aria-labelledby', key + 'Heading');
+        var head = document.createElement('div');
+        head.className = 'section-head';
+        var wrap = document.createElement('div');
+        var h2 = document.createElement('h2');
+        h2.id = key + 'Heading';
+        h2.tabIndex = -1;
+        h2.textContent = label;
+        wrap.appendChild(h2);
+        var count = document.createElement('span');
+        count.className = 'count';
+        count.dataset.sectionCount = key;
+        head.appendChild(wrap);
+        head.appendChild(count);
+        var grid = document.createElement('div');
+        grid.className = 'channels-grid';
+        grid.id = 'grid-' + key;
+        section.appendChild(head);
+        section.appendChild(grid);
+        if (favsSection && favsSection.parentNode === main) main.insertBefore(section, favsSection);
+        else main.appendChild(section);
+      }
+      var bottom = document.getElementById('bottomNav');
+      if (bottom && !bottom.querySelector('[data-cat="' + key + '"]')) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bn-item';
+        btn.dataset.cat = key;
+        var bubble = document.createElement('span');
+        bubble.className = 'bn-bubble';
+        bubble.appendChild(svgIcon('tv'));
+        var text = document.createElement('span');
+        text.textContent = label;
+        btn.appendChild(bubble);
+        btn.appendChild(text);
+        var favsBtn = bottom.querySelector('[data-cat="favs"]');
+        if (favsBtn) bottom.insertBefore(btn, favsBtn); else bottom.appendChild(btn);
+      }
+      added++;
+    });
+    if (added) {
+      var active = document.querySelector('#topNav .nav-item.active, #sideNav .nav-item.active');
+      var activeCat = active ? active.dataset.cat : 'home';
+      buildNav(document.getElementById('sideNav'));
+      buildNav(document.getElementById('topNav'));
+      document.querySelectorAll('#sideNav .nav-item, #topNav .nav-item').forEach(function (btn) {
+        var on = btn.dataset.cat === activeCat;
+        btn.classList.toggle('active', on);
+        if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+      });
+    }
+    return added;
+  }
   function applyControl(d) {
     if (!isPlainObject(d) || d.ok === false) return null;
     var monitorEnabled = d.enabled !== false && d.monitorEnabled !== false;
     var controlEnabled = d.controlEnabled !== false && d.customEnabled !== false;
+    var hasSections = controlEnabled && Array.isArray(d.sections);
     var hasCustom = controlEnabled && Array.isArray(d.customChannels);
     var hasExtra = controlEnabled && isPlainObject(d.extraServers);
     var channelOrder = controlEnabled ? cleanOrderMap(d.channelOrder) : null;
@@ -1065,7 +1155,8 @@
     var identityOverrides = controlEnabled ? cleanIdentityOverrides(d.identityOverrides) : null;
     var hasMonitor = monitorEnabled
       && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || isPlainObject(d.overrides));
-    if (!hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides && !hasMonitor) return null;
+    if (!hasSections && !hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides && !hasMonitor) return null;
+    var addedSections = hasSections ? registerCustomSections(d.sections) : 0;
     var added = hasCustom ? mergeCustomChannels(d.customChannels) : 0;
     var addedExtra = hasExtra ? mergeExtraServers(d.extraServers) : 0;
     var identityChanged = identityOverrides ? applyIdentityOverrides(identityOverrides) : 0;
@@ -1084,7 +1175,8 @@
     } catch (e) { /* متصفح قديم: نكتفي بإعادة رسم المفضلة والسجل */ }
     if (!notified && window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
     if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
-    return { added: added, addedExtra: addedExtra, hidden: hidden, identityChanged: identityChanged };
+    return { added: added, addedExtra: addedExtra, hidden: hidden,
+      identityChanged: identityChanged, addedSections: addedSections };
   }
   window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
   window.__PITA_CONTROL = {
@@ -1093,7 +1185,8 @@
     mergeCustomChannels: mergeCustomChannels,
     mergeExtraServers: mergeExtraServers,
     applyServerOrder: applyServerOrder,
-    applyIdentityOverrides: applyIdentityOverrides
+    applyIdentityOverrides: applyIdentityOverrides,
+    registerCustomSections: registerCustomSections
   };
   (function fetchControlStatus() {
     if (typeof fetch !== 'function') return;
@@ -1790,6 +1883,7 @@
       document.getElementById('loadingSpinner').style.display = 'none';
       destroyTsPlayer();
       destroyHlsPlayer();
+      destroyDashPlayer();
       const old = container.querySelector('iframe'); if (old) old.remove();
       container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
       if (!document.getElementById('playerElement')) {
@@ -1897,6 +1991,32 @@
       if (v) v.remove();
     }
 
+    // ===== تشغيل MPD/DASH عبر dash.js — تُحمَّل عند أول حاجة فقط =====
+    let dashPlayer = null;
+    let dashLoading = null;
+    function loadDash() {
+      if (window.dashjs) return Promise.resolve();
+      if (dashLoading) return dashLoading;
+      dashLoading = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js';
+        sc.onload = resolve;
+        sc.onerror = (e) => { dashLoading = null; reject(e); };
+        document.head.appendChild(sc);
+      });
+      return dashLoading;
+    }
+    function destroyDashPlayer() {
+      try { if (dashPlayer) dashPlayer.reset(); } catch (e) { }
+      dashPlayer = null;
+      const v = document.getElementById('dashVideo');
+      if (v) {
+        v.onerror = null;
+        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { }
+        v.remove();
+      }
+    }
+
     // ===== تشغيل HLS (روابط m3u8) عبر مكتبة hls.js — بديل JW Player =====
     // تُحمَّل المكتبة عند أول تشغيل فقط (لا تُثقل الصفحة الرئيسية)، وفي Safari/iOS بدون MSE نستخدم التشغيل الأصلي.
     let hlsPlayer = null;
@@ -1967,8 +2087,9 @@
     }
     function setCastState(title, url, type) {
       if (!url || typeof url !== 'string') { castState = null; syncCastButton(); return; }
-      var kind = type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url) ? 'ts'
-        : (type === 'hls' || /m3u8/i.test(url) || /^ch:/i.test(url) ? 'hls' : 'page');
+      var kind = type === 'mpd' || /\.mpd(\?|#|$)/i.test(url) ? 'mpd'
+        : (type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url) ? 'ts'
+        : (type === 'hls' || /m3u8/i.test(url) || /^ch:/i.test(url) ? 'hls' : 'page'));
       var absolute = url;
       try { absolute = new URL(url, window.location.href).href; } catch (e) { /* keep original */ }
       castState = { title: title || 'PITA DZ TV', url: absolute, kind: kind };
@@ -1982,6 +2103,7 @@
       params.set('url', castState.url);
       params.set('secure_uri', 'true');
       if (castState.kind === 'hls') params.set('mime_type', 'application/vnd.apple.mpegurl');
+      if (castState.kind === 'mpd') params.set('mime_type', 'application/dash+xml');
       if (castState.kind === 'ts') params.set('mime_type', 'video/mp2t');
       try {
         var streamUrl = new URL(castState.url);
@@ -2039,6 +2161,7 @@
       destroyTsPlayer();
       clearPlayerMsg();
       destroyHlsPlayer();
+      destroyDashPlayer();
       const __pc = document.getElementById('playerContainer');
       if (__pc) __pc.classList.remove('matches-mode');
       const __oldIf = __pc && __pc.querySelector('iframe');
@@ -2145,11 +2268,13 @@
       const u = String(s.url);
       if (s.type === 'iframe') return 'iframe';
       if (s.type === 'capture') return 'hls';
+      if (s.type === 'mpd' || /\.mpd(?:[?#]|$)/i.test(u) || /[?&]extension=mpd(?:&|$)/i.test(u)) return 'mpd';
       if (s.type === 'hls' || /m3u8/i.test(u) || /^ch:/i.test(u)) return 'hls';
+      if (s.type === 'flv' || /\.flv(\?|#|$)/i.test(u)) return 'flv';
       if (s.type === 'ts' || s.type === 'tsaac' || /\.ts(\?|#|$)/i.test(u)) return 'ts';
       return 'iframe';
     }
-    function srvKindLabel(k) { return k === 'hls' ? 'HLS' : (k === 'ts' ? 'TS' : 'إطار'); }
+    function srvKindLabel(k) { return k === 'hls' ? 'HLS' : (k === 'mpd' ? 'MPD' : (k === 'ts' ? 'TS' : (k === 'flv' ? 'FLV' : 'إطار'))); }
 
     // ---------- الواجهة ----------
     function srvNote(text, kind) {
@@ -2708,11 +2833,15 @@
       // رابط يدل على HLS (…m3u8 في المسار أو في الاستعلام مثل extension=m3u8) يُعامل كـ HLS حتى لو كُتب له النوع 'ts'
       const looksHls = /m3u8/i.test(url);
       if (looksHls && (type === 'ts' || type === 'tsaac')) type = 'hls';
-      const isTs = !looksHls && (type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url));
+      const isMpd = type === 'mpd' || /\.mpd(\?|#|$)/i.test(url) || /[?&]extension=mpd(?:&|$)/i.test(url);
+      if (isMpd) type = 'mpd';
+      const isFlv = !looksHls && !isMpd && (type === 'flv' || /\.flv(\?|#|$)/i.test(url));
+      const isTs = !looksHls && !isMpd && (isFlv || type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url));
       destroyTsPlayer();
       destroyHlsPlayer();
+      destroyDashPlayer();
       clearPlayerMsg();
-      url = autoProxy(url, type === 'hls' || type === 'ts' || type === 'tsaac', _useAlt, type === 'tsaac');
+      url = autoProxy(url, type === 'hls' || type === 'ts' || type === 'tsaac' || isFlv || isMpd, _useAlt, type === 'tsaac');
       setCastState(title, url, isTs ? 'ts' : type);
 
       // تنظيف المحتوى السابق (إطار/أزرار)؛ مشغّلا TS وHLS نُظِّفا أعلاه
@@ -2746,7 +2875,7 @@
           if (!video.isConnected) return; // أُغلقت النافذة قبل تحميل المكتبة
           if (!window.mpegts || !mpegts.isSupported()) throw new Error('mpegts unsupported');
           tsPlayer = mpegts.createPlayer(
-            { type: 'mpegts', isLive: true, url: url },
+            { type: isFlv ? 'flv' : 'mpegts', isLive: true, url: url },
             {
               enableWorker: true,
               enableStashBuffer: false,              // زمن تأخير أقل وتعافٍ أسرع في البث المباشر
@@ -2771,6 +2900,11 @@
               playEngine(title, origUrl, 'tsaac', _fallbackDone, _useAlt);
               return;
             }
+            if (d !== 'HttpStatusCodeInvalid' && _retry === 0 && type !== 'tsaac') {
+              // قد يكون البث FLV مكتوبًا ts أو العكس: جرّب النوع الآخر مرة.
+              playEngine(title, origUrl, isFlv ? 'ts' : 'flv', _fallbackDone, _useAlt, 1);
+              return;
+            }
             if (d !== 'HttpStatusCodeInvalid' && _retry < 3) {
               showPlayerMsg('انقطع البث (' + (d || t) + ') — إعادة المحاولة ' + (_retry + 1) + '/3…');
               setTimeout(() => {
@@ -2788,6 +2922,66 @@
           if (srvFail(att, 'mpegts-load', 'تعذّر تحميل مشغّل TS')) return;
           spinner.style.display = 'none';
           showPlayerMsg('⚠ تعذّر تحميل مشغّل TS.', function () { playEngine(title, origUrl, type, _fallbackDone, _useAlt); });
+        });
+      } else if (isMpd) {
+        playerDiv.remove();
+        const video = document.createElement('video');
+        video.id = 'dashVideo';
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'auto';
+        video.setAttribute('aria-label', 'مشغّل ' + title);
+        container.appendChild(video);
+        const staleDash = () => mySeq !== playSeq || !video.isConnected;
+        let dashPlayed = false;
+        const failDash = (reason, detail) => {
+          if (staleDash()) return;
+          console.error('MPD error:', reason, detail);
+          spinner.style.display = 'none';
+          if (srvFail(att, reason, detail)) return;
+          showPlayerMsg('⚠ ' + detail + ' — يمكنك إعادة المحاولة أو اختيار سيرفر آخر إن توفر.',
+            function () { playEngine(title, origUrl, type, _fallbackDone, _useAlt); });
+        };
+        video.addEventListener('playing', () => {
+          dashPlayed = true;
+          spinner.style.display = 'none';
+          srvOk(att);
+        });
+        video.addEventListener('waiting', () => { if (dashPlayed && !staleDash()) spinner.style.display = 'block'; });
+        srvArm(att, SRV_START_TIMEOUT, () => video.paused && video.readyState >= 2);
+        loadDash().then(() => {
+          if (staleDash()) return;
+          if (!window.dashjs || !dashjs.supportsMediaSource()) {
+            failDash('mpd-unsupported', 'متصفحك لا يدعم تشغيل MPD/DASH (يلزم MSE) — جرّب Chrome أو Edge أو سيرفرًا آخر.');
+            return;
+          }
+          const player = dashjs.MediaPlayer().create();
+          dashPlayer = player;
+          // تبديل جودة تلقائي حسب سرعة المشاهد، كما HLS.
+          player.updateSettings({
+            streaming: {
+              abr: { autoSwitchBitrate: { video: true, audio: true } },
+              buffer: { fastSwitchEnabled: true }
+            }
+          });
+          player.on(dashjs.MediaPlayer.events.ERROR, (ev) => {
+            if (player !== dashPlayer || staleDash()) return;
+            const err = (ev && ev.error) || {};
+            const msg = String(err.message || err.code || '');
+            if (/drm|key|license|widevine|playready|fairplay|protection/i.test(msg)) {
+              failDash('mpd-drm', 'هذا البث محمي DRM ولا يعمل دون ترخيص من صاحب الحق.');
+            } else if (/codec|decode|incompatible/i.test(msg)) {
+              failDash('mpd-codec', 'المتصفح لا يدعم ترميز هذا البث (قد يكون HEVC) — جرّب سيرفرًا آخر.');
+            } else {
+              failDash('mpd-error', 'تعذّر تشغيل MPD' + (msg ? ' (' + msg.slice(0, 80) + ')' : '') + ': المصدر لا يرد أو توكنه منتهٍ.');
+            }
+          });
+          player.initialize(video, url, true);
+        }).catch((e) => {
+          console.error('dash.js load failed', e);
+          failDash('mpd-load', 'تعذّر تحميل مشغّل MPD/DASH.');
         });
       } else if (type === 'hls' || url.includes('.m3u8')) {
         playerDiv.remove();
@@ -2924,6 +3118,7 @@
 
       destroyTsPlayer();
       destroyHlsPlayer();
+      destroyDashPlayer();
       clearPlayerMsg();
       if (container) container.classList.remove('matches-mode');
 
