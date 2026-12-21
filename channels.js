@@ -671,7 +671,17 @@ var CHANNELS = [
     ] },
   { name: "RMC SPORT 1 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
-   { name: "Server 0", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }
+   { name: "Server 0", url: "{proxy}?c=rmc-sport-1-hd-fr-2h45tq", type: "hls" },
+   { name: "Server 1", url: "{proxy}?c=rmc-sport-1-hd-fr-4gyjkh", type: "hls" },
+   { name: "Server 2", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }
+    ] },
+  { name: "RMC SPORT 2 FR", groups: ["sports_fr"], icon: "futbol",
+    servers: [
+   { name: "Server 0", url: "{proxy}?c=rmc-sport-2-hd-fr-apn4dx", type: "hls" }
+    ] },
+  { name: "Rmc sport Access", groups: ["sports_fr"], icon: "sport",
+    servers: [
+   { name: "Server 0", url: "{proxy}?c=rmc-sport-access-82jcis", type: "hls" }
     ] },
   { name: "Bein Sport USA", groups: ["sports_fr"], icon: "futbol", url: "{proxy}?c=bein-sport-usa-eseego", type: "hls" },
   { name: "Bein Sports ENG Xtra (720p)", groups: ["sports_fr"], icon: "futbol", url: "{proxy}?c=bein-sports-eng-xtra-720p-hw76h5", type: "hls" },
