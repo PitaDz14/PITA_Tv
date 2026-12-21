@@ -575,9 +575,14 @@
   }
   /* ===== PITA TV Control: دمج بيانات الوركر (قنوات مخصصة + ترتيب) =====
      العقد: {ok, enabled, disabled, disabledChannels, overrides,
-     customChannels:[{key,name,groups,icon,servers:[{name,url,type}]}],
+     customChannels:[{key,name,groups,icon,servers:[{id,name,url,type}]}],
+     extraServers:{channelKey:[{id,name,url,type:'iframe'}]},
+     identityOverrides:{channelKey:{name,logo,icon}},
      channelOrder:{group:[channelKeys]},
      serverOrder:{channelKey:[serverKeysOrNames]}}
+     سيرفر iframe المضاف رابطه كما هو دون تشفير بطلب خالد، ويُدمج في
+     قناته قبل الترتيب وإخفاءات المراقبة حتى يبقى ظاهرًا إن عُطّلت
+     سيرفراتها الأصلية كلها، ويختفي وحده إن عُطّل من اللوحة.
      الحقول الجديدة اختيارية: غيابها أو فسادها يعني الموقع كما هو اليوم
      تمامًا (fail-open)، وكل حقل فاسد يُتجاهل وحده دون إسقاط البقية. */
   function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -751,6 +756,65 @@
     });
     return added;
   }
+  /* دمج سيرفرات مضافة من لوحة التحكم في قنوات الملف بمفتاح القناة
+     الثابت. الفاسد أو المكرر يُتخطى وحده، ولا لمس لبقية القنوات. */
+  function mergeExtraServers(extraServers) {
+    if (!isPlainObject(extraServers)) return 0;
+    var byChannelKey = Object.create(null);
+    list.forEach(function (meta) {
+      channelIdentifiers(meta).forEach(function (k) {
+        if (!byChannelKey[k]) byChannelKey[k] = meta;
+      });
+    });
+    var added = 0;
+    Object.keys(extraServers).slice(0, 1000).forEach(function (channelKey) {
+      var meta = byChannelKey[channelKey];
+      var rawList = extraServers[channelKey];
+      if (!meta || !Array.isArray(rawList)) return;
+      var c = meta.raw;
+      var servers = Array.isArray(c.servers) ? c.servers.slice()
+        : (c.url ? [{ name: 'Server 0', url: c.url, type: c.type || '' }] : []);
+      var monKeys = (meta.monitorServerKeys || []).slice();
+      var ctlKeys = (meta.serverControlKeys || []).slice();
+      var origIndex = (meta.serverOrigIndex || []).slice();
+      while (monKeys.length < servers.length) monKeys.push('');
+      while (ctlKeys.length < servers.length) ctlKeys.push('');
+      while (origIndex.length < servers.length) origIndex.push(origIndex.length);
+      var nextOrig = origIndex.length
+        ? Math.max.apply(null, origIndex.concat([servers.length - 1])) + 1 : servers.length;
+      var changed = false;
+      rawList.slice(0, 50).forEach(function (entry) {
+        if (!isPlainObject(entry)) return;
+        var id = typeof entry.id === 'string' ? entry.id.trim()
+          : (typeof entry.key === 'string' ? entry.key.trim() : '');
+        var url = normalizeControlUrl(entry.url);
+        if (!id || !/^https?:\/\//i.test(url)) return;
+        if (ctlKeys.indexOf(id) >= 0) return;
+        servers.push({
+          name: typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : 'Server',
+          url: url,
+          type: typeof entry.type === 'string' && entry.type.trim()
+            ? entry.type.trim().toLowerCase() : 'iframe'
+        });
+        monKeys.push('');
+        ctlKeys.push(id);
+        origIndex.push(nextOrig++);
+        changed = true;
+        added++;
+      });
+      if (!changed) return;
+      meta.raw = Object.assign({}, c, { servers: servers });
+      delete meta.raw.url;
+      if (meta.raw.type === 'open') meta.raw.type = '';
+      meta.type = meta.raw.type || '';
+      meta.serverCount = servers.length;
+      meta.monitorServerKeys = monKeys;
+      meta.serverControlKeys = ctlKeys;
+      meta.serverOrigIndex = origIndex;
+      meta.legacyOnclick = legacyOnclickOf(meta.raw);
+    });
+    return added;
+  }
   /* ترتيب سيرفرات كل قناة: المذكورة أولًا بترتيبها (بالمفتاح أو الاسم)
      ثم البقية بترتيبها الأصلي، دون إسقاط أو تكرار. خريطة فارغة أو قناة
      غير مذكورة تعيد الترتيب الأصلي، لأن الحالة الواصلة كاملة دائمًا. */
@@ -914,6 +978,78 @@
     if (window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
     return hiddenChannels;
   }
+  /* تجاوزات الاسم والشعار من لوحة التحكم بمفتاح القناة الثابت: الاسم
+     الجديد يظهر في البطاقات والبحث والمفضلة والسجل والمشغل، والأصلي
+     يبقى في البحث أيضًا. لا تغيير في معرّف البطاقة أو المفتاح أو
+     الترتيب، فالمفضلة والسجل لا ينكسران. الفاسد يُتجاهل وحده. */
+  function cleanIdentityOverrides(v) {
+    if (!isPlainObject(v)) return null;
+    var out = Object.create(null);
+    Object.keys(v).slice(0, 2000).forEach(function (k) {
+      var entry = v[k];
+      if (!isPlainObject(entry)) return;
+      var clean = {};
+      if (typeof entry.name === 'string' && entry.name.trim())
+        clean.name = entry.name.trim().slice(0, 120);
+      if (typeof entry.logo === 'string' && entry.logo.trim()) {
+        var logo = entry.logo.trim();
+        if (/^https?:\/\//i.test(logo)) clean.logo = logo;
+        else if (logo.indexOf('/control/logo/') === 0) clean.logo = PROXY_BASE + logo.slice(1);
+      }
+      if (typeof entry.icon === 'string' && entry.icon.trim())
+        clean.icon = entry.icon.trim().slice(0, 30);
+      if (clean.name || clean.logo || clean.icon) out[k] = clean;
+    });
+    return out;
+  }
+  function applyIdentityOverrides(overrides) {
+    if (!isPlainObject(overrides)) return 0;
+    var changed = 0;
+    list.forEach(function (meta) {
+      var entry = null;
+      channelIdentifiers(meta).forEach(function (k) {
+        if (!entry && overrides[k]) entry = overrides[k];
+      });
+      if (!entry) return;
+      if (!meta.originalName) meta.originalName = meta.name;
+      if (entry.name && entry.name !== meta.name) {
+        meta.name = entry.name;
+        meta.title = entry.name;
+        meta.raw = Object.assign({}, meta.raw, { name: entry.name, title: entry.name });
+        meta.searchText = normalizeText([entry.name, meta.originalName]
+          .concat(meta.groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' '));
+        if (!byTitle[entry.name]) byTitle[entry.name] = meta;
+        changed++;
+      }
+      if (entry.logo) {
+        meta.logo = entry.logo;
+        meta.icon = '';
+        meta.raw = Object.assign({}, meta.raw, { logo: entry.logo, icon: '' });
+        changed++;
+      } else if (entry.icon) {
+        meta.icon = entry.icon;
+        meta.logo = '';
+        meta.raw = Object.assign({}, meta.raw, { icon: entry.icon, logo: '' });
+        changed++;
+      }
+      document.querySelectorAll('.channel-card[data-id="' + meta.id + '"]').forEach(function (card) {
+        card.dataset.title = meta.title;
+        card.dataset.name = meta.name;
+        var nameEl = card.querySelector('.channel-name');
+        if (nameEl) nameEl.textContent = meta.name;
+        var main = card.querySelector('.card-main');
+        if (main) main.setAttribute('aria-label', 'تشغيل ' + meta.name);
+        var fav = card.querySelector('.fav-btn');
+        if (fav) fav.setAttribute('aria-label', 'إضافة ' + meta.name + ' إلى المفضلة');
+        var avatar = card.querySelector('.channel-avatar');
+        if (avatar) {
+          var fresh = makeAvatar(meta, card.dataset.group);
+          avatar.replaceWith(fresh);
+        }
+      });
+    });
+    return changed;
+  }
   /* تطبيق رد الوركر كاملًا. enabled:false يوقف إخفاءات المراقبة كما في
      v3.2، لكنه لا يحذف قنوات مخصصة ولا ترتيبًا أضافهما خالد من التحكم؛
      إيقافهما يكون بحقلي controlEnabled/customEnabled إن أرسلهما الوركر،
@@ -923,12 +1059,16 @@
     var monitorEnabled = d.enabled !== false && d.monitorEnabled !== false;
     var controlEnabled = d.controlEnabled !== false && d.customEnabled !== false;
     var hasCustom = controlEnabled && Array.isArray(d.customChannels);
+    var hasExtra = controlEnabled && isPlainObject(d.extraServers);
     var channelOrder = controlEnabled ? cleanOrderMap(d.channelOrder) : null;
     var serverOrder = controlEnabled ? cleanOrderMap(d.serverOrder) : null;
+    var identityOverrides = controlEnabled ? cleanIdentityOverrides(d.identityOverrides) : null;
     var hasMonitor = monitorEnabled
       && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || isPlainObject(d.overrides));
-    if (!hasCustom && !channelOrder && !serverOrder && !hasMonitor) return null;
+    if (!hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides && !hasMonitor) return null;
     var added = hasCustom ? mergeCustomChannels(d.customChannels) : 0;
+    var addedExtra = hasExtra ? mergeExtraServers(d.extraServers) : 0;
+    var identityChanged = identityOverrides ? applyIdentityOverrides(identityOverrides) : 0;
     if (serverOrder) applyServerOrder(serverOrder);
     if (channelOrder) controlChannelOrder = channelOrder;
     var hidden = hasMonitor
@@ -944,14 +1084,16 @@
     } catch (e) { /* متصفح قديم: نكتفي بإعادة رسم المفضلة والسجل */ }
     if (!notified && window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
     if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
-    return { added: added, hidden: hidden };
+    return { added: added, addedExtra: addedExtra, hidden: hidden, identityChanged: identityChanged };
   }
   window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
   window.__PITA_CONTROL = {
     apply: applyControl,
     orderedForGroup: orderedForGroup,
     mergeCustomChannels: mergeCustomChannels,
-    applyServerOrder: applyServerOrder
+    mergeExtraServers: mergeExtraServers,
+    applyServerOrder: applyServerOrder,
+    applyIdentityOverrides: applyIdentityOverrides
   };
   (function fetchControlStatus() {
     if (typeof fetch !== 'function') return;
