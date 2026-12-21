@@ -583,6 +583,7 @@
      customChannels:[{key,name,groups,icon,servers:[{id,name,url,type}]}],
      extraServers:{channelKey:[{id,name,url,type:'iframe'}]},
      identityOverrides:{channelKey:{name,logo,icon}},
+     serverNames:{serverKey:name}, serverUrlOverrides:{serverKey:url},
      channelOrder:{group:[channelKeys]},
      serverOrder:{channelKey:[serverKeysOrNames]}}
      سيرفر iframe المضاف رابطه كما هو دون تشفير بطلب خالد، ويُدمج في
@@ -1143,6 +1144,60 @@
     }
     return added;
   }
+  /* أسماء سيرفرات معدّلة من اللوحة بمفتاح السيرفر الثابت، وروابط
+     صريحة غير مشفرة من محرر اللوحة (protect:false). الفاسد يُتجاهل
+     وحده، والمفتاح الموضعي s-<channelKey>-<index> لغير القابلة للفحص. */
+  function cleanServerNames(v) {
+    if (!isPlainObject(v)) return null;
+    var out = Object.create(null);
+    Object.keys(v).slice(0, 4000).forEach(function (k) {
+      if (typeof v[k] === 'string' && v[k].trim()) out[k] = v[k].trim().slice(0, 80);
+    });
+    return out;
+  }
+  function cleanServerUrlOverrides(v) {
+    if (!isPlainObject(v)) return null;
+    var out = Object.create(null);
+    Object.keys(v).slice(0, 4000).forEach(function (k) {
+      var url = normalizeControlUrl(v[k]);
+      if (url && /^(?:https?:\/\/|\{proxy\})/i.test(url)) out[k] = url;
+    });
+    return out;
+  }
+  function applyServerNamesAndUrls(serverNames, serverUrlOverrides) {
+    var changed = 0;
+    list.forEach(function (meta) {
+      var c = meta.raw;
+      if (!Array.isArray(c.servers)) return;
+      var touched = false;
+      var servers = c.servers.map(function (srv, si) {
+        var keys = [(meta.monitorServerKeys || [])[si] || '',
+          (meta.serverControlKeys || [])[si] || ''];
+        channelIdentifiers(meta).forEach(function (ck) {
+          keys.push('s-' + ck + '-' + ((meta.serverOrigIndex || [])[si] != null
+            ? meta.serverOrigIndex[si] : si));
+        });
+        var name = null, url = null;
+        keys.forEach(function (k) {
+          if (!k) return;
+          if (name == null && serverNames && serverNames[k]) name = serverNames[k];
+          if (url == null && serverUrlOverrides && serverUrlOverrides[k])
+            url = serverUrlOverrides[k];
+        });
+        if (name == null && url == null) return srv;
+        touched = true;
+        var next = Object.assign({}, srv);
+        if (name != null) next.name = name;
+        if (url != null) next.url = url;
+        return next;
+      });
+      if (!touched) return;
+      meta.raw = Object.assign({}, c, { servers: servers });
+      meta.legacyOnclick = legacyOnclickOf(meta.raw);
+      changed++;
+    });
+    return changed;
+  }
   function applyControl(d) {
     if (!isPlainObject(d) || d.ok === false) return null;
     var monitorEnabled = d.enabled !== false && d.monitorEnabled !== false;
@@ -1153,13 +1208,18 @@
     var channelOrder = controlEnabled ? cleanOrderMap(d.channelOrder) : null;
     var serverOrder = controlEnabled ? cleanOrderMap(d.serverOrder) : null;
     var identityOverrides = controlEnabled ? cleanIdentityOverrides(d.identityOverrides) : null;
+    var serverNames = controlEnabled ? cleanServerNames(d.serverNames) : null;
+    var serverUrlOverrides = monitorEnabled ? cleanServerUrlOverrides(d.serverUrlOverrides) : null;
     var hasMonitor = monitorEnabled
       && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || isPlainObject(d.overrides));
-    if (!hasSections && !hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides && !hasMonitor) return null;
+    if (!hasSections && !hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides
+      && !serverNames && !serverUrlOverrides && !hasMonitor) return null;
     var addedSections = hasSections ? registerCustomSections(d.sections) : 0;
     var added = hasCustom ? mergeCustomChannels(d.customChannels) : 0;
     var addedExtra = hasExtra ? mergeExtraServers(d.extraServers) : 0;
     var identityChanged = identityOverrides ? applyIdentityOverrides(identityOverrides) : 0;
+    var serverNamesChanged = (serverNames || serverUrlOverrides)
+      ? applyServerNamesAndUrls(serverNames, serverUrlOverrides) : 0;
     if (serverOrder) applyServerOrder(serverOrder);
     if (channelOrder) controlChannelOrder = channelOrder;
     var hidden = hasMonitor
@@ -1176,7 +1236,8 @@
     if (!notified && window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
     if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
     return { added: added, addedExtra: addedExtra, hidden: hidden,
-      identityChanged: identityChanged, addedSections: addedSections };
+      identityChanged: identityChanged, addedSections: addedSections,
+      serverNamesChanged: serverNamesChanged };
   }
   window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
   window.__PITA_CONTROL = {
@@ -1186,6 +1247,7 @@
     mergeExtraServers: mergeExtraServers,
     applyServerOrder: applyServerOrder,
     applyIdentityOverrides: applyIdentityOverrides,
+    applyServerNamesAndUrls: applyServerNamesAndUrls,
     registerCustomSections: registerCustomSections
   };
   (function fetchControlStatus() {
