@@ -677,7 +677,8 @@ var CHANNELS = [
     ] },
   { name: "RMC SPORT 2 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
-   { name: "Server 0", url: "{proxy}?c=rmc-sport-2-hd-fr-apn4dx", type: "hls" }
+   { name: "Server 0", url: "{proxy}?c=rmc-sport-2-fr-hzgxnv", type: "hls" },
+   { name: "Server 1", url: "{proxy}?c=rmc-sport-2-hd-fr-apn4dx", type: "hls" }
     ] },
   { name: "Rmc sport Access", groups: ["sports_fr"], icon: "sport",
     servers: [
