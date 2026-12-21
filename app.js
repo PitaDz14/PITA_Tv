@@ -1255,7 +1255,7 @@
     var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, 2500) : null;
     fetch('https://pita-proxy.khaled26101992.workers.dev/monitor/status', {
-      cache: 'no-store',
+      cache: 'default',
       signal: controller ? controller.signal : undefined
     }).then(function (r) {
       if (!r.ok) return null;
