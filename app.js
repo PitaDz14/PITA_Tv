@@ -382,6 +382,25 @@
       }
       var err = validate(c, i);
       if (err) { errors.push(err); return; }
+      // مفاتيح سيرفرات المراقبة v3.2: ثابتة لا تعتمد على الرابط، وعدّ التكرار
+      // بين السيرفرات القابلة للفحص فقط ليطابق الوركر حرفيًا.
+      var monServerKeys = [];
+      (function () {
+        var occ = channelKeyCounts[monitorChannelBase(c.name, c.groups)] || 1;
+        var seenSrv = Object.create(null);
+        var srvs = Array.isArray(c.servers) && c.servers.length
+          ? c.servers : (c.url ? [{ name: '', url: c.url, type: c.type }] : []);
+        srvs.forEach(function (sv) {
+          var t = String((sv && sv.type) || c.type || '').toLowerCase();
+          var eligible = sv && typeof sv.url === 'string' && sv.url
+            && (t === 'hls' || t === 'ts' || t === 'tsaac')
+            && !/\.html(?:[?#]|$)/i.test(sv.url);
+          if (!eligible) { monServerKeys.push(''); return; }
+          var sn = monitorNormalizeName(sv.name || '');
+          seenSrv[sn] = (seenSrv[sn] || 0) + 1;
+          monServerKeys.push(monitorServerKey(c.name, c.groups, occ, sv.name || '', seenSrv[sn]));
+        });
+      })();
       var title = c.title || c.name;
       var baseSlug = slugify(title);
       slugCounts[baseSlug] = (slugCounts[baseSlug] || 0) + 1;
@@ -397,6 +416,7 @@
         type: c.type || '',
         serverCount: Array.isArray(c.servers) ? c.servers.length : 1,
         monitorChannelKey: monChannelKey,
+        monitorServerKeys: monServerKeys,
         legacyOnclick: legacyOnclickOf(c),
         searchText: normalizeText([c.name, title].concat(c.groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' ')),
         raw: c
@@ -435,8 +455,9 @@
   /* ===== مراقبة السيرفرات: إخفاء المعطّلة بقرار خالد من الخزنة =====
      مبدأ fail-open: أي فشل أو تأخر في جلب القائمة يعني ظهور كل السيرفرات
      كما كانت، دون كسر الصفحة. المفتاح بصمة FNV-1a نفسها في الوركر. */
-  function monitorServerKey(channel, server, url) {
-    var s = String(channel || '') + '\n' + String(server || '') + '\n' + String(url || '');
+  function monitorServerKey(channel, groups, channelOccurrence, server, serverOccurrence) {
+    var s = monitorChannelBase(channel, groups) + '\n' + (Number(channelOccurrence) || 1)
+      + '\n' + monitorNormalizeName(server) + '\n' + (Number(serverOccurrence) || 1);
     var h = 0x811c9dc5;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return 'm' + h.toString(16).padStart(8, '0');
@@ -478,13 +499,18 @@
         continue;
       }
       if (Array.isArray(c.servers)) {
-        var kept = c.servers.filter(function (s) {
-          return !disabled[monitorServerKey(meta.name, s.name || '', s.url)];
+        var keys = meta.monitorServerKeys || [];
+        var overrideApplied = false;
+        var kept = c.servers.filter(function (s, si) {
+          return !disabled[keys[si]];
         }).map(function (s) {
           // تجاوز مشفر من المراقبة: الموقع يستعمل ?c= مكان رابط channels.js
-          var k = monitorServerKey(meta.name, s.name || '', s.url);
-          return (overrides && overrides[k])
-            ? Object.assign({}, s, { url: '{proxy}?c=' + overrides[k] }) : s;
+          var k = keys[c.servers.indexOf(s)];
+          if (overrides && overrides[k]) {
+            overrideApplied = true;
+            return Object.assign({}, s, { url: '{proxy}?c=' + overrides[k] });
+          }
+          return s;
         });
         if (!kept.length) {
           list.splice(idx, 1);
@@ -493,19 +519,18 @@
           hiddenChannels++;
           continue;
         }
-        var urlsChanged = kept.some(function (s, i) { return s.url !== c.servers[i].url; });
-        if (kept.length !== c.servers.length || urlsChanged) {
+        if (kept.length !== c.servers.length || overrideApplied) {
           meta.raw = Object.assign({}, c, { servers: kept });
           meta.serverCount = kept.length;
           meta.legacyOnclick = legacyOnclickOf(meta.raw);
         }
-      } else if (c.url && disabled[monitorServerKey(meta.name, '', c.url)]) {
+      } else if (c.url && disabled[(meta.monitorServerKeys || [])[0]]) {
         list.splice(idx, 1);
         delete byId[meta.id];
         if (byTitle[meta.title] === meta) delete byTitle[meta.title];
         hiddenChannels++;
-      } else if (c.url && overrides && overrides[monitorServerKey(meta.name, '', c.url)]) {
-        meta.raw = Object.assign({}, c, { url: '{proxy}?c=' + overrides[monitorServerKey(meta.name, '', c.url)] });
+      } else if (c.url && overrides && overrides[(meta.monitorServerKeys || [])[0]]) {
+        meta.raw = Object.assign({}, c, { url: '{proxy}?c=' + overrides[(meta.monitorServerKeys || [])[0]] });
         meta.legacyOnclick = legacyOnclickOf(meta.raw);
       }
     }
