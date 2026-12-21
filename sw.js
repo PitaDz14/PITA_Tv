@@ -1,5 +1,5 @@
 // PITA TV service worker — شبكة أولًا لصفحة الموقع حتى تصل التحديثات فورًا، وتخزين احتياطي عند انقطاع الإنترنت.
-const CACHE_NAME = 'pita-tv-v28';
+const CACHE_NAME = 'pita-tv-v29';
 const SHELL = ['./', './index.html', './style.css', './player-theme.css', './app.js', './push.js', './stats.js', './channels.js', './manifest.json', './logo.svg', './icons/icon-192x192.png', './icons/icon-512x512.png'];
 
 self.addEventListener('install', event => {
