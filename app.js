@@ -370,7 +370,16 @@
     errors.push('ملف channels.js لم يُحمَّل أو فيه خطأ في الكتابة (قوس أو فاصلة ناقصة).');
   } else {
     var slugCounts = Object.create(null);
+    var channelKeyCounts = Object.create(null);
     CHANNELS.forEach(function (c, i) {
+      // مفتاح القناة للمراقبة يُحسب لكل قناة بترتيب الملف (حتى غير الصالحة)
+      // ليطابق عدّ الوركر عند تكرار الاسم والمجموعات.
+      var monChannelKey = '';
+      if (c && typeof c.name === 'string' && c.name.trim()) {
+        var monBase = monitorChannelBase(c.name, c.groups);
+        channelKeyCounts[monBase] = (channelKeyCounts[monBase] || 0) + 1;
+        monChannelKey = monitorChannelKey(c.name, c.groups, channelKeyCounts[monBase]);
+      }
       var err = validate(c, i);
       if (err) { errors.push(err); return; }
       var title = c.title || c.name;
@@ -387,6 +396,7 @@
         logo: c.logo || '',
         type: c.type || '',
         serverCount: Array.isArray(c.servers) ? c.servers.length : 1,
+        monitorChannelKey: monChannelKey,
         legacyOnclick: legacyOnclickOf(c),
         searchText: normalizeText([c.name, title].concat(c.groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' ')),
         raw: c
@@ -422,6 +432,126 @@
     makeRail: makeRail,
     playById: playById
   };
+  /* ===== مراقبة السيرفرات: إخفاء المعطّلة بقرار خالد من الخزنة =====
+     مبدأ fail-open: أي فشل أو تأخر في جلب القائمة يعني ظهور كل السيرفرات
+     كما كانت، دون كسر الصفحة. المفتاح بصمة FNV-1a نفسها في الوركر. */
+  function monitorServerKey(channel, server, url) {
+    var s = String(channel || '') + '\n' + String(server || '') + '\n' + String(url || '');
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'm' + h.toString(16).padStart(8, '0');
+  }
+  /* مفتاح القناة الكاملة: الاسم المطبّع + المجموعات مرتبة + رقم التكرار،
+     دون اعتماد على الرابط. نفس الدوال حرفيًا في الوركر. */
+  function monitorNormalizeName(name) {
+    return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function monitorChannelBase(name, groups) {
+    var g = Array.isArray(groups) ? groups.map(function (x) { return String(x); }).sort() : [];
+    return monitorNormalizeName(name) + '\n' + g.join(',');
+  }
+  function monitorChannelKey(name, groups, occurrence) {
+    var s = monitorChannelBase(name, groups) + '\n' + (Number(occurrence) || 1);
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'c' + h.toString(16).padStart(8, '0');
+  }
+  function applyMonitorDisabled(disabledKeys, disabledChannelKeys) {
+    var hasServers = !!(disabledKeys && disabledKeys.length);
+    var hasChannels = !!(disabledChannelKeys && disabledChannelKeys.length);
+    if (!hasServers && !hasChannels) return 0;
+    var disabled = Object.create(null);
+    (disabledKeys || []).forEach(function (k) { disabled[k] = true; });
+    var disabledChannels = Object.create(null);
+    (disabledChannelKeys || []).forEach(function (k) { disabledChannels[k] = true; });
+    var hiddenChannels = 0;
+    for (var idx = list.length - 1; idx >= 0; idx--) {
+      var meta = list[idx];
+      var c = meta.raw;
+      // قناة معطّلة كاملة بقرار خالد: تختفي مهما كان نوعها وحالة سيرفراتها
+      if (meta.monitorChannelKey && disabledChannels[meta.monitorChannelKey]) {
+        list.splice(idx, 1);
+        delete byId[meta.id];
+        if (byTitle[meta.title] === meta) delete byTitle[meta.title];
+        hiddenChannels++;
+        continue;
+      }
+      if (Array.isArray(c.servers)) {
+        var kept = c.servers.filter(function (s) {
+          return !disabled[monitorServerKey(meta.name, s.name || '', s.url)];
+        });
+        if (!kept.length) {
+          list.splice(idx, 1);
+          delete byId[meta.id];
+          if (byTitle[meta.title] === meta) delete byTitle[meta.title];
+          hiddenChannels++;
+          continue;
+        }
+        if (kept.length !== c.servers.length) {
+          meta.raw = Object.assign({}, c, { servers: kept });
+          meta.serverCount = kept.length;
+          meta.legacyOnclick = legacyOnclickOf(meta.raw);
+        }
+      } else if (c.url && disabled[monitorServerKey(meta.name, '', c.url)]) {
+        list.splice(idx, 1);
+        delete byId[meta.id];
+        if (byTitle[meta.title] === meta) delete byTitle[meta.title];
+        hiddenChannels++;
+      }
+    }
+    // إخفاء بطاقات القنوات التي لم يبقَ لها سيرفر، من كل الشبكات والرفوف
+    var alive = Object.create(null);
+    list.forEach(function (m) { alive[m.id] = true; });
+    document.querySelectorAll('.channel-card[data-id]').forEach(function (card) {
+      if (!alive[card.dataset.id]) card.remove();
+    });
+    document.querySelectorAll('.rail').forEach(function (rail) {
+      var gid = rail.dataset.rail;
+      var n = (gid === 'favs' || gid === 'history')
+        ? rail.querySelectorAll('.channel-card').length
+        : list.filter(function (m) { return m.groups.indexOf(gid) > -1; }).length;
+      var count = rail.querySelector('.rail-count');
+      if (count) count.textContent = n + ' قناة';
+      rail.hidden = !n;
+    });
+    // شارة عدد السيرفرات على البطاقات المتبقية تعكس العدد بعد الإخفاء
+    document.querySelectorAll('.channel-card[data-id]').forEach(function (card) {
+      var meta = byId[card.dataset.id];
+      if (!meta) return;
+      card.dataset.serverCount = String(meta.serverCount);
+      var badge = card.querySelector('.card-badge');
+      if (!badge || meta.type === 'open') return;
+      var label = meta.serverCount > 1 ? meta.serverCount + ' سيرفرات' : 'مباشر';
+      badge.classList.toggle('live', meta.serverCount <= 1);
+      var textNode = null;
+      badge.childNodes.forEach(function (node) { if (node.nodeType === 3) textNode = node; });
+      if (textNode) textNode.textContent = label; else badge.textContent = label;
+    });
+    updateCounts();
+    document.querySelectorAll('[data-nav-count]').forEach(function (el) {
+      var n = categoryCount(el.dataset.navCount);
+      if (n !== null && el.dataset.navCount !== 'favs' && el.dataset.navCount !== 'history') el.textContent = String(n);
+    });
+    if (window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
+    return hiddenChannels;
+  }
+  window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
+  (function fetchMonitorStatus() {
+    if (typeof fetch !== 'function') return;
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 2500) : null;
+    fetch('https://pita-proxy.khaled26101992.workers.dev/monitor/status', {
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (d) {
+      if (d && d.enabled && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels))) applyMonitorDisabled(d.disabled || [], d.disabledChannels || []);
+    }).catch(function () { /* fail-open: كل السيرفرات ظاهرة كما كانت */ });
+  })();
+
   window.__PITA_UPDATE_NAV_COUNTS = function (favs, history) {
     document.querySelectorAll('[data-nav-count="favs"]').forEach(function (el) { el.textContent = String(favs || 0); });
     document.querySelectorAll('[data-nav-count="history"]').forEach(function (el) { el.textContent = String(history || 0); });
@@ -2415,9 +2545,11 @@
       modalFav.setAttribute('aria-pressed', modalOn ? 'true' : 'false');
       modalFav.setAttribute('aria-label', modalOn ? 'إزالة القناة من المفضلة' : 'إضافة القناة إلى المفضلة');
     }
-    if (window.__PITA_UPDATE_NAV_COUNTS) window.__PITA_UPDATE_NAV_COUNTS(favorites.length, watchHistory.length);
+    var visibleFavs = favorites.filter(function (id) { return !!metaApi.byId[id]; }).length;
+    var visibleHistory = watchHistory.filter(function (entry) { return !!metaApi.byId[entry.id]; }).length;
+    if (window.__PITA_UPDATE_NAV_COUNTS) window.__PITA_UPDATE_NAV_COUNTS(visibleFavs, visibleHistory);
     var favsCount = $('#favsCount');
-    if (favsCount) favsCount.textContent = favorites.length ? favorites.length + ' قناة' : '';
+    if (favsCount) favsCount.textContent = visibleFavs ? visibleFavs + ' قناة' : '';
   }
   window.__PITA_SYNC_FAVORITES = syncFavorites;
 
@@ -2431,7 +2563,7 @@
         if (meta) favGrid.appendChild(metaApi.makeCard(meta, 'favs'));
       });
     }
-    if (favEmpty) favEmpty.hidden = favorites.length > 0;
+    if (favEmpty) favEmpty.hidden = favorites.some(function (id) { return !!metaApi.byId[id]; });
 
     var historyGrid = $('#history-grid');
     var historyEmpty = $('#history-empty');
@@ -2442,34 +2574,42 @@
         if (meta) historyGrid.appendChild(metaApi.makeCard(meta, 'history'));
       });
     }
-    if (historyEmpty) historyEmpty.hidden = watchHistory.length > 0;
+    if (historyEmpty) historyEmpty.hidden = watchHistory.some(function (entry) { return !!metaApi.byId[entry.id]; });
     var clearHistory = $('#clearHistory');
     if (clearHistory) clearHistory.hidden = watchHistory.length === 0;
 
     var personal = $('#personal-rails');
     if (personal) {
       personal.textContent = '';
-      if (watchHistory.length) {
+      var visibleHistoryMetas = watchHistory.map(function (entry) { return metaApi.byId[entry.id]; }).filter(Boolean);
+      if (visibleHistoryMetas.length) {
         personal.appendChild(metaApi.makeRail(
           'تابع المشاهدة',
-          watchHistory.slice(0, 12).map(function (entry) { return metaApi.byId[entry.id]; }).filter(Boolean),
+          visibleHistoryMetas.slice(0, 12),
           'history',
           function () { window.filterCategory('history'); },
-          watchHistory.length
+          visibleHistoryMetas.length
         ));
       }
-      if (favorites.length) {
+      var visibleFavMetas = favorites.map(function (id) { return metaApi.byId[id]; }).filter(Boolean);
+      if (visibleFavMetas.length) {
         personal.appendChild(metaApi.makeRail(
           'مفضلتك',
-          favorites.slice(0, 12).map(function (id) { return metaApi.byId[id]; }).filter(Boolean),
+          visibleFavMetas.slice(0, 12),
           'favs',
           function () { window.filterCategory('favs'); },
-          favorites.length
+          visibleFavMetas.length
         ));
       }
     }
     syncFavorites();
   }
+  window.__PITA_RENDER_PERSONAL = function () {
+    renderPersonal();
+    if (featuredId && !metaApi.byId[featuredId] && metaApi.list.length) {
+      setFeatured(metaApi.list[0].id, 'اختيار PITA TV');
+    }
+  };
   function toggleFavorite(id) {
     var meta = metaApi.byId[id];
     if (!meta) return;

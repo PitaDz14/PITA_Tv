@@ -550,42 +550,42 @@ var CHANNELS = [
   { name: "Alkass 1", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-1-d233k2", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass1", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Done&title=Alkass%201&bare=1", type: "iframe" }
     ] }, 
   { name: "Alkass 2", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-2-4ahggy", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass2", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Dtwo&title=Alkass%202&bare=1", type: "iframe" }
     ] }, 
    { name: "Alkass 3", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-3-ofpi1v", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass3", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Dthree&title=Alkass%203&bare=1", type: "iframe" }
     ] }, 
    { name: "Alkass 4", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-4-5tp6u9", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass4", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Dfour&title=Alkass%204&bare=1", type: "iframe" }
     ] }, 
    { name: "Alkass 5", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-5-4l92n1", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass5", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Dfive&title=Alkass%205&bare=1", type: "iframe" }
     ] }, 
    { name: "Alkass 6", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-6-t405qp", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass6", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Dsix&title=Alkass%206&bare=1", type: "iframe" }
     ] }, 
    { name: "Alkass 7", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-7-4hz4uu", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass7", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Dseven&title=Alkass%207&bare=1", type: "iframe" }
     ] }, 
    { name: "Alkass 8", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=alkass-8-kpr3wd", type: "hls" },
-      { name: "Server 1", url: "{proxy}?r=alkass8", type: "hls" }
+      { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Deight&title=Alkass%208&bare=1", type: "iframe" }
     ] }, 
   { name: "Sports Shahid", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Sports Shahid 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
