@@ -456,10 +456,11 @@
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return 'c' + h.toString(16).padStart(8, '0');
   }
-  function applyMonitorDisabled(disabledKeys, disabledChannelKeys) {
+  function applyMonitorDisabled(disabledKeys, disabledChannelKeys, overrides) {
     var hasServers = !!(disabledKeys && disabledKeys.length);
     var hasChannels = !!(disabledChannelKeys && disabledChannelKeys.length);
-    if (!hasServers && !hasChannels) return 0;
+    var hasOverrides = !!(overrides && Object.keys(overrides).length);
+    if (!hasServers && !hasChannels && !hasOverrides) return 0;
     var disabled = Object.create(null);
     (disabledKeys || []).forEach(function (k) { disabled[k] = true; });
     var disabledChannels = Object.create(null);
@@ -479,6 +480,11 @@
       if (Array.isArray(c.servers)) {
         var kept = c.servers.filter(function (s) {
           return !disabled[monitorServerKey(meta.name, s.name || '', s.url)];
+        }).map(function (s) {
+          // تجاوز مشفر من المراقبة: الموقع يستعمل ?c= مكان رابط channels.js
+          var k = monitorServerKey(meta.name, s.name || '', s.url);
+          return (overrides && overrides[k])
+            ? Object.assign({}, s, { url: '{proxy}?c=' + overrides[k] }) : s;
         });
         if (!kept.length) {
           list.splice(idx, 1);
@@ -487,7 +493,8 @@
           hiddenChannels++;
           continue;
         }
-        if (kept.length !== c.servers.length) {
+        var urlsChanged = kept.some(function (s, i) { return s.url !== c.servers[i].url; });
+        if (kept.length !== c.servers.length || urlsChanged) {
           meta.raw = Object.assign({}, c, { servers: kept });
           meta.serverCount = kept.length;
           meta.legacyOnclick = legacyOnclickOf(meta.raw);
@@ -497,6 +504,9 @@
         delete byId[meta.id];
         if (byTitle[meta.title] === meta) delete byTitle[meta.title];
         hiddenChannels++;
+      } else if (c.url && overrides && overrides[monitorServerKey(meta.name, '', c.url)]) {
+        meta.raw = Object.assign({}, c, { url: '{proxy}?c=' + overrides[monitorServerKey(meta.name, '', c.url)] });
+        meta.legacyOnclick = legacyOnclickOf(meta.raw);
       }
     }
     // إخفاء بطاقات القنوات التي لم يبقَ لها سيرفر، من كل الشبكات والرفوف
@@ -548,7 +558,7 @@
       if (!r.ok) return null;
       return r.json();
     }).then(function (d) {
-      if (d && d.enabled && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels))) applyMonitorDisabled(d.disabled || [], d.disabledChannels || []);
+      if (d && d.enabled && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || d.overrides)) applyMonitorDisabled(d.disabled || [], d.disabledChannels || [], d.overrides || {});
     }).catch(function () { /* fail-open: كل السيرفرات ظاهرة كما كانت */ });
   })();
 
