@@ -902,11 +902,21 @@
       return overrideUrl(value);
     }
     var hiddenChannels = 0;
+    // سجل أسماء القنوات المخفية بالمراقبة: تبويب مباريات اليوم يعرض
+    // سببًا واضحًا (زر معطّل «متوقفة حاليًا») بدل اختفاء زر «شاهد» بصمت.
+    var hiddenNames = window.__PITA_HIDDEN_CHANNEL_NAMES ||
+      (window.__PITA_HIDDEN_CHANNEL_NAMES = []);
+    function markHidden(meta) {
+      [meta.name, meta.title].forEach(function (n) {
+        if (n && hiddenNames.indexOf(n) < 0) hiddenNames.push(n);
+      });
+    }
     for (var idx = list.length - 1; idx >= 0; idx--) {
       var meta = list[idx];
       var c = meta.raw;
       // قناة معطّلة كاملة بقرار خالد: تختفي مهما كان نوعها وحالة سيرفراتها
       if (channelIdentifiers(meta).some(function (k) { return disabledChannels[k]; })) {
+        markHidden(meta);
         list.splice(idx, 1);
         delete byId[meta.id];
         if (byTitle[meta.title] === meta) delete byTitle[meta.title];
@@ -933,6 +943,7 @@
           keptOrigIndex.push((meta.serverOrigIndex || [])[si] != null ? meta.serverOrigIndex[si] : si);
         });
         if (!kept.length) {
+          markHidden(meta);
           list.splice(idx, 1);
           delete byId[meta.id];
           if (byTitle[meta.title] === meta) delete byTitle[meta.title];
@@ -948,6 +959,7 @@
           meta.legacyOnclick = legacyOnclickOf(meta.raw);
         }
       } else if (c.url && serverDisabled(meta, 0)) {
+        markHidden(meta);
         list.splice(idx, 1);
         delete byId[meta.id];
         if (byTitle[meta.title] === meta) delete byTitle[meta.title];
@@ -987,6 +999,9 @@
     });
     refreshCountsAndNav();
     if (window.__PITA_RENDER_PERSONAL) window.__PITA_RENDER_PERSONAL();
+    try {
+      window.dispatchEvent(new CustomEvent('pita:monitor-applied'));
+    } catch (e) { /* ignore */ }
     return hiddenChannels;
   }
   /* تجاوزات الاسم والشعار من لوحة التحكم بمفتاح القناة الثابت: الاسم
@@ -1485,7 +1500,7 @@
     var MATCH_TITLES = {
       live: 'جدول البث الاحتياطي',
       sat: 'دليل السات والنتائج',
-      scores: 'نتائج حية'
+      scores: 'مباريات اليوم'
     };
 
     function syncMatchesExpandUi(expanded) {
@@ -3882,7 +3897,7 @@
 
 
 
-/* ===== النتائج الحية v1.8: تبويب داخل قسم المباريات ===== */
+/* ===== مباريات اليوم v1.8: تبويب داخل قسم المباريات ===== */
 (function () {
   'use strict';
   var API = 'https://pita-proxy.khaled26101992.workers.dev/live/';
@@ -3952,6 +3967,18 @@
     });
     return candidates[0].meta;
   }
+  function channelHidden(family) {
+    var names = window.__PITA_HIDDEN_CHANNEL_NAMES || [];
+    if (!family || !names.length) return false;
+    function normName(s) {
+      return String(s || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    var fam = normName(family);
+    return names.some(function (n) {
+      var name = normName(n);
+      return name === fam || name.indexOf(fam + ' ') === 0;
+    });
+  }
   function stateBadge(m) {
     if (m.state === 'in') {
       return '<span class="ls-live"><i aria-hidden="true"></i>مباشر' +
@@ -3991,7 +4018,18 @@
     var watchBtns = [];
     shownChannels.forEach(function (c, i) {
       var meta = channelMeta(c) || (i === 0 ? channelMeta(m.channel) : null);
-      if (!meta || seenMeta[meta.id]) return;
+      if (!meta) {
+        // قناة موجودة في الموقع لكنها مخفية بتعطيل المراقبة بقرار
+        // خالد: زر معطّل بسبب واضح بدل اختفاء الزر بصمت، ولا تُفتح.
+        if ((channelHidden(c) || (i === 0 && channelHidden(m.channel))) && !seenMeta['off:' + c]) {
+          seenMeta['off:' + c] = true;
+          watchBtns.push('<button type="button" class="btn btn-small ls-watch ls-watch-off" disabled ' +
+            'aria-disabled="true" title="هذه القناة متوقفة حاليًا في الموقع">' +
+            esc(c) + ' متوقفة حاليًا</button>');
+        }
+        return;
+      }
+      if (seenMeta[meta.id]) return;
       seenMeta[meta.id] = true;
       watchBtns.push('<button type="button" class="btn ' +
         (watchBtns.length ? '' : 'btn-primary ') + 'btn-small ls-watch" data-watch="' +
@@ -4077,6 +4115,9 @@
         box.innerHTML = '<p class="ls-stats-msg">تعذّر جلب الإحصائيات الآن، حاول بعد قليل.</p>';
       });
   }
+  window.addEventListener('pita:monitor-applied', function () {
+    if (loaded && matches.length) render();
+  });
   function load() {
     fetch(API + 'scores')
       .then(function (r) { return r.json(); })

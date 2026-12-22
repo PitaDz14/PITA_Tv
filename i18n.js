@@ -162,7 +162,8 @@
     'يحتاج PITA DZ TV إلى تفعيل JavaScript لعرض القنوات وتشغيل البث.': ['PITA DZ TV a besoin de JavaScript pour afficher les chaînes et lire le flux.', 'PITA DZ TV needs JavaScript enabled to show channels and play streams.'],
     'جدول مباريات اليوم': ["Matchs d'aujourd'hui", "Today's matches"],
     'أقسام جدول المباريات': ['Sections des matchs', 'Match sections'],
-    'نتائج حية': ['Résultats en direct', 'Live scores'],
+    'مباريات اليوم': ["Matchs du jour", "Today's matches"],
+    'هذه القناة متوقفة حاليًا في الموقع': ['Cette chaîne est actuellement arrêtée sur le site', 'This channel is currently unavailable on the site'],
     'دليل السات والنتائج': ['Guide satellite et résultats', 'Satellite guide & results'],
     'جدول البث الاحتياطي': ['Programme de secours', 'Backup broadcast schedule'],
     'نتائج مباريات اليوم حية: الجارية أولًا مع الدقيقة، واضغط أي مباراة لإحصائياتها.': ["Résultats du jour en direct : matchs en cours d'abord avec la minute, touchez un match pour ses statistiques.", "Today's live scores: ongoing matches first with the minute; tap any match for its stats."],
@@ -322,6 +323,7 @@
     [/^قناة (\d+)$/, 'Chaîne $1', 'Channel $1'],
     [/^السيرفرات المتاحة \((\d+)\)$/, 'Serveurs disponibles ($1)', 'Available servers ($1)'],
     [/^شاهد على (.+)$/, 'Regarder sur $1', 'Watch on $1'],
+    [/^(.+) متوقفة حاليًا$/, '$1 est actuellement arrêtée', '$1 is currently unavailable'],
     [/^إضافة (.+) إلى المفضلة$/, 'Ajouter $1 aux favoris', 'Add $1 to favorites'],
     [/^إزالة (.+) من المفضلة$/, 'Retirer $1 des favoris', 'Remove $1 from favorites'],
     [/^أُضيفت «(.+)» إلى المفضلة\.$/, '« $1 » ajoutée aux favoris.', '“$1” added to favorites.'],
@@ -394,7 +396,7 @@
   }
   function buildSwitcher() {
     if (document.querySelector('.lang-switch')) return;
-    var host = document.querySelector('.top-actions');
+    var host = document.querySelector('.topbar-inner');
     if (!host) return;
     var wrap = document.createElement('div');
     wrap.className = 'lang-switch';
@@ -408,7 +410,7 @@
       b.addEventListener('click', function () { setLang(pair[0]); });
       wrap.appendChild(b);
     });
-    host.insertBefore(wrap, host.firstChild);
+    host.insertBefore(wrap, host.querySelector('.top-actions'));
   }
   var observer = null;
   function start() {

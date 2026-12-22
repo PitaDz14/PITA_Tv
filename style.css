@@ -540,6 +540,7 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-hint{margin-inline-start:auto;color:var(--faint);font-size:.8rem}
 .ls-watches{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px 14px}
 .ls-watches .ls-watch{margin:0}
+.ls-watches .ls-watch-off{opacity:.55;cursor:not-allowed}
 .ls-stats{border-top:1px solid var(--line);padding:12px 16px 14px;background:rgba(0,0,0,.18)}
 .ls-stats-head{display:flex;justify-content:space-between;gap:12px;font:800 .88rem var(--head);color:var(--sand);margin-bottom:8px}
 .ls-stat-row{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--muted);font-size:.9rem}
@@ -564,3 +565,19 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .lang-switch button.active{background:linear-gradient(145deg,#55df96,var(--green-2,#1f9d63));color:#07110d}
 [dir="ltr"] .zap-next-icon{transform:scaleX(-1)}
 @media (max-width:760px){.lang-switch button{padding:5px 7px;font-size:.72rem}}
+
+/* v1.9.5 mobile header: language switcher gets its own row on phones,
+   restoring the pre-v1.9 fit (brand + icon actions) without overflow. */
+@media (max-width:760px){
+  :root{--header-h:112px}
+  .topbar-inner{flex-wrap:wrap;height:auto;min-height:62px;padding:8px 13px;gap:8px}
+  .brand{gap:8px}
+  .brand-copy strong{font-size:.95rem}
+  .top-actions{order:2;gap:6px}
+  .top-actions .icon-btn,.top-actions .top-action{width:40px;height:40px}
+  .lang-switch{order:3;flex:1 1 100%;justify-content:center}
+  .lang-switch button{flex:1;max-width:130px;padding:7px 10px;font-size:.8rem}
+}
+@media (max-width:340px){
+  .brand-copy{display:none}
+}
