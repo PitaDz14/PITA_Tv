@@ -3909,8 +3909,12 @@
   var filterEl = document.getElementById('liveScoresFilter');
   var updatedEl = document.getElementById('liveScoresUpdated');
   var timer = null;
+  var retryTimer = null;
   var matches = [];
   var loaded = false;
+  var loading = false;
+  var loadFailed = false;
+  var loadSeq = 0;
   var openStats = Object.create(null);
 
   function esc(s) {
@@ -4013,7 +4017,9 @@
         return '<span class="ls-channel">' + esc(c) + '</span>';
       }).join('') +
       (m.commentator ? '<span class="ls-channel">🎙 ' + esc(m.commentator) + '</span>' : '') +
-      '<span class="ls-hint">الإحصائيات</span></span></button>';
+      '<span class="ls-stats-btn' + (openStats[key] ? ' is-open' : '') + '">' +
+      '<svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>' +
+      '<span>الإحصائيات</span><span class="ls-stats-chev" aria-hidden="true">▾</span></span></span></button>';
     var seenMeta = {};
     var watchBtns = [];
     shownChannels.forEach(function (c, i) {
@@ -4053,6 +4059,16 @@
     });
   }
   function render() {
+    if (!loaded) {
+      // قبل أول جلب ناجح لا نعرض «لا مباريات» أبدًا: إما تحميل
+      // واضح أو خطأ مع زر إعادة محاولة (خلل التحديث v1.9.6).
+      listEl.innerHTML = loadFailed
+        ? '<div class="empty-state ls-empty"><h3>تعذّر جلب مباريات اليوم الآن</h3>' +
+          '<p>سنحاول مجددًا تلقائيًا بعد قليل.</p>' +
+          '<button type="button" class="btn btn-primary btn-small" data-ls-retry>إعادة المحاولة</button></div>'
+        : '<div class="empty-state ls-empty" role="status"><h3>جارٍ جلب مباريات اليوم…</h3></div>';
+      return;
+    }
     var vis = visibleMatches();
     if (!vis.length) {
       listEl.innerHTML = '<div class="empty-state ls-empty"><h3>' +
@@ -4093,15 +4109,26 @@
       return '<div class="ls-stat-row"><b>' + esc(data.teams[0].stats[k] || '–') + '</b><span>' +
         esc(labels[k]) + '</span><b>' + esc(data.teams[1].stats[k] || '–') + '</b></div>';
     }).join('');
-    var goals = (data.goals || []).map(function (g) {
-      return '<li><b dir="ltr">' + esc(g.clock) + '</b> ' + esc(g.player || g.team) +
-        (g.team && g.player ? ' (' + esc(g.team) + ')' : '') +
-        (g.ownGoal ? ' — هدف عكسي' : '') + '</li>';
-    }).join('');
+    function clockMin(c) {
+      var p = String(c || '').match(/(\d+)\s*'?(?:\+(\d+))?/);
+      return p ? (+p[1]) * 100 + (+(p[2] || 0)) : 99999;
+    }
+    var goals = (data.goals || []).slice()
+      .sort(function (a, b) { return clockMin(a.clock) - clockMin(b.clock); })
+      .map(function (g) {
+        return '<li class="ls-goal"><b class="ls-goal-min" dir="ltr">' + esc(g.clock) + '</b>' +
+          '<span class="ls-goal-player">' + esc(g.player || g.team) + '</span>' +
+          (g.team && g.player ? '<span class="ls-goal-team">(' + esc(g.team) + ')</span>' : '') +
+          (g.penalty ? '<span class="ls-goal-type">ركلة جزاء</span>' : '') +
+          (g.ownGoal ? '<span class="ls-goal-type">هدف عكسي</span>' : '') + '</li>';
+      }).join('');
     return '<div class="ls-stats-head"><span>' + esc(data.teams[0].name) + '</span><span>' +
       esc(data.teams[1].name) + '</span></div>' +
       (rows || '<p class="ls-stats-msg">الإحصائيات غير متاحة لهذه المباراة بعد.</p>') +
-      (goals ? '<ul class="ls-goals">' + goals + '</ul>' : '');
+      (goals ? '<h4 class="ls-goals-title"><svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg>' +
+        '<span>الأهداف</span></h4><ul class="ls-goals">' + goals + '</ul>' : '') +
+      (data.goalsMissing > 0 ? '<p class="ls-stats-msg">تفاصيل ' + data.goalsMissing +
+        ' من الأهداف غير موثقة عند المصدر بعد.</p>' : '');
   }
   function loadStats(key, keep) {
     var box = document.getElementById('ls-stats-' + key.replace(/[^a-z0-9]/gi, '-'));
@@ -4118,26 +4145,47 @@
   window.addEventListener('pita:monitor-applied', function () {
     if (loaded && matches.length) render();
   });
+  function scheduleRetry() {
+    if (retryTimer || pane.hidden) return;
+    retryTimer = setTimeout(function () { retryTimer = null; load(); }, 10000);
+  }
   function load() {
+    if (loading) return; // طلب واحد في الطريق: لا سباق يفرغ القائمة
+    loading = true;
+    var seq = ++loadSeq;
+    if (!loaded) render();
     fetch(API + 'scores')
       .then(function (r) { return r.json(); })
       .then(function (data) {
+        if (seq !== loadSeq) return;
+        loading = false;
+        if (!data || !data.ok || !Array.isArray(data.matches)) throw new Error('scores');
+        // رد فارغ مع دوريات فاشلة لا يمحو مباريات معروضة: نبقيها
+        // ونعيد المحاولة قريبًا بدل إظهار فراغ كاذب.
+        if (loaded && matches.length && !data.matches.length && data.failedLeagues) {
+          scheduleRetry();
+          return;
+        }
         loaded = true;
-        if (!data || !data.ok) throw new Error('scores');
-        matches = Array.isArray(data.matches) ? data.matches : [];
+        loadFailed = false;
+        matches = data.matches;
         msgEl.hidden = true;
         if (updatedEl) {
           updatedEl.textContent = 'آخر تحديث ' + timeAr(data.updatedAt || new Date().toISOString()) +
             ' بتوقيت الجزائر · تُحدّث كل دقيقة';
         }
         render();
+        if (!matches.length && data.failedLeagues) scheduleRetry();
       })
       .catch(function () {
+        if (seq !== loadSeq) return;
+        loading = false;
         if (!loaded) {
-          msgEl.hidden = false;
-          msgEl.textContent = 'تعذّر جلب النتائج الآن، سنحاول مجددًا بعد دقيقة.';
-          listEl.innerHTML = '';
+          loadFailed = true;
+          msgEl.hidden = true;
+          render();
         }
+        scheduleRetry();
       });
   }
   function start() {
@@ -4146,6 +4194,7 @@
   }
   function stop() {
     if (timer) { clearInterval(timer); timer = null; }
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
   }
   window.__pitaScoresTab = function (paneName) {
     var on = paneName === 'scores';
@@ -4156,6 +4205,8 @@
   if (searchEl) searchEl.addEventListener('input', render);
   if (filterEl) filterEl.addEventListener('change', render);
   listEl.addEventListener('click', function (e) {
+    var retry = e.target.closest && e.target.closest('[data-ls-retry]');
+    if (retry) { loadFailed = false; load(); return; }
     var watch = e.target.closest && e.target.closest('[data-watch]');
     if (watch) {
       var meta = window.__PITA_META;
@@ -4167,6 +4218,8 @@
     var key = btn.getAttribute('data-stats');
     openStats[key] = !openStats[key];
     btn.setAttribute('aria-expanded', openStats[key] ? 'true' : 'false');
+    var statsBtn = btn.querySelector('.ls-stats-btn');
+    if (statsBtn) statsBtn.classList.toggle('is-open', !!openStats[key]);
     var box = document.getElementById('ls-stats-' + key.replace(/[^a-z0-9]/gi, '-'));
     if (box) {
       box.hidden = !openStats[key];
@@ -4177,4 +4230,17 @@
     if (document.hidden) stop();
     else if (!pane.hidden) start();
   });
+  // إقلاع ذاتي بعد تحديث الصفحة (v1.9.6): التهيئة الرئيسية في أعلى
+  // الملف تفعّل قسم المباريات من #matches قبل تعريف هذه الوحدة في
+  // آخر الملف، فنداء __pitaScoresTab الأول يضيع ولا يبدأ الجلب حتى
+  // يتنقل المشاهد بين الأقسام. إن كنا على القسم وتبويبه الافتراضي
+  // «مباريات اليوم» نبدأ فورًا بأنفسنا.
+  var matchesSection = document.getElementById('matches');
+  var onMatches = (matchesSection && matchesSection.classList.contains('active')) ||
+    String(window.location.hash || '') === '#matches';
+  var activeTab = document.querySelector('.matches-tabs .sub-btn.active');
+  if (onMatches && (!activeTab || activeTab.getAttribute('data-match-tab') === 'scores')) {
+    pane.hidden = false;
+    start();
+  }
 })();

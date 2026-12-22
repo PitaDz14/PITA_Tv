@@ -197,9 +197,15 @@
     'لا مباريات اليوم في الدوريات المتابعة': ["Aucun match aujourd'hui dans les championnats suivis", 'No matches today in the followed leagues'],
     'جرّب كلمة أخرى أو غيّر الترشيح.': ['Essayez un autre mot ou changez le filtre.', 'Try another word or change the filter.'],
     'تظهر المباريات هنا فور إعلانها، وتُحدّث النتائج كل دقيقة.': ['Les matchs apparaissent ici dès leur annonce, résultats mis à jour chaque minute.', 'Matches appear here as soon as announced; scores update every minute.'],
+    'الأهداف': ['Buts', 'Goals'],
+    'هدف عكسي': ['but contre son camp', 'own goal'],
+    'ركلة جزاء': ['penalty', 'penalty'],
     '— هدف عكسي': ['— but contre son camp', '— own goal'],
     'آخر تحديث': ['Dernière mise à jour', 'Last updated'],
     'بتوقيت الجزائر · تُحدّث كل دقيقة': ["Heure d'Alger · mis à jour chaque minute", 'Algeria time · updated every minute'],
+    'جارٍ جلب مباريات اليوم…': ['Chargement des matchs du jour…', "Loading today's matches…"],
+    'تعذّر جلب مباريات اليوم الآن': ["Impossible de charger les matchs du jour", "Could not load today's matches now"],
+    'سنحاول مجددًا تلقائيًا بعد قليل.': ['Nouvel essai automatique dans un instant.', 'Retrying automatically in a moment.'],
     'تعذّر جلب النتائج الآن، سنحاول مجددًا بعد دقيقة.': ['Impossible de charger les résultats, nouvel essai dans une minute.', 'Could not load scores now; retrying in a minute.'],
     'تمرير الصف إلى القنوات التالية': ['Faire défiler vers les chaînes suivantes', 'Scroll row to next channels'],
     'تمرير الصف إلى القنوات السابقة': ['Faire défiler vers les chaînes précédentes', 'Scroll row to previous channels'],
@@ -333,7 +339,8 @@
     [/^يعمل الآن: (.+)$/, 'En cours : $1', 'Now playing: $1'],
     [/^آخر تحديث (.+) بتوقيت الجزائر · تُحدّث كل دقيقة$/, "Dernière mise à jour $1, heure d'Alger · chaque minute", 'Last updated $1, Algeria time · every minute'],
     [/^وجدنا (\d+) نتيجة عن «(.+)»$/, '$1 résultat(s) pour « $2 »', '$1 result(s) for “$2”'],
-    [/^لا توجد نتائج عن «(.+)»$/, 'Aucun résultat pour « $1 »', 'No results for “$1”']
+    [/^لا توجد نتائج عن «(.+)»$/, 'Aucun résultat pour « $1 »', 'No results for “$1”'],
+    [/^تفاصيل (\d+) من الأهداف غير موثقة عند المصدر بعد\.$/, 'Détails de $1 but(s) pas encore documentés par la source.', 'Details of $1 goal(s) are not documented by the source yet.']
   ];
   var lang = 'ar';
   try { var saved = localStorage.getItem(KEY); if (saved === 'fr' || saved === 'en' || saved === 'ar') lang = saved; } catch (e) {}

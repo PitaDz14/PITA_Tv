@@ -537,7 +537,13 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-state{font:800 .82rem var(--head);color:var(--muted)}
 .ls-time{color:var(--amber)}
 .ls-channel{padding:2px 10px;border-radius:999px;background:rgba(53,208,127,.13);color:var(--green);font:700 .78rem var(--head)}
-.ls-hint{margin-inline-start:auto;color:var(--faint);font-size:.8rem}
+/* زر الإحصائيات: ظاهر كزر بحدود وخلفية وأيقونة، وحالة فتح مميزة */
+.ls-stats-btn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(244,234,211,.07);color:var(--sand);font:800 .82rem var(--head);white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.ls-stats-btn .icon{width:16px;height:16px;flex:none}
+.ls-stats-chev{font-size:.75rem;line-height:1;transition:transform .15s}
+.ls-main:hover .ls-stats-btn,.ls-main:focus-visible .ls-stats-btn{border-color:var(--green);background:rgba(53,208,127,.14);color:var(--text)}
+.ls-stats-btn.is-open{background:linear-gradient(145deg,#55df96,var(--green-2,#1f9d63));border-color:transparent;color:#07110d}
+.ls-stats-btn.is-open .ls-stats-chev{transform:rotate(180deg)}
 .ls-watches{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px 14px}
 .ls-watches .ls-watch{margin:0}
 .ls-watches .ls-watch-off{opacity:.55;cursor:not-allowed}
@@ -545,7 +551,15 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-stats-head{display:flex;justify-content:space-between;gap:12px;font:800 .88rem var(--head);color:var(--sand);margin-bottom:8px}
 .ls-stat-row{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--muted);font-size:.9rem}
 .ls-stat-row b{color:var(--text);font-family:var(--head)}
-.ls-goals{list-style:none;margin-top:10px;color:var(--muted);font-size:.9rem;display:grid;gap:4px}
+.ls-goals-title{display:flex;align-items:center;gap:7px;margin:14px 0 6px;font:800 .95rem var(--head);color:var(--sand)}
+.ls-goals-title .icon{width:18px;height:18px;flex:none;color:var(--green)}
+.ls-goals{list-style:none;color:var(--muted);font-size:.9rem;display:grid;gap:2px}
+.ls-goal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line)}
+.ls-goal:last-child{border-bottom:0}
+.ls-goal-min{flex:none;min-width:44px;text-align:center;padding:2px 6px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(53,208,127,.12);color:var(--text);font-family:var(--head);font-size:.82rem}
+.ls-goal-player{color:var(--text);font-weight:700}
+.ls-goal-team{color:var(--muted)}
+.ls-goal-type{padding:1px 8px;border-radius:999px;background:rgba(244,234,211,.1);color:var(--sand);font-size:.78rem;font-weight:800}
 .ls-stats-msg{color:var(--muted)}
 .ls-empty{margin-top:10px}
 @media (max-width:560px){
@@ -554,6 +568,7 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
   .ls-logo{width:24px;height:24px}
   .ls-score{font-size:1.15rem}
   .ls-watches .ls-watch{flex:1 1 auto;justify-content:center}
+  .ls-stats-btn{padding:8px 14px;min-height:36px}
 }
 @media (prefers-reduced-motion:reduce){.ls-live i{animation:none}}
 
