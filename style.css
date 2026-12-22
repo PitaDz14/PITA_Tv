@@ -556,3 +556,10 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 @media (prefers-reduced-motion:reduce){.ls-live i{animation:none}}
 
 .matches-backup-note{margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:14px;color:var(--muted);background:rgba(53,208,127,.07);font-weight:600}
+
+/* v1.9 language switcher */
+.lang-switch{display:flex;gap:2px;padding:3px;border:1px solid rgba(244,234,211,.16);border-radius:999px;background:rgba(255,255,255,.04);flex:none}
+.lang-switch button{border:0;background:transparent;color:inherit;font:inherit;font-size:.78rem;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.lang-switch button.active{background:linear-gradient(145deg,#55df96,var(--green-2,#1f9d63));color:#07110d}
+[dir="ltr"] .zap-next-icon{transform:scaleX(-1)}
+@media (max-width:760px){.lang-switch button{padding:5px 7px;font-size:.72rem}}
