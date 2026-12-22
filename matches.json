@@ -1,1 +1,62 @@
-{"date":"2026-12-21","matches":[{"away":"الهلال","channel":"Thmanyah 2","home":"الرياض","id":"al-riyadh-al-hilal","time":"15:45","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"كوجالي سبور","channel":"Bein Sport 2","home":"طرابزون سبور","id":"trabzonspor-kocaelispor","time":"18:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"الشباب","channel":"Thmanyah 1","home":"الاتحاد","id":"al-ittihad-al-shabab","time":"18:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"أستون فيلا","channel":"Bein Sport 1","home":"تشيلسي","id":"chelsea-aston-villa","time":"21:00","url":"https://pitadz14.github.io/PITA_Tv/"},{"away":"ريال بيتيس","channel":"Bein Sport 2","home":"أتلتيك بيلباو","id":"athletic-bilbao-real-betis","time":"21:00","url":"https://pitadz14.github.io/PITA_Tv/"}],"note":"مباريات الاثنين 21 ديسمبر 2026 بتوقيت الجزائر، صافرة البداية لا بداية البث، مختارة مما له قناة موجودة في موقع PITA TV."}
+{
+ "date": "2026-12-22",
+ "matches": [
+  {
+   "id": "esperance-esperance-zarzis",
+   "home": "الترجي الرياضي",
+   "away": "الترجي الجرجيسي",
+   "time": "14:00",
+   "channel": "الوطنية 1",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  },
+  {
+   "id": "petrol-assiut-enppi",
+   "home": "بترول أسيوط",
+   "away": "إنبي",
+   "time": "16:00",
+   "channel": "On Time Sports",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  },
+  {
+   "id": "abou-qir-wadi-degla",
+   "home": "أبو قير للأسمدة",
+   "away": "وادي دجلة",
+   "time": "16:00",
+   "channel": "On Time Sports",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  },
+  {
+   "id": "ghazl-el-mahalla-arab-contractors",
+   "home": "غزل المحلة",
+   "away": "المقاولون العرب",
+   "time": "19:00",
+   "channel": "On Time Sports",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  },
+  {
+   "id": "national-bank-el-qanah",
+   "home": "البنك الأهلي",
+   "away": "القناة",
+   "time": "19:00",
+   "channel": "On Time Sports",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  },
+  {
+   "id": "cr-belouizdad-js-kabylie",
+   "home": "شباب بلوزداد",
+   "away": "شبيبة القبائل",
+   "time": "20:00",
+   "channel": "الجزائرية السادسة",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  },
+  {
+   "id": "inter-lazio",
+   "home": "إنتر ميلان",
+   "away": "لاتسيو",
+   "time": "21:00",
+   "channel": "MBC Action",
+   "url": "https://pitadz14.github.io/PITA_Tv/"
+  }
+ ],
+ "note": "مباريات الثلاثاء 22 ديسمبر 2026 بتوقيت الجزائر، صافرة البداية لا بداية البث، مختارة مما له قناة موجودة في موقع PITA TV. أُعدّت يدويًا لأن دوريات اليوم خارج قائمة السكربت الآلي."
+}
