@@ -203,22 +203,24 @@
           <div>
             <p class="eyebrow">اليوم</p>
             <h2 id="matchesHeading" tabindex="-1">جدول مباريات اليوم</h2>
-            <p class="section-lead" id="matchesLead">مواعيد المباريات وروابط المشاهدة لليوم.</p>
+            <p class="section-lead" id="matchesLead">نتائج مباريات اليوم حية: الجارية أولًا مع الدقيقة، واضغط أي مباراة لإحصائياتها.</p>
           </div>
           <div class="matches-actions">
             <button type="button" class="btn btn-ghost btn-small" data-cat="sports">
               <svg class="icon" aria-hidden="true"><use href="#i-tv"/></svg><span>قنوات الرياضة</span>
             </button>
-            <button type="button" class="btn btn-ghost btn-small matches-expand-btn" id="matchesExpandBtn" aria-expanded="false" aria-controls="matchesStageLive">
+            <button type="button" class="btn btn-ghost btn-small matches-expand-btn" id="matchesExpandBtn" aria-expanded="false" aria-controls="matchesStageLive" hidden>
               <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span class="matches-expand-label">تكبير العرض</span>
             </button>
           </div>
         </div>
         <div class="sub-nav matches-tabs" role="tablist" aria-label="أقسام جدول المباريات">
-          <button type="button" class="sub-btn active" role="tab" aria-selected="true" data-match-tab="live" id="matchTabLive">جدول البث المباشر</button>
+          <button type="button" class="sub-btn active" role="tab" aria-selected="true" data-match-tab="scores" id="matchTabScores">نتائج حية</button>
           <button type="button" class="sub-btn" role="tab" aria-selected="false" data-match-tab="sat" id="matchTabSat">دليل السات والنتائج</button>
-          <button type="button" class="sub-btn" role="tab" aria-selected="false" data-match-tab="scores" id="matchTabScores">نتائج حية</button>
+          <button type="button" class="sub-btn" role="tab" aria-selected="false" data-match-tab="live" id="matchTabLive">جدول البث الاحتياطي</button>
         </div>
+
+        <p class="matches-backup-note" id="matchesBackupNote" hidden>جدول البث الاحتياطي: حل احتياطي في وقت الذروة، لأنه يضم سيرفرات متعددة لأي مقابلة مهمة. <strong>لتجربة أفضل دون إعلانات، يجب فتح المصدر في متصفح Brave.</strong></p>
 
         <div class="matches-expand-chrome" id="matchesExpandChrome" hidden>
           <div class="matches-expand-bar" role="toolbar" aria-label="أدوات العرض الكامل">
@@ -226,14 +228,14 @@
               <span class="matches-back-ico" aria-hidden="true"><svg class="icon"><use href="#i-chevron"/></svg></span>
               <span><strong>العودة</strong><small>إلى جدول المباريات</small></span>
             </button>
-            <div class="matches-expand-title" id="matchesExpandTitle">جدول البث المباشر</div>
+            <div class="matches-expand-title" id="matchesExpandTitle">نتائج حية</div>
             <button type="button" class="icon-btn matches-shrink-btn" id="matchesShrinkBtn" aria-label="تصغير العرض">
               <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
             </button>
           </div>
         </div>
 
-        <div class="live-scores-pane" id="liveScoresPane" hidden>
+        <div class="live-scores-pane" id="liveScoresPane">
           <div class="ls-tools">
             <label class="ls-search">
               <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -251,10 +253,10 @@
           <p class="ls-msg" id="liveScoresMsg" hidden></p>
           <div id="liveScoresList" aria-live="polite"></div>
         </div>
-        <div class="matches-stage is-active" id="matchesStageLive" data-match-pane="live" tabindex="0" aria-label="نافذة جدول البث المباشر">
-          <div class="matches-loading"><span class="loading-spinner matches-spin" aria-hidden="true"></span>جاري تحميل جدول البث…</div>
+        <div class="matches-stage" id="matchesStageLive" data-match-pane="live" hidden tabindex="0" aria-label="نافذة جدول البث الاحتياطي">
+          <div class="matches-loading"><span class="loading-spinner matches-spin" aria-hidden="true"></span>جاري تحميل جدول البث الاحتياطي…</div>
           <div class="matches-scroll-catcher" data-matches-catcher hidden aria-hidden="true"></div>
-          <iframe id="matchesFrameLive" class="matches-frame" title="جدول البث المباشر" data-src="https://href.li/?https://go.s96.net/p/s96.html?m=1" scrolling="yes" allowfullscreen referrerpolicy="no-referrer"></iframe>
+          <iframe id="matchesFrameLive" class="matches-frame" title="جدول البث الاحتياطي" data-src="https://href.li/?https://go.s96.net/p/s96.html?m=1" scrolling="yes" allowfullscreen referrerpolicy="no-referrer"></iframe>
         </div>
         <div class="matches-stage" id="matchesStageSat" data-match-pane="sat" hidden tabindex="0" aria-label="نافذة دليل السات والنتائج">
           <div class="matches-loading"><span class="loading-spinner matches-spin" aria-hidden="true"></span>جاري تحميل دليل السات والنتائج…</div>
@@ -446,7 +448,7 @@
     });
   </script>
   <script src="channels.js?v=4"></script>
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=36"></script>
   <script src="push.js?v=1" defer></script>
   <script src="stats.js?v=1" defer></script>
 </body>

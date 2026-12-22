@@ -1449,14 +1449,14 @@
       }
     }
     var MATCH_LEADS = {
-      live: 'مواعيد المباريات وروابط المشاهدة لليوم — مرّر داخل النافذة لأعلى/أسفل بعجلة الفأرة أو شريط التمرير كما في قارئ النصوص.',
+      live: 'حل احتياطي في وقت الذروة، لأنه يضم سيرفرات متعددة لأي مقابلة مهمة. لتجربة أفضل دون إعلانات، يجب فتح المصدر في متصفح Brave — مرّر داخل النافذة لأعلى/أسفل لتصفحه كاملًا.',
       sat: 'دليل القنوات الناقلة عبر السات مع النتائج والإحصائيات — مرّر داخل النافذة لأعلى/أسفل لتصفح الدليل كاملًا.',
       scores: 'نتائج مباريات اليوم حية: الجارية أولًا مع الدقيقة، واضغط أي مباراة لإحصائياتها.'
     };
 
     function activeMatchPane() {
       var tab = document.querySelector('.matches-tabs .sub-btn.active');
-      return (tab && tab.getAttribute('data-match-tab')) || 'live';
+      return (tab && tab.getAttribute('data-match-tab')) || 'scores';
     }
 
     function matchesStageEl(pane) {
@@ -1483,7 +1483,7 @@
     }
 
     var MATCH_TITLES = {
-      live: 'جدول البث المباشر',
+      live: 'جدول البث الاحتياطي',
       sat: 'دليل السات والنتائج',
       scores: 'نتائج حية'
     };
@@ -1539,7 +1539,7 @@
     window.toggleMatchesExpand = toggleMatchesExpand;
 
     function switchMatchTab(pane) {
-      pane = pane === 'sat' || pane === 'scores' ? pane : 'live';
+      pane = pane === 'sat' || pane === 'live' ? pane : 'scores';
       document.querySelectorAll('.matches-tabs .sub-btn').forEach(function (b) {
         var on = b.getAttribute('data-match-tab') === pane;
         b.classList.toggle('active', on);
@@ -1551,7 +1551,9 @@
         st.classList.toggle('is-active', on);
       });
       var lead = document.getElementById('matchesLead');
-      if (lead) lead.textContent = MATCH_LEADS[pane] || MATCH_LEADS.live;
+      if (lead) lead.textContent = MATCH_LEADS[pane] || MATCH_LEADS.scores;
+      var backupNote = document.getElementById('matchesBackupNote');
+      if (backupNote) backupNote.hidden = pane !== 'live';
       if (window.__pitaScoresTab) window.__pitaScoresTab(pane);
       var expandBtn = document.getElementById('matchesExpandBtn');
       if (expandBtn) expandBtn.hidden = pane === 'scores';
@@ -3911,14 +3913,34 @@
   function channelMeta(family) {
     var meta = window.__PITA_META;
     if (!meta || !family) return null;
-    var fam = String(family).toLowerCase();
-    var found = null;
-    meta.list.forEach(function (m) {
-      if (found) return;
-      var name = String(m.name || '').toLowerCase();
-      if (name === fam || name.indexOf(fam + ' ') === 0) found = m;
+    var fam = String(family).toLowerCase().trim();
+    var candidates = [];
+    meta.list.forEach(function (m, idx) {
+      var name = String(m.name || '').toLowerCase().trim();
+      if (name === fam || name.indexOf(fam + ' ') === 0) {
+        candidates.push({ meta: m, name: name, suffix: name.slice(fam.length).trim(), idx: idx });
+      }
     });
-    return found;
+    if (!candidates.length) return null;
+    // زر «شاهد» يفتح أول قناة رياضية من العائلة، لا قناة الأخبار:
+    // المرقّمة أولًا (الأصغر رقمًا)، ثم العامة، ثم بقية الرياضية،
+    // والإخبارية/غير الرياضية أخيرًا ولا تُفتح إلا إن لم يوجد غيرها.
+    function rank(c) {
+      var suffix = c.suffix;
+      if (!suffix && /\d/.test(fam)) return [0, 0, c.idx]; // عائلة برقم مؤكد: المطابقة التامة
+      var num = suffix.match(/^(\d+)\b/);
+      if (num) return [1, parseInt(num[1], 10), c.idx];
+      if (/^(global|general|عام|العامة|hd|premium|sport|sports|action|رياضة|الرياضية)\b/.test(suffix) || !suffix)
+        return [2, 0, c.idx];
+      if (/(news|أخبار|اخبار|إخبارية|اخبارية|documentary|وثائق|movies?|أفلام|افلام|kids|أطفال|اطفال|music|موسيقى|drama|دراما|مسلسل)/.test(suffix))
+        return [4, 0, c.idx];
+      return [3, 0, c.idx];
+    }
+    candidates.sort(function (a, b) {
+      var ra = rank(a), rb = rank(b);
+      return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2];
+    });
+    return candidates[0].meta;
   }
   function stateBadge(m) {
     if (m.state === 'in') {
@@ -3951,7 +3973,7 @@
       '<span class="ls-hint">الإحصائيات</span></span></button>';
     if (meta) {
       html += '<button type="button" class="btn btn-primary btn-small ls-watch" data-watch="' +
-        esc(meta.id) + '">شاهد على ' + esc(meta.title || meta.name) + '</button>';
+        esc(meta.id) + '">شاهد على ' + esc(m.channel) + '</button>';
     }
     html += '<div class="ls-stats" id="ls-stats-' + esc(key.replace(/[^a-z0-9]/gi, '-')) + '"' +
       (openStats[key] ? '' : ' hidden') + '></div></article>';

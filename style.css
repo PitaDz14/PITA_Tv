@@ -554,3 +554,5 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
   .ls-watch{width:calc(100% - 32px);justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.ls-live i{animation:none}}
+
+.matches-backup-note{margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:14px;color:var(--muted);background:rgba(53,208,127,.07);font-weight:600}
