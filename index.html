@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="prefetch" href="vendor/hls.min.js?v=1.7.4" as="script">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">تخطَّ إلى المحتوى</a>
@@ -217,6 +217,7 @@
         <div class="sub-nav matches-tabs" role="tablist" aria-label="أقسام جدول المباريات">
           <button type="button" class="sub-btn active" role="tab" aria-selected="true" data-match-tab="live" id="matchTabLive">جدول البث المباشر</button>
           <button type="button" class="sub-btn" role="tab" aria-selected="false" data-match-tab="sat" id="matchTabSat">دليل السات والنتائج</button>
+          <button type="button" class="sub-btn" role="tab" aria-selected="false" data-match-tab="scores" id="matchTabScores">نتائج حية</button>
         </div>
 
         <div class="matches-expand-chrome" id="matchesExpandChrome" hidden>
@@ -232,6 +233,24 @@
           </div>
         </div>
 
+        <div class="live-scores-pane" id="liveScoresPane" hidden>
+          <div class="ls-tools">
+            <label class="ls-search">
+              <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <span class="sr-only">ابحث عن فريق أو دوري</span>
+              <input type="search" id="liveScoresSearch" placeholder="ابحث عن فريق أو دوري…" autocomplete="off">
+            </label>
+            <select class="ls-filter" id="liveScoresFilter" aria-label="ترشيح المباريات">
+              <option value="all">كل المباريات</option>
+              <option value="in">الجارية الآن</option>
+              <option value="pre">القادمة</option>
+              <option value="post">المنتهية</option>
+            </select>
+          </div>
+          <p class="ls-updated" id="liveScoresUpdated" role="status"></p>
+          <p class="ls-msg" id="liveScoresMsg" hidden></p>
+          <div id="liveScoresList" aria-live="polite"></div>
+        </div>
         <div class="matches-stage is-active" id="matchesStageLive" data-match-pane="live" tabindex="0" aria-label="نافذة جدول البث المباشر">
           <div class="matches-loading"><span class="loading-spinner matches-spin" aria-hidden="true"></span>جاري تحميل جدول البث…</div>
           <div class="matches-scroll-catcher" data-matches-catcher hidden aria-hidden="true"></div>
@@ -427,7 +446,7 @@
     });
   </script>
   <script src="channels.js?v=4"></script>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
   <script src="push.js?v=1" defer></script>
   <script src="stats.js?v=1" defer></script>
 </body>

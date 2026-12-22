@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """تحديث matches.json آليًا لموقع PITA TV.
 
-المصدر: واجهة ESPN العامة (بلا مفتاح) لكل دوري مدرج في
-config/match_channels.json. المصدر يعطي المباراة والوقت فقط؛ القناة
+المصدران: واجهة ESPN العامة (بلا مفتاح) لكل دوري مدرج في
+config/match_channels.json، وواجهة TheSportsDB العامة بمفتاحها
+التجريبي المعلن للدوريات الغائبة عن ESPN (الجزائري والقطري
+والمصري والتونسي) في قسم tsdb_leagues من الإعدادات نفسها.
+المصدران يعطيان المباراة والوقت فقط؛ القناة
 العربية تُستنتج من قواعد الدوري في ملف الإعداد (اسم عائلة القناة دون
 رقم، لأن الرقم يتغير ولا يعلنه المصدر). دوري غير مدرج = لا يدخل.
 
@@ -20,6 +23,8 @@ from pathlib import Path
 
 ALGIERS = timezone(timedelta(hours=1))  # الجزائر UTC+1 بلا توقيت صيفي
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard?dates={date}"
+# مفتاح تجريبي عام تعلنه TheSportsDB في رسالة خطئها نفسها، لا سر فيه.
+TSDB = "https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d={date}&l={league}"
 
 
 def slug(text):
@@ -73,6 +78,54 @@ def parse_events(payload, league, target_date, team_ar, site_url):
                 "_home_en": home_en,
                 "_away_en": away_en,
                 "_kickoff": local,
+                "_source": "espn",
+            }
+        )
+    return out
+
+
+def fetch_tsdb(league_id, date_iso, opener=None):
+    req = urllib.request.Request(
+        TSDB.format(date=date_iso, league=league_id),
+        headers={"User-Agent": "Mozilla/5.0 (PITA TV matches updater)"},
+    )
+    open_fn = opener or urllib.request.urlopen
+    with open_fn(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def parse_tsdb(payload, league, target_date, team_ar, site_url):
+    """أحداث TheSportsDB: strTimestamp بتوقيت UTC، نحوّله للجزائر."""
+    out = []
+    for ev in payload.get("events") or []:
+        try:
+            kickoff_utc = datetime.strptime(
+                ev["strTimestamp"], "%Y-%m-%dT%H:%M:%S"
+            ).replace(tzinfo=timezone.utc)
+        except (KeyError, ValueError):
+            continue
+        local = kickoff_utc.astimezone(ALGIERS)
+        if local.date() != target_date:
+            continue
+        home_en = (ev.get("strHomeTeam") or "").strip()
+        away_en = (ev.get("strAwayTeam") or "").strip()
+        if not home_en or not away_en:
+            continue
+        out.append(
+            {
+                "id": f"{slug(home_en)}-{slug(away_en)}",
+                "home": team_ar.get(home_en, home_en),
+                "away": team_ar.get(away_en, away_en),
+                "time": local.strftime("%H:%M"),
+                "channel": league["channel"],
+                "url": site_url,
+                "_priority": league.get("priority", 99),
+                "_league": f"tsdb.{league['id']}",
+                "_league_max": league.get("max", 4),
+                "_home_en": home_en,
+                "_away_en": away_en,
+                "_kickoff": local,
+                "_source": "tsdb",
             }
         )
     return out
@@ -96,11 +149,29 @@ def build(config, target_date, opener=None):
                 parse_events(payload, league, target_date, config.get("team_ar", {}),
                              config.get("site_url", ""))
             )
-    # إزالة التكرار (نفس المباراة من جلبي اليومين) ثم ترتيب بالأولوية والوقت
+    # المصدر الثاني: دوريات غائبة عن ESPN. فشله لا يوقف ESPN.
+    for league in config.get("tsdb_leagues", []):
+        for delta in (0, 1):
+            d = (target_date + timedelta(days=delta)).isoformat()
+            try:
+                payload = fetch_tsdb(league["id"], d, opener=opener)
+            except Exception as exc:
+                failures += 1
+                print(f"تحذير: فشل جلب TSDB {league['id']} ليوم {d}: {exc}",
+                      file=sys.stderr)
+                continue
+            matches.extend(
+                parse_tsdb(payload, league, target_date,
+                           config.get("team_ar", {}), config.get("site_url", ""))
+            )
+    # إزالة التكرار (نفس المباراة من جلبي اليومين أو من المصدرين)
+    # ثم ترتيب بالأولوية والوقت
     seen, unique = set(), []
     for m in matches:
-        if m["id"] not in seen:
+        pair = frozenset((m["_home_en"].lower(), m["_away_en"].lower()))
+        if m["id"] not in seen and pair not in seen:
             seen.add(m["id"])
+            seen.add(pair)
             unique.append(m)
     big = set(config.get("big_teams", []))
 
@@ -120,7 +191,7 @@ def build(config, target_date, opener=None):
         chosen.append(m)
     unique = sorted(chosen, key=lambda m: m["_kickoff"])
     for m in unique:
-        for k in ("_priority", "_league", "_league_max", "_home_en", "_away_en", "_kickoff"):
+        for k in ("_priority", "_league", "_league_max", "_home_en", "_away_en", "_kickoff", "_source"):
             del m[k]
     return unique, failures
 
@@ -148,7 +219,7 @@ def main(argv=None):
         "date": target.isoformat(),
         "matches": matches,
         "note": (
-            "حُدّث آليًا من جدول ESPN العام؛ الأوقات صافرة البداية بتوقيت "
+            "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت "
             "الجزائر، والقناة باسم عائلتها دون رقم لأن الرقم يتغير حسب "
             "المباراة. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
         ),

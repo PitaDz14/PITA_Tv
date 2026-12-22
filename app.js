@@ -1450,7 +1450,8 @@
     }
     var MATCH_LEADS = {
       live: 'مواعيد المباريات وروابط المشاهدة لليوم — مرّر داخل النافذة لأعلى/أسفل بعجلة الفأرة أو شريط التمرير كما في قارئ النصوص.',
-      sat: 'دليل القنوات الناقلة عبر السات مع النتائج والإحصائيات — مرّر داخل النافذة لأعلى/أسفل لتصفح الدليل كاملًا.'
+      sat: 'دليل القنوات الناقلة عبر السات مع النتائج والإحصائيات — مرّر داخل النافذة لأعلى/أسفل لتصفح الدليل كاملًا.',
+      scores: 'نتائج مباريات اليوم حية: الجارية أولًا مع الدقيقة، واضغط أي مباراة لإحصائياتها.'
     };
 
     function activeMatchPane() {
@@ -1483,7 +1484,8 @@
 
     var MATCH_TITLES = {
       live: 'جدول البث المباشر',
-      sat: 'دليل السات والنتائج'
+      sat: 'دليل السات والنتائج',
+      scores: 'نتائج حية'
     };
 
     function syncMatchesExpandUi(expanded) {
@@ -1537,7 +1539,7 @@
     window.toggleMatchesExpand = toggleMatchesExpand;
 
     function switchMatchTab(pane) {
-      pane = pane === 'sat' ? 'sat' : 'live';
+      pane = pane === 'sat' || pane === 'scores' ? pane : 'live';
       document.querySelectorAll('.matches-tabs .sub-btn').forEach(function (b) {
         var on = b.getAttribute('data-match-tab') === pane;
         b.classList.toggle('active', on);
@@ -1550,7 +1552,10 @@
       });
       var lead = document.getElementById('matchesLead');
       if (lead) lead.textContent = MATCH_LEADS[pane] || MATCH_LEADS.live;
-      loadMatchesFrame(pane);
+      if (window.__pitaScoresTab) window.__pitaScoresTab(pane);
+      var expandBtn = document.getElementById('matchesExpandBtn');
+      if (expandBtn) expandBtn.hidden = pane === 'scores';
+      if (pane !== 'scores') loadMatchesFrame(pane);
       if (document.body.classList.contains('matches-expanded')) syncMatchesExpandUi(true);
     }
     window.switchMatchTab = switchMatchTab;
@@ -1573,6 +1578,7 @@
       var section = document.getElementById(catId);
       if (!section || !section.classList.contains('category-section')) catId = 'home';
       if (catId !== 'search' && searchActive) clearSearch(false);
+      if (catId !== 'matches' && window.__pitaScoresLeave) window.__pitaScoresLeave();
       if (catId !== 'matches' && document.body.classList.contains('matches-expanded')) {
         setMatchesExpanded(false, { clearHistory: true });
       }
@@ -1581,7 +1587,10 @@
       activateSection(catId);
       syncNavigation(catId);
       if (!opts.keepSearchPanel) closeSearchPanel();
-      if (catId === 'matches') loadMatchesFrame();
+      if (catId === 'matches') {
+        if (activeMatchPane() === 'scores') { if (window.__pitaScoresTab) window.__pitaScoresTab('scores'); }
+        else loadMatchesFrame();
+      }
       if (!opts.keepHash) updateLocationHash(catId);
       if (!opts.noScroll) {
         try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
@@ -3869,3 +3878,216 @@
   updatePipButton();
 })();
 
+
+
+/* ===== النتائج الحية v1.8: تبويب داخل قسم المباريات ===== */
+(function () {
+  'use strict';
+  var API = 'https://pita-proxy.khaled26101992.workers.dev/live/';
+  var pane = document.getElementById('liveScoresPane');
+  if (!pane) return;
+  var listEl = document.getElementById('liveScoresList');
+  var msgEl = document.getElementById('liveScoresMsg');
+  var searchEl = document.getElementById('liveScoresSearch');
+  var filterEl = document.getElementById('liveScoresFilter');
+  var updatedEl = document.getElementById('liveScoresUpdated');
+  var timer = null;
+  var matches = [];
+  var loaded = false;
+  var openStats = Object.create(null);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function timeAr(iso) {
+    try {
+      return new Intl.DateTimeFormat('ar-DZ', {
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Africa/Algiers'
+      }).format(new Date(iso));
+    } catch (e) { return ''; }
+  }
+  function channelMeta(family) {
+    var meta = window.__PITA_META;
+    if (!meta || !family) return null;
+    var fam = String(family).toLowerCase();
+    var found = null;
+    meta.list.forEach(function (m) {
+      if (found) return;
+      var name = String(m.name || '').toLowerCase();
+      if (name === fam || name.indexOf(fam + ' ') === 0) found = m;
+    });
+    return found;
+  }
+  function stateBadge(m) {
+    if (m.state === 'in') {
+      return '<span class="ls-live"><i aria-hidden="true"></i>مباشر' +
+        (m.clock ? ' <b dir="ltr">' + esc(m.clock) + '</b>' : '') + '</span>';
+    }
+    if (m.state === 'post') return '<span class="ls-state">انتهت</span>';
+    return '<span class="ls-state ls-time">' + esc(timeAr(m.date)) + '</span>';
+  }
+  function scoreHtml(m) {
+    if (m.state === 'pre') return '<span class="ls-vs">ضد</span>';
+    return '<span class="ls-score" dir="ltr">' + esc(m.home.score == null ? '–' : m.home.score) +
+      ' - ' + esc(m.away.score == null ? '–' : m.away.score) + '</span>';
+  }
+  function teamHtml(t, winner) {
+    return '<span class="ls-team' + (winner ? ' ls-winner' : '') + '">' +
+      (t.logo ? '<img class="ls-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+      '<span>' + esc(t.name) + '</span></span>';
+  }
+  function matchHtml(m) {
+    var meta = channelMeta(m.channel);
+    var key = m.league + ':' + m.id;
+    var html = '<article class="ls-match' + (m.state === 'in' ? ' is-live' : '') + '" data-key="' + esc(key) + '">' +
+      '<button type="button" class="ls-main" data-stats="' + esc(key) + '" aria-expanded="' +
+      (openStats[key] ? 'true' : 'false') + '" aria-label="إحصائيات ' + esc(m.home.name) + ' و' + esc(m.away.name) + '">' +
+      '<span class="ls-row">' + teamHtml(m.home, m.state === 'post' && m.home.winner) + scoreHtml(m) +
+      teamHtml(m.away, m.state === 'post' && m.away.winner) + '</span>' +
+      '<span class="ls-meta">' + stateBadge(m) +
+      (m.channel ? '<span class="ls-channel">' + esc(m.channel) + '</span>' : '') +
+      '<span class="ls-hint">الإحصائيات</span></span></button>';
+    if (meta) {
+      html += '<button type="button" class="btn btn-primary btn-small ls-watch" data-watch="' +
+        esc(meta.id) + '">شاهد على ' + esc(meta.title || meta.name) + '</button>';
+    }
+    html += '<div class="ls-stats" id="ls-stats-' + esc(key.replace(/[^a-z0-9]/gi, '-')) + '"' +
+      (openStats[key] ? '' : ' hidden') + '></div></article>';
+    return html;
+  }
+  function visibleMatches() {
+    var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    var f = filterEl ? filterEl.value : 'all';
+    return matches.filter(function (m) {
+      if (f !== 'all' && m.state !== f) return false;
+      if (!q) return true;
+      var hay = (m.home.name + ' ' + m.away.name + ' ' + m.home.nameEn + ' ' + m.away.nameEn +
+        ' ' + m.leagueName + ' ' + (m.channel || '')).toLowerCase();
+      return hay.indexOf(q) > -1;
+    });
+  }
+  function render() {
+    var vis = visibleMatches();
+    if (!vis.length) {
+      listEl.innerHTML = '<div class="empty-state ls-empty"><h3>' +
+        (matches.length ? 'لا مباراة مطابقة' : 'لا مباريات اليوم في الدوريات المتابعة') +
+        '</h3><p>' + (matches.length ? 'جرّب كلمة أخرى أو غيّر الترشيح.' :
+          'تظهر المباريات هنا فور إعلانها، وتُحدّث النتائج كل دقيقة.') + '</p></div>';
+      return;
+    }
+    var groups = [];
+    var byLeague = Object.create(null);
+    vis.forEach(function (m) {
+      if (!byLeague[m.league]) {
+        byLeague[m.league] = { name: m.leagueName, priority: m.priority, live: 0, items: [] };
+        groups.push(byLeague[m.league]);
+      }
+      if (m.state === 'in') byLeague[m.league].live++;
+      byLeague[m.league].items.push(m);
+    });
+    groups.sort(function (a, b) {
+      return (b.live > 0) - (a.live > 0) || a.priority - b.priority;
+    });
+    listEl.innerHTML = groups.map(function (g) {
+      return '<section class="ls-league"><h3>' + esc(g.name) +
+        (g.live ? '<span class="ls-live-count">' + g.live + ' مباشرة</span>' : '') +
+        '</h3>' + g.items.map(matchHtml).join('') + '</section>';
+    }).join('');
+    Object.keys(openStats).forEach(function (key) {
+      if (openStats[key]) loadStats(key, true);
+    });
+  }
+  function statsHtml(data) {
+    if (!data || !data.ok || !data.teams || data.teams.length < 2)
+      return '<p class="ls-stats-msg">الإحصائيات غير متاحة لهذه المباراة بعد.</p>';
+    var labels = data.labels || {};
+    var rows = Object.keys(labels).filter(function (k) {
+      return data.teams[0].stats[k] != null || data.teams[1].stats[k] != null;
+    }).map(function (k) {
+      return '<div class="ls-stat-row"><b>' + esc(data.teams[0].stats[k] || '–') + '</b><span>' +
+        esc(labels[k]) + '</span><b>' + esc(data.teams[1].stats[k] || '–') + '</b></div>';
+    }).join('');
+    var goals = (data.goals || []).map(function (g) {
+      return '<li><b dir="ltr">' + esc(g.clock) + '</b> ' + esc(g.player || g.team) +
+        (g.team && g.player ? ' (' + esc(g.team) + ')' : '') +
+        (g.ownGoal ? ' — هدف عكسي' : '') + '</li>';
+    }).join('');
+    return '<div class="ls-stats-head"><span>' + esc(data.teams[0].name) + '</span><span>' +
+      esc(data.teams[1].name) + '</span></div>' +
+      (rows || '<p class="ls-stats-msg">الإحصائيات غير متاحة لهذه المباراة بعد.</p>') +
+      (goals ? '<ul class="ls-goals">' + goals + '</ul>' : '');
+  }
+  function loadStats(key, keep) {
+    var box = document.getElementById('ls-stats-' + key.replace(/[^a-z0-9]/gi, '-'));
+    if (!box) return;
+    if (!keep) box.innerHTML = '<p class="ls-stats-msg">جارٍ جلب الإحصائيات…</p>';
+    var parts = key.split(':');
+    fetch(API + 'stats?league=' + encodeURIComponent(parts[0]) + '&event=' + encodeURIComponent(parts[1]))
+      .then(function (r) { return r.json(); })
+      .then(function (data) { box.innerHTML = statsHtml(data); })
+      .catch(function () {
+        box.innerHTML = '<p class="ls-stats-msg">تعذّر جلب الإحصائيات الآن، حاول بعد قليل.</p>';
+      });
+  }
+  function load() {
+    fetch(API + 'scores')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        loaded = true;
+        if (!data || !data.ok) throw new Error('scores');
+        matches = Array.isArray(data.matches) ? data.matches : [];
+        msgEl.hidden = true;
+        if (updatedEl) {
+          updatedEl.textContent = 'آخر تحديث ' + timeAr(data.updatedAt || new Date().toISOString()) +
+            ' بتوقيت الجزائر · تُحدّث كل دقيقة';
+        }
+        render();
+      })
+      .catch(function () {
+        if (!loaded) {
+          msgEl.hidden = false;
+          msgEl.textContent = 'تعذّر جلب النتائج الآن، سنحاول مجددًا بعد دقيقة.';
+          listEl.innerHTML = '';
+        }
+      });
+  }
+  function start() {
+    load();
+    if (!timer) timer = setInterval(load, 60000);
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  window.__pitaScoresTab = function (paneName) {
+    var on = paneName === 'scores';
+    pane.hidden = !on;
+    if (on) start(); else stop();
+  };
+  window.__pitaScoresLeave = stop;
+  if (searchEl) searchEl.addEventListener('input', render);
+  if (filterEl) filterEl.addEventListener('change', render);
+  listEl.addEventListener('click', function (e) {
+    var watch = e.target.closest && e.target.closest('[data-watch]');
+    if (watch) {
+      var meta = window.__PITA_META;
+      if (meta && meta.playById) meta.playById(watch.getAttribute('data-watch'), watch);
+      return;
+    }
+    var btn = e.target.closest && e.target.closest('[data-stats]');
+    if (!btn) return;
+    var key = btn.getAttribute('data-stats');
+    openStats[key] = !openStats[key];
+    btn.setAttribute('aria-expanded', openStats[key] ? 'true' : 'false');
+    var box = document.getElementById('ls-stats-' + key.replace(/[^a-z0-9]/gi, '-'));
+    if (box) {
+      box.hidden = !openStats[key];
+      if (openStats[key]) loadStats(key);
+    }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+    else if (!pane.hidden) start();
+  });
+})();
