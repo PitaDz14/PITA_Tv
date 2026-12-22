@@ -538,7 +538,8 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-time{color:var(--amber)}
 .ls-channel{padding:2px 10px;border-radius:999px;background:rgba(53,208,127,.13);color:var(--green);font:700 .78rem var(--head)}
 .ls-hint{margin-inline-start:auto;color:var(--faint);font-size:.8rem}
-.ls-watch{margin:0 16px 14px}
+.ls-watches{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px 14px}
+.ls-watches .ls-watch{margin:0}
 .ls-stats{border-top:1px solid var(--line);padding:12px 16px 14px;background:rgba(0,0,0,.18)}
 .ls-stats-head{display:flex;justify-content:space-between;gap:12px;font:800 .88rem var(--head);color:var(--sand);margin-bottom:8px}
 .ls-stat-row{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center;padding:5px 0;border-bottom:1px dashed var(--line);color:var(--muted);font-size:.9rem}
@@ -551,7 +552,7 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
   .ls-team{font-size:.9rem;gap:6px}
   .ls-logo{width:24px;height:24px}
   .ls-score{font-size:1.15rem}
-  .ls-watch{width:calc(100% - 32px);justify-content:center}
+  .ls-watches .ls-watch{flex:1 1 auto;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.ls-live i{animation:none}}
 

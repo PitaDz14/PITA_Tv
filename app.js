@@ -3971,7 +3971,10 @@
       '<span>' + esc(t.name) + '</span></span>';
   }
   function matchHtml(m) {
-    var meta = channelMeta(m.channel);
+    // كل مصادر المباراة لا واحدًا: شارة وزر «شاهد» لكل قناة موجودة
+    // في الموقع، العربية أولًا كما رتبها الوركر (v1.9.3).
+    var shownChannels = (m.channels && m.channels.length)
+      ? m.channels.slice() : [m.channelExact || m.channel].filter(Boolean);
     var key = m.league + ':' + m.id;
     var html = '<article class="ls-match' + (m.state === 'in' ? ' is-live' : '') + '" data-key="' + esc(key) + '">' +
       '<button type="button" class="ls-main" data-stats="' + esc(key) + '" aria-expanded="' +
@@ -3979,12 +3982,22 @@
       '<span class="ls-row">' + teamHtml(m.home, m.state === 'post' && m.home.winner) + scoreHtml(m) +
       teamHtml(m.away, m.state === 'post' && m.away.winner) + '</span>' +
       '<span class="ls-meta">' + stateBadge(m) +
-      (m.channel ? '<span class="ls-channel">' + esc(m.channel) + '</span>' : '') +
+      shownChannels.map(function (c) {
+        return '<span class="ls-channel">' + esc(c) + '</span>';
+      }).join('') +
+      (m.commentator ? '<span class="ls-channel">🎙 ' + esc(m.commentator) + '</span>' : '') +
       '<span class="ls-hint">الإحصائيات</span></span></button>';
-    if (meta) {
-      html += '<button type="button" class="btn btn-primary btn-small ls-watch" data-watch="' +
-        esc(meta.id) + '">شاهد على ' + esc(m.channel) + '</button>';
-    }
+    var seenMeta = {};
+    var watchBtns = [];
+    shownChannels.forEach(function (c, i) {
+      var meta = channelMeta(c) || (i === 0 ? channelMeta(m.channel) : null);
+      if (!meta || seenMeta[meta.id]) return;
+      seenMeta[meta.id] = true;
+      watchBtns.push('<button type="button" class="btn ' +
+        (watchBtns.length ? '' : 'btn-primary ') + 'btn-small ls-watch" data-watch="' +
+        esc(meta.id) + '">شاهد على ' + esc(c) + '</button>');
+    });
+    if (watchBtns.length) html += '<div class="ls-watches">' + watchBtns.join('') + '</div>';
     html += '<div class="ls-stats" id="ls-stats-' + esc(key.replace(/[^a-z0-9]/gi, '-')) + '"' +
       (openStats[key] ? '' : ' hidden') + '></div></article>';
     return html;
@@ -3996,7 +4009,8 @@
       if (f !== 'all' && m.state !== f) return false;
       if (!q) return true;
       var hay = (m.home.name + ' ' + m.away.name + ' ' + m.home.nameEn + ' ' + m.away.nameEn +
-        ' ' + m.leagueName + ' ' + (m.channel || '')).toLowerCase();
+        ' ' + m.leagueName + ' ' + (m.channel || '') + ' ' + (m.channelExact || '') + ' ' +
+        ((m.channels || []).join(' ')) + ' ' + (m.commentator || '')).toLowerCase();
       return hay.indexOf(q) > -1;
     });
   }
