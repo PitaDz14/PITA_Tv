@@ -535,7 +535,7 @@ var CHANNELS = [
   { name: "ASO SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fasosport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ALWAN SPORTS 1", groups: ["sports"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", , url: "{proxy}?c=alwan-g9li8k", type: "hls" },
+      { name: "Server 0", url: "{proxy}?c=alwan-g9li8k", type: "hls" },
       { name: "Server 1", url: "https://stream-eu.primevideodelivery.one/live/ahmedseyamgaza/index.m3u8", type: "iframe" }
     ] },
   { name: "ALWAN SPORTS 2", groups: ["sports"], icon: "futbol" ,
