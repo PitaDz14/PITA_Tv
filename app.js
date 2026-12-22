@@ -3913,21 +3913,31 @@
   function channelMeta(family) {
     var meta = window.__PITA_META;
     if (!meta || !family) return null;
-    var fam = String(family).toLowerCase().trim();
+    // تطبيع الاسمين قبل المطابقة: «MBC Action» تطابق «MBC_ACTION»
+    // و«MBC-Action» ومسافات زائدة، فلا يختفي زر «شاهد» لاختلاف كتابة.
+    function normName(s) {
+      return String(s || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    var fam = normName(family);
+    if (!fam) return null;
     var candidates = [];
     meta.list.forEach(function (m, idx) {
-      var name = String(m.name || '').toLowerCase().trim();
-      if (name === fam || name.indexOf(fam + ' ') === 0) {
-        candidates.push({ meta: m, name: name, suffix: name.slice(fam.length).trim(), idx: idx });
-      }
+      [m.name, m.title].forEach(function (raw) {
+        var name = normName(raw);
+        if (name === fam || name.indexOf(fam + ' ') === 0) {
+          candidates.push({ meta: m, name: name, suffix: name.slice(fam.length).trim(), idx: idx });
+        }
+      });
     });
     if (!candidates.length) return null;
-    // زر «شاهد» يفتح أول قناة رياضية من العائلة، لا قناة الأخبار:
-    // المرقّمة أولًا (الأصغر رقمًا)، ثم العامة، ثم بقية الرياضية،
-    // والإخبارية/غير الرياضية أخيرًا ولا تُفتح إلا إن لم يوجد غيرها.
+    // زر «شاهد» يفتح القناة المؤكدة باسمها الكامل أولًا (MBC Action)،
+    // وإلا أول قناة رياضية من العائلة لا قناة الأخبار: المرقّمة أولًا
+    // (الأصغر رقمًا)، ثم العامة، ثم بقية الرياضية، والإخبارية/غير
+    // الرياضية أخيرًا ولا تُفتح إلا إن لم يوجد غيرها. ولا زر أصلًا
+    // إن لم توجد قناة مطابقة في قائمة الموقع الظاهرة.
     function rank(c) {
       var suffix = c.suffix;
-      if (!suffix && /\d/.test(fam)) return [0, 0, c.idx]; // عائلة برقم مؤكد: المطابقة التامة
+      if (!suffix) return [0, 0, c.idx]; // مطابقة تامة: الاسم الكامل المؤكد
       var num = suffix.match(/^(\d+)\b/);
       if (num) return [1, parseInt(num[1], 10), c.idx];
       if (/^(global|general|عام|العامة|hd|premium|sport|sports|action|رياضة|الرياضية)\b/.test(suffix) || !suffix)
