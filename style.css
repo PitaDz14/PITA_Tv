@@ -521,6 +521,7 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-live-count{padding:2px 10px;border-radius:999px;background:rgba(255,70,85,.16);color:#ff8a94;font:800 .72rem var(--head)}
 .ls-match{border:1px solid var(--line);border-radius:var(--radius-md);background:linear-gradient(160deg,var(--panel-2),var(--panel));margin-bottom:10px;overflow:hidden}
 .ls-match.is-live{border-color:rgba(255,70,85,.45)}
+.ls-main-plain{cursor:default}
 .ls-main{display:block;width:100%;text-align:start;background:none;border:0;color:var(--text);padding:14px 16px 10px;cursor:pointer}
 .ls-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .ls-team{display:flex;align-items:center;gap:9px;font:700 .98rem var(--head);min-width:0}

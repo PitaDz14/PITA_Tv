@@ -3992,7 +3992,10 @@
     return '<span class="ls-state ls-time">' + esc(timeAr(m.date)) + '</span>';
   }
   function scoreHtml(m) {
-    if (m.state === 'pre') return '<span class="ls-vs">ضد</span>';
+    // مباريات المصدر الثاني/matches.json بلا نتيجة موثقة بعد: «ضد»
+    // بدل «– - –» الغامضة، والحالة والوقت في الشارة (v2.0).
+    if (m.state === 'pre' || (m.home.score == null && m.away.score == null))
+      return '<span class="ls-vs">ضد</span>';
     return '<span class="ls-score" dir="ltr">' + esc(m.home.score == null ? '–' : m.home.score) +
       ' - ' + esc(m.away.score == null ? '–' : m.away.score) + '</span>';
   }
@@ -4007,9 +4010,12 @@
     var shownChannels = (m.channels && m.channels.length)
       ? m.channels.slice() : [m.channelExact || m.channel].filter(Boolean);
     var key = m.league + ':' + m.id;
+    var hasStats = m.stats !== false;
     var html = '<article class="ls-match' + (m.state === 'in' ? ' is-live' : '') + '" data-key="' + esc(key) + '">' +
-      '<button type="button" class="ls-main" data-stats="' + esc(key) + '" aria-expanded="' +
-      (openStats[key] ? 'true' : 'false') + '" aria-label="إحصائيات ' + esc(m.home.name) + ' و' + esc(m.away.name) + '">' +
+      (hasStats
+        ? '<button type="button" class="ls-main" data-stats="' + esc(key) + '" aria-expanded="' +
+          (openStats[key] ? 'true' : 'false') + '" aria-label="إحصائيات ' + esc(m.home.name) + ' و' + esc(m.away.name) + '">'
+        : '<div class="ls-main ls-main-plain">') +
       '<span class="ls-row">' + teamHtml(m.home, m.state === 'post' && m.home.winner) + scoreHtml(m) +
       teamHtml(m.away, m.state === 'post' && m.away.winner) + '</span>' +
       '<span class="ls-meta">' + stateBadge(m) +
@@ -4017,9 +4023,12 @@
         return '<span class="ls-channel">' + esc(c) + '</span>';
       }).join('') +
       (m.commentator ? '<span class="ls-channel">🎙 ' + esc(m.commentator) + '</span>' : '') +
-      '<span class="ls-stats-btn' + (openStats[key] ? ' is-open' : '') + '">' +
-      '<svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>' +
-      '<span>الإحصائيات</span><span class="ls-stats-chev" aria-hidden="true">▾</span></span></span></button>';
+      (hasStats
+        ? '<span class="ls-stats-btn' + (openStats[key] ? ' is-open' : '') + '">' +
+          '<svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>' +
+          '<span>الإحصائيات</span><span class="ls-stats-chev" aria-hidden="true">▾</span></span>'
+        : '') +
+      '</span>' + (hasStats ? '</button>' : '</div>');
     var seenMeta = {};
     var watchBtns = [];
     shownChannels.forEach(function (c, i) {
@@ -4042,8 +4051,9 @@
         esc(meta.id) + '">شاهد على ' + esc(c) + '</button>');
     });
     if (watchBtns.length) html += '<div class="ls-watches">' + watchBtns.join('') + '</div>';
-    html += '<div class="ls-stats" id="ls-stats-' + esc(key.replace(/[^a-z0-9]/gi, '-')) + '"' +
-      (openStats[key] ? '' : ' hidden') + '></div></article>';
+    if (hasStats) html += '<div class="ls-stats" id="ls-stats-' + esc(key.replace(/[^a-z0-9]/gi, '-')) + '"' +
+      (openStats[key] ? '' : ' hidden') + '></div>';
+    html += '</article>';
     return html;
   }
   function visibleMatches() {
