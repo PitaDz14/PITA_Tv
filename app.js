@@ -3939,6 +3939,7 @@
   var timer = null;
   var retryTimer = null;
   var matches = [];
+  var knownScores = {}; // v2.6
   var loaded = false;
   var loading = false;
   var loadFailed = false;
@@ -4228,6 +4229,26 @@
         }
         loaded = true;
         loadFailed = false;
+        // v2.6: نتيجة ظهرت لا تختفي في الجلسة؛ رد لاحق بلا نتيجة
+        // (احتياطي matches.json عند تعثر المصدر الثاني) يُكمل من الذاكرة.
+        data.matches.forEach(function (m) {
+          var k = String(m.date || '').slice(0, 10) + '|' +
+            String((m.home && (m.home.nameEn || m.home.name)) || '').toLowerCase() + '|' +
+            String((m.away && (m.away.nameEn || m.away.name)) || '').toLowerCase();
+          if (m.home && m.away && m.home.score != null && m.away.score != null) {
+            knownScores[k] = { h: m.home.score, a: m.away.score, id: m.id, league: m.league,
+              hl: m.home.logo || '', al: m.away.logo || '' };
+          } else if (knownScores[k] && m.home && m.away) {
+            m.home.score = knownScores[k].h; m.away.score = knownScores[k].a;
+            if (!m.home.logo) m.home.logo = knownScores[k].hl;
+            if (!m.away.logo) m.away.logo = knownScores[k].al;
+            m.home.winner = Number(knownScores[k].h) > Number(knownScores[k].a);
+            m.away.winner = Number(knownScores[k].a) > Number(knownScores[k].h);
+            if (!/^\d+$/.test(String(m.id)) && /^\d+$/.test(String(knownScores[k].id))) m.id = knownScores[k].id;
+            if (knownScores[k].league) m.league = knownScores[k].league;
+          }
+          if (m.state === 'in' || m.state === 'post') m.stats = true;
+        });
         matches = data.matches;
         msgEl.hidden = true;
         if (updatedEl) {
