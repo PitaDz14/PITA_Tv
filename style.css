@@ -529,7 +529,8 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-team span{overflow:hidden;text-overflow:ellipsis}
 .ls-winner{color:var(--green)}
 .ls-logo{width:30px;height:30px;object-fit:contain;flex:none}
-.ls-score{font:800 1.35rem var(--head);color:var(--sand);white-space:nowrap}
+.ls-score{display:inline-flex;align-items:center;gap:7px;font:800 1.35rem var(--head);color:var(--sand);white-space:nowrap}
+.ls-score i{font-style:normal;opacity:.65}
 .is-live .ls-score{color:#ff8a94}
 .ls-vs{color:var(--faint);font:700 .85rem var(--head)}
 .ls-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:.85rem}

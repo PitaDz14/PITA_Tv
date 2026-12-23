@@ -3996,8 +3996,16 @@
     // بدل «– - –» الغامضة، والحالة والوقت في الشارة (v2.0).
     if (m.state === 'pre' || (m.home.score == null && m.away.score == null))
       return '<span class="ls-vs">ضد</span>';
-    return '<span class="ls-score" dir="ltr">' + esc(m.home.score == null ? '–' : m.home.score) +
-      ' - ' + esc(m.away.score == null ? '–' : m.away.score) + '</span>';
+    // v2.3: النتيجة عنصران مرنان يتبعان اتجاه الصفحة لا نصًا LTR
+    // واحدًا؛ في RTL صاحب الأرض يمينًا فنتيجته يمينًا بجانبه، وفي
+    // LTR يسارًا بجانبه، فلا تبدو النتيجة معكوسة (لقطة خالد:
+    // الأهلي يمينًا والنصر يسارًا و«1 - 3» تُقرأ عكس الفريقين).
+    return '<span class="ls-score" aria-label="' + esc(m.home.name) + ' ' +
+      esc(m.home.score == null ? '–' : m.home.score) + '، ' + esc(m.away.name) + ' ' +
+      esc(m.away.score == null ? '–' : m.away.score) + '"><b aria-hidden="true">' +
+      esc(m.home.score == null ? '–' : m.home.score) +
+      '</b><i aria-hidden="true">-</i><b aria-hidden="true">' +
+      esc(m.away.score == null ? '–' : m.away.score) + '</b></span>';
   }
   function teamHtml(t, winner) {
     return '<span class="ls-team' + (winner ? ' ls-winner' : '') + '">' +
