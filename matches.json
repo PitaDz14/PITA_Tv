@@ -1,68 +1,36 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "matches": [
     {
-      "id": "esperance-de-tunis-es-zarzis",
-      "home": "الترجي",
-      "away": "الترجي الجرجيسي",
+      "id": "as-marsa-club-africain",
+      "home": "مستقبل المرسى",
+      "away": "النادي الإفريقي",
       "time": "14:00",
       "channel": "الوطنية 1",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "abou-qir-fertilizers-wadi-degla",
-      "home": "أبو قير للأسمدة",
-      "away": "وادي دجلة",
+      "id": "al-masry-el-gouna",
+      "home": "المصري",
+      "away": "الجونة",
       "time": "16:00",
       "channel": "On Time Sports",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "asyut-petroleum-enppi",
-      "home": "بترول أسيوط",
-      "away": "إنبي",
-      "time": "16:00",
-      "channel": "On Time Sports",
-      "url": "https://pitadz14.github.io/PITA_Tv/"
-    },
-    {
-      "id": "ghazl-el-mahalla-al-mokawloon-al-arab",
-      "home": "غزل المحلة",
-      "away": "المقاولون العرب",
+      "id": "zamalek-tala-ea-el-gaish",
+      "home": "الزمالك",
+      "away": "طلائع الجيش",
       "time": "19:00",
       "channel": "On Time Sports",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
-      "id": "braga-academico-de-viseu",
-      "home": "براغا",
-      "away": "أكاديميكو فيزيو",
-      "time": "19:45",
-      "channel": "Bein Sport",
-      "url": "https://pitadz14.github.io/PITA_Tv/"
-    },
-    {
-      "id": "cr-belouizdad-js-kabylie",
-      "home": "شباب بلوزداد",
-      "away": "شبيبة القبائل",
-      "time": "20:00",
-      "channel": "الجزائرية السادسة",
-      "url": "https://pitadz14.github.io/PITA_Tv/"
-    },
-    {
-      "id": "internazionale-lazio",
-      "home": "إنتر",
-      "away": "لاتسيو",
-      "time": "21:00",
-      "channel": "MBC Action",
-      "url": "https://pitadz14.github.io/PITA_Tv/"
-    },
-    {
-      "id": "sporting-cp-estoril",
-      "home": "سبورتينغ لشبونة",
-      "away": "إستوريل",
-      "time": "21:45",
-      "channel": "Bein Sport",
+      "id": "smouha-pyramids",
+      "home": "سموحة",
+      "away": "بيراميدز",
+      "time": "19:00",
+      "channel": "On Time Sports",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     }
   ],
