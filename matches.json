@@ -7,6 +7,10 @@
       "away": "النادي الإفريقي",
       "time": "14:00",
       "channel": "الوطنية 1",
+      "league": "tsdb.4828",
+      "leagueName": "الدوري التونسي",
+      "homeEn": "AS Marsa",
+      "awayEn": "Club Africain",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
@@ -15,6 +19,10 @@
       "away": "الجونة",
       "time": "16:00",
       "channel": "On Time Sports",
+      "league": "tsdb.4829",
+      "leagueName": "الدوري المصري",
+      "homeEn": "Al Masry",
+      "awayEn": "El Gouna",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
@@ -23,6 +31,10 @@
       "away": "النصر",
       "time": "17:00",
       "channel": "Thmanyah",
+      "league": "tsdb.5650",
+      "leagueName": "كأس السوبر السعودي",
+      "homeEn": "Al-Ahli",
+      "awayEn": "Al-Nassr",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
@@ -31,6 +43,10 @@
       "away": "طلائع الجيش",
       "time": "19:00",
       "channel": "On Time Sports",
+      "league": "tsdb.4829",
+      "leagueName": "الدوري المصري",
+      "homeEn": "Zamalek",
+      "awayEn": "Tala'ea El Gaish",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
@@ -39,6 +55,10 @@
       "away": "بيراميدز",
       "time": "19:00",
       "channel": "On Time Sports",
+      "league": "tsdb.4829",
+      "leagueName": "الدوري المصري",
+      "homeEn": "Smouha",
+      "awayEn": "Pyramids",
       "url": "https://pitadz14.github.io/PITA_Tv/"
     }
   ],

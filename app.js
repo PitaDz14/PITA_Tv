@@ -4110,8 +4110,13 @@
     });
   }
   function statsHtml(data) {
-    if (!data || !data.ok || !data.teams || data.teams.length < 2)
+    if (!data || !data.ok)
       return '<p class="ls-stats-msg">الإحصائيات غير متاحة لهذه المباراة بعد.</p>';
+    // v2.2: مباريات المصدر الثاني بلا إحصائيات استحواذ؛ أحداثها
+    // (أهداف/بطاقات) أو رسالة المصدر الواضحة، لا فراغ.
+    if (!data.teams || data.teams.length < 2)
+      return '<p class="ls-stats-msg">' + esc(data.note ||
+        'إحصائيات هذه البطولة غير متاحة عند مصدرها بعد.') + '</p>';
     var labels = data.labels || {};
     var rows = Object.keys(labels).filter(function (k) {
       return data.teams[0].stats[k] != null || data.teams[1].stats[k] != null;
@@ -4134,7 +4139,16 @@
       }).join('');
     return '<div class="ls-stats-head"><span>' + esc(data.teams[0].name) + '</span><span>' +
       esc(data.teams[1].name) + '</span></div>' +
-      (rows || '<p class="ls-stats-msg">الإحصائيات غير متاحة لهذه المباراة بعد.</p>') +
+      (rows || (data.note ? '<p class="ls-stats-msg">' + esc(data.note) + '</p>'
+        : '<p class="ls-stats-msg">الإحصائيات غير متاحة لهذه المباراة بعد.</p>')) +
+      ((data.cards && data.cards.length)
+        ? '<h4 class="ls-goals-title"><span>البطاقات</span></h4><ul class="ls-goals">' +
+          data.cards.map(function (c) {
+            return '<li class="ls-goal"><b class="ls-goal-min" dir="ltr">' + esc(c.clock) + '</b>' +
+              '<span class="ls-goal-player">' + esc(c.player || c.team) + '</span>' +
+              (c.team && c.player ? '<span class="ls-goal-team">(' + esc(c.team) + ')</span>' : '') +
+              '<span class="ls-goal-type">' + (c.red ? 'بطاقة حمراء' : 'بطاقة صفراء') + '</span></li>';
+          }).join('') + '</ul>' : '') +
       (goals ? '<h4 class="ls-goals-title"><svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg>' +
         '<span>الأهداف</span></h4><ul class="ls-goals">' + goals + '</ul>' : '') +
       (data.goalsMissing > 0 ? '<p class="ls-stats-msg">تفاصيل ' + data.goalsMissing +

@@ -488,7 +488,7 @@ var CHANNELS = [
     ] },   
   { name: "Sport 1", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fwinter-glitter-64e6.yudararra.workers.dev%2Fplaylist.m3u8%3Furl%3Dhttps%3A%2F%2Fok.ru%2Fvideo%2F17778629615291", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fdf11.mp4.ir%2Fvideo%2F2026%2F11%2F321750-569311593%2Fm3u8%2F360p%2Fout.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport1", type: "iframe" }
     ] },
   { name: "Sport 2", groups: ["sports"], icon: "futbol",

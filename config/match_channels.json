@@ -7,139 +7,162 @@
       "code": "caf.champions",
       "channel": "Bein Sport",
       "priority": 1,
-      "max": 3
+      "max": 3,
+      "name": "دوري أبطال أفريقيا"
     },
     {
       "code": "caf.confed",
       "channel": "Bein Sport",
       "priority": 2,
-      "max": 2
+      "max": 2,
+      "name": "كأس الكونفدرالية الأفريقية"
     },
     {
       "code": "caf.nations",
       "channel": "Bein Sport",
       "priority": 3,
-      "max": 4
+      "max": 4,
+      "name": "كأس أمم أفريقيا"
     },
     {
       "code": "uefa.champions",
       "channel": "Bein Sport",
       "priority": 4,
-      "max": 4
+      "max": 4,
+      "name": "دوري أبطال أوروبا"
     },
     {
       "code": "eng.1",
       "channel": "Bein Sport",
       "priority": 5,
-      "max": 4
+      "max": 4,
+      "name": "الدوري الإنجليزي"
     },
     {
       "code": "esp.1",
       "channel": "Bein Sport",
       "priority": 6,
-      "max": 4
+      "max": 4,
+      "name": "الدوري الإسباني"
     },
     {
       "code": "ita.1",
       "channel": "StarzPlaySport",
       "priority": 7,
-      "max": 4
+      "max": 4,
+      "name": "الدوري الإيطالي"
     },
     {
       "code": "ger.1",
       "channel": "MBC Action",
       "priority": 8,
-      "max": 3
+      "max": 3,
+      "name": "الدوري الألماني"
     },
     {
       "code": "fra.1",
       "channel": "Bein Sport",
       "priority": 9,
-      "max": 4
+      "max": 4,
+      "name": "الدوري الفرنسي"
     },
     {
       "code": "ksa.1",
       "channel": "Thmanyah",
       "priority": 10,
-      "max": 3
+      "max": 3,
+      "name": "الدوري السعودي"
     },
     {
       "code": "ksa.kings.cup",
       "channel": "Thmanyah",
       "priority": 11,
-      "max": 2
+      "max": 2,
+      "name": "كأس خادم الحرمين"
     },
     {
       "code": "uefa.europa",
       "channel": "Bein Sport",
       "priority": 12,
-      "max": 4
+      "max": 4,
+      "name": "الدوري الأوروبي"
     },
     {
       "code": "uefa.europa.conf",
       "channel": "Bein Sport",
       "priority": 13,
-      "max": 2
+      "max": 2,
+      "name": "دوري المؤتمر الأوروبي"
     },
     {
       "code": "afc.champions",
       "channel": "Bein Sport",
       "priority": 14,
-      "max": 3
+      "max": 3,
+      "name": "دوري أبطال آسيا"
     },
     {
       "code": "por.1",
       "channel": "Bein Sport",
       "priority": 15,
-      "max": 2
+      "max": 2,
+      "name": "الدوري البرتغالي"
     },
     {
       "code": "tur.1",
       "channel": "Bein Sport",
       "priority": 16,
-      "max": 2
+      "max": 2,
+      "name": "الدوري التركي"
     },
     {
       "code": "ita.super_cup",
       "channel": "MBC Action",
       "priority": 17,
-      "max": 1
+      "max": 1,
+      "name": "كأس السوبر الإيطالي"
     },
     {
       "code": "esp.super_cup",
       "channel": "MBC",
       "priority": 18,
-      "max": 2
+      "max": 2,
+      "name": "كأس السوبر الإسباني"
     },
     {
       "code": "eng.fa",
       "channel": "Bein Sport",
       "priority": 19,
-      "max": 4
+      "max": 4,
+      "name": "كأس الاتحاد الإنجليزي"
     },
     {
       "code": "eng.league_cup",
       "channel": "Bein Sport",
       "priority": 20,
-      "max": 4
+      "max": 4,
+      "name": "كأس الرابطة الإنجليزية"
     },
     {
       "code": "esp.copa_del_rey",
       "channel": "Bein Sport",
       "priority": 21,
-      "max": 4
+      "max": 4,
+      "name": "كأس ملك إسبانيا"
     },
     {
       "code": "ita.coppa_italia",
       "channel": "MBC Action",
       "priority": 22,
-      "max": 2
+      "max": 2,
+      "name": "كأس إيطاليا"
     },
     {
       "code": "ger.dfb_pokal",
       "channel": "StarzPlaySport",
       "priority": 23,
-      "max": 2
+      "max": 2,
+      "name": "كأس ألمانيا"
     },
     {
       "code": "fra.coupe_de_france",
