@@ -480,7 +480,7 @@
         var seenSrv = Object.create(null);
         var srvs = Array.isArray(c.servers) && c.servers.length
           ? c.servers : (c.url ? [{ name: '', url: c.url, type: c.type }] : []);
-        srvs.forEach(function (sv) {
+        srvs.forEach(function (sv, svi) {
           var t = String((sv && sv.type) || c.type || '').toLowerCase();
           if (['hls', 'ts', 'tsaac', 'flv', 'mpd'].indexOf(t) < 0 && sv && typeof sv.url === 'string') {
             if (/\.mpd(?:[?#]|$)/i.test(sv.url) || /[?&]extension=mpd(?:&|$)/i.test(sv.url)) t = 'mpd';
@@ -490,7 +490,9 @@
           var eligible = sv && typeof sv.url === 'string' && sv.url
             && (t === 'hls' || t === 'ts' || t === 'tsaac' || t === 'flv' || t === 'mpd')
             && !/\.html(?:[?#]|$)/i.test(sv.url);
-          if (!eligible) { monServerKeys.push(''); return; }
+          // v2.5: سيرفر صفحة/iframe أصلي مفتاحه الموضعي نفسه في اللوحة
+          // s-<channelKey>-<index> حتى يعمل تعطيله وحذفه من العرض وتعديله.
+          if (!eligible) { monServerKeys.push('s-' + monChannelKey + '-' + svi); return; }
           var sn = monitorNormalizeName(sv.name || '');
           seenSrv[sn] = (seenSrv[sn] || 0) + 1;
           monServerKeys.push(monitorServerKey(c.name, c.groups, occ, sv.name || '', seenSrv[sn]));
@@ -801,6 +803,8 @@
         var url = normalizeControlUrl(entry.url);
         if (!id || !(/^(?:https?:\/\/|\{proxy\})/i.test(url))) return;
         if (ctlKeys.indexOf(id) >= 0) return;
+        var normUrl = url.replace(/\/+$/, '').toLowerCase();
+        if (servers.some(function (x) { return String(x.url || '').replace(/\/+$/, '').toLowerCase() === normUrl; })) return;
         servers.push({
           name: typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : 'Server',
           url: url,
@@ -2314,7 +2318,7 @@
     const CHANNEL_SERVERS = {
     };
     const SRV_START_TIMEOUT = 25000;    // أقصى انتظار لبدء تشغيل HLS/TS قبل اعتبار السيرفر فاشلاً (مللي ثانية)
-    const SRV_IFRAME_TIMEOUT = 30000;   // أقصى انتظار لحدث تحميل الإطار الخارجي (iframe)
+    const SRV_IFRAME_TIMEOUT = 15000;   // أقصى انتظار لحدث تحميل الإطار الخارجي (iframe)
     const SRV_SWITCH_DELAY = 800;       // مهلة قصيرة تُعرض فيها رسالة «جارٍ التحويل…» قبل السيرفر التالي
     const SRV_MAX_SWITCH_CYCLES = 3;    // سقف التحويلات المتتالية دون استقرار = عدد السيرفرات × 3
     const SRV_STABLE_MS = 60000;        // بعد دقيقة تشغيل مستقر يُصفَّر عدّاد التحويلات
@@ -2347,7 +2351,15 @@
           list.push(s);
         });
       }
+      const seenUrl = new Set();
+      list = list.filter((s) => { const k = s.url.replace(/\/+$/, '').toLowerCase(); if (seenUrl.has(k)) return false; seenUrl.add(k); return true; });
       list.forEach((s, i) => { if (!s.name) s.name = 'Server ' + (i + 1); });
+      const seenName = new Set();
+      list.forEach((s, i) => {
+        if (!seenName.has(s.name)) { seenName.add(s.name); return; }
+        let n = i; while (seenName.has('Server ' + n)) n++;
+        s.name = 'Server ' + n; seenName.add(s.name);
+      });
       return list;
     }
 
@@ -2365,11 +2377,22 @@
     function srvKindLabel(k) { return k === 'hls' ? 'HLS' : (k === 'mpd' ? 'MPD' : (k === 'ts' ? 'TS' : (k === 'flv' ? 'FLV' : 'إطار'))); }
 
     // ---------- الواجهة ----------
-    function srvNote(text, kind) {
+    function srvNote(text, kind, action) {
       const n = srvEl('srvNote'); if (!n) return;
       clearTimeout(srvNoteTimer);
       if (!text) { n.style.display = 'none'; n.textContent = ''; return; }
       n.textContent = text; n.className = 'srv-note ' + (kind || ''); n.style.display = 'block';
+      if (action && action.label && action.fn) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'srv-note-btn'; b.textContent = action.label;
+        b.addEventListener('click', (e) => { e.stopPropagation(); action.fn(); });
+        n.appendChild(document.createTextNode(' ')); n.appendChild(b);
+      }
+    }
+    function srvNextAction(att) {
+      const S = SRV; if (!S || S.servers.length < 2) return null;
+      const next = (att.idx + 1) % S.servers.length;
+      return { label: 'جرّب «' + S.servers[next].name + '»', fn: () => srvPick(next) };
     }
     function srvTriedCount(S) { let c = 0; for (let i = 0; i < S.servers.length; i++) if (S.tried[i]) c++; return c; }
 
@@ -2494,7 +2517,7 @@
       if (att.okAt && Date.now() - att.okAt > SRV_STABLE_MS) S.switches = 0;
       if (!S.auto) {                                       // اختيار يدوي: لا تحويل تلقائي
         const sp = srvEl('loadingSpinner'); if (sp) sp.style.display = 'none';
-        srvNote('تعذّر تشغيل «' + S.servers[att.idx].name + '». اختر سيرفراً آخر من زر «السيرفرات» أو فعّل التحويل التلقائي.', 'err');
+        srvNote('تعذّر تشغيل «' + S.servers[att.idx].name + '».', 'err', srvNextAction(att));
         S.noteShown = true; S.panelOpen = true; srvUi(); return true;
       }
       srvAdvance(att, detail);
@@ -3175,6 +3198,11 @@
           // تمت إزالة sandbox هنا: صفحة syria-player ترفض العمل داخل iframe مقيّد
         }
         iframe.onload = () => { spinner.style.display = 'none'; srvOk(att); };
+        iframe.onerror = () => { srvFail(att, 'iframe-error', 'تعذّر تحميل صفحة الإطار'); };
+        setTimeout(() => {
+          if (!srvStale(att) && SRV && SRV.servers.length > 1)
+            srvNote('إن بقيت الشاشة سوداء فبث هذا الإطار متوقف عند مصدره.', 'err', srvNextAction(att));
+        }, 10000);
         container.appendChild(iframe);
         srvArm(att, SRV_IFRAME_TIMEOUT);   // لا يمكن مراقبة محتوى الإطار الخارجي؛ نراقب فقط تأخر حدث التحميل
         // زر صغير يوجّه المشاهد إلى رابط البث الرسمي في الموقع الأصلي (يعمل هناك حتى لو رفضت الصفحة العمل داخل الإطار)
