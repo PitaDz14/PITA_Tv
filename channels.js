@@ -63,25 +63,23 @@ var CHANNELS = [
   { name: "Samira TV", title: "قناة Samira TV الجزائرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dsamiratv&title=%D9%82%D9%86%D8%A7%D8%A9%20Samira%20TV%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["algerian"], icon: "utensils" },
 
   // ───────── قنوات مغربية ─────────
-  { name: "الاولى المغربية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Daloula1&title=%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89%20%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["moroccan"] },
-  { name: "العيون", title: "AlAoula Laayoune", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Daloula1&title=AlAoula%20Laayoune&bare=1", type: "iframe", groups: ["moroccan"] },
   { name: "2M monde", groups: ["moroccan"] ,
     servers: [
       { name: "Server 0", url: "https://d2qh3gh0k5vp3v.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-n6pess5lwbghr/2M_ES.m3u8", type: "hls" },
       { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3D2mmonde&title=Server%201&bare=1", type: "iframe" }
     ] },
-  { name: "الأولى المغربية", title: "الأولى المغربية", groups: ["moroccan"], icon: "futbol" ,
+  { name: "Al Aoula", title: "Al Aoula", groups: ["moroccan"], icon: "globe" ,
     servers: [
       { name: "Server 1", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Darryadia1&title=Server%201&bare=1", type: "iframe" }
     ] },
   // ───────── قنوات مصرية ─────────
-  { name: "MBC Masr", groups: ["egyptian"] ,
+  { name: "MBC Masr", groups: ["egyptian"], icon: "globe" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=mbc-masr-server-0-2", type: "hls",  },
       { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_masr&title=Server%201&bare=1", type: "iframe" }
     ] },
-  { name: "MBC Masr 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_masr2&title=MBC%20Masr%202&bare=1", type: "iframe", groups: ["egyptian"] },
+  { name: "MBC Masr 2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_masr2&title=MBC%20Masr%202&bare=1", type: "iframe", groups: ["egyptian"], icon: "theater-masks" },
   { name: "MBC Masr Drama", type: "iframe", groups: ["egyptian"], icon: "theater-masks" ,
     servers: [
       { name: "Server 0", url: "{proxy}?c=mbc-masr-drama-ecudad", type: "hls" },
