@@ -320,7 +320,9 @@
   function buildNav(host) {
     if (!host) return;
     host.textContent = '';
+    var seenCat = {};
     CATEGORIES.forEach(function (cat) {
+      if (seenCat[cat.id]) return; seenCat[cat.id] = 1;
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'nav-item' + (cat.id === 'home' ? ' active' : '');
@@ -1098,6 +1100,9 @@
       var label = typeof sec.label === 'string' ? sec.label.trim().slice(0, 60) : '';
       if (!/^sec-[a-z0-9][a-z0-9-]*$/.test(key) || !label) return;
       if (SECTIONS.indexOf(key) > -1 || GENERAL.indexOf(key) > -1) return;
+      // v2.11: قسم مخصص باسم قسم أصلي أو مكرر لا يُسجَّل حتى لا يتكرر الشريط الجانبي
+      var normLabel = normalizeText(label);
+      if (CATEGORIES.some(function (c) { return normalizeText(c.label) === normLabel; })) return;
       if (document.getElementById(key)) return;
       SECTIONS.push(key);
       GROUP_LABELS[key] = label;

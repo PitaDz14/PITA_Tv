@@ -1,264 +1,285 @@
 {
   "_شرح": "قواعد دوري إلى قناة. القناة باسم العائلة دون رقم لأن الرقم يتغير حسب المباراة ولا يعلنه المصدر المجاني. احذف أي دوري أو غيّر قناته هنا دون لمس السكربت. الدوريات غير المدرجة لا تدخل الملف أبدًا. ملاحظات: الدوري الألماني على MBC Action ثلاث مباريات مختارة أسبوعيًا وبقية المباريات على Shahid؛ الدوري الإيطالي على StarzPlaySport؛ السوبر الإيطالي نسخة 2026 على MBC Action وحقوقه تتغير كل نسخة فراجعها سنويًا؛ الدوري القطري والجزائري والمصري والتونسي لا يعطيها ESPN فلا تظهر آليًا.",
-  "max_matches": 8,
+  "max_matches": 10,
   "site_url": "https://pitadz14.github.io/PITA_Tv/",
   "leagues": [
     {
-      "code": "caf.champions",
-      "channel": "Bein Sport",
-      "priority": 1,
-      "max": 3,
-      "name": "دوري أبطال أفريقيا"
-    },
-    {
-      "code": "caf.confed",
-      "channel": "Bein Sport",
-      "priority": 2,
-      "max": 2,
-      "name": "كأس الكونفدرالية الأفريقية"
-    },
-    {
-      "code": "caf.nations",
-      "channel": "Bein Sport",
-      "priority": 3,
-      "max": 4,
-      "name": "كأس أمم أفريقيا"
-    },
-    {
-      "code": "uefa.champions",
-      "channel": "Bein Sport",
-      "priority": 4,
-      "max": 4,
-      "name": "دوري أبطال أوروبا"
-    },
-    {
-      "code": "eng.1",
-      "channel": "Bein Sport",
-      "priority": 5,
-      "max": 4,
-      "name": "الدوري الإنجليزي"
-    },
-    {
       "code": "esp.1",
       "channel": "Bein Sport",
-      "priority": 6,
+      "priority": 1,
       "max": 4,
       "name": "الدوري الإسباني"
     },
     {
+      "code": "eng.1",
+      "channel": "Bein Sport",
+      "priority": 2,
+      "max": 4,
+      "name": "الدوري الإنجليزي"
+    },
+    {
+      "code": "fra.1",
+      "channel": "Bein Sport",
+      "priority": 3,
+      "max": 4,
+      "name": "الدوري الفرنسي"
+    },
+    {
       "code": "ita.1",
       "channel": "StarzPlaySport",
-      "priority": 7,
+      "priority": 4,
       "max": 4,
       "name": "الدوري الإيطالي"
     },
     {
       "code": "ger.1",
       "channel": "MBC Action",
-      "priority": 8,
+      "priority": 5,
       "max": 3,
       "name": "الدوري الألماني"
     },
     {
-      "code": "fra.1",
+      "code": "uefa.champions",
       "channel": "Bein Sport",
-      "priority": 9,
+      "priority": 6,
       "max": 4,
-      "name": "الدوري الفرنسي"
-    },
-    {
-      "code": "ksa.1",
-      "channel": "Thmanyah",
-      "priority": 10,
-      "max": 3,
-      "name": "الدوري السعودي"
-    },
-    {
-      "code": "ksa.kings.cup",
-      "channel": "Thmanyah",
-      "priority": 11,
-      "max": 2,
-      "name": "كأس خادم الحرمين"
+      "name": "دوري أبطال أوروبا"
     },
     {
       "code": "uefa.europa",
       "channel": "Bein Sport",
-      "priority": 12,
+      "priority": 7,
       "max": 4,
       "name": "الدوري الأوروبي"
     },
     {
       "code": "uefa.europa.conf",
       "channel": "Bein Sport",
-      "priority": 13,
+      "priority": 8,
       "max": 2,
       "name": "دوري المؤتمر الأوروبي"
     },
     {
-      "code": "afc.champions",
+      "code": "esp.copa_del_rey",
       "channel": "Bein Sport",
-      "priority": 14,
-      "max": 3,
-      "name": "دوري أبطال آسيا"
-    },
-    {
-      "code": "por.1",
-      "channel": "Bein Sport",
-      "priority": 15,
-      "max": 2,
-      "name": "الدوري البرتغالي"
-    },
-    {
-      "code": "tur.1",
-      "channel": "Bein Sport",
-      "priority": 16,
-      "max": 2,
-      "name": "الدوري التركي"
-    },
-    {
-      "code": "ita.super_cup",
-      "channel": "MBC Action",
-      "priority": 17,
-      "max": 1,
-      "name": "كأس السوبر الإيطالي"
-    },
-    {
-      "code": "esp.super_cup",
-      "channel": "MBC",
-      "priority": 18,
-      "max": 2,
-      "name": "كأس السوبر الإسباني"
+      "priority": 9,
+      "max": 4,
+      "name": "كأس ملك إسبانيا"
     },
     {
       "code": "eng.fa",
       "channel": "Bein Sport",
-      "priority": 19,
+      "priority": 10,
       "max": 4,
       "name": "كأس الاتحاد الإنجليزي"
     },
     {
       "code": "eng.league_cup",
       "channel": "Bein Sport",
-      "priority": 20,
+      "priority": 11,
       "max": 4,
       "name": "كأس الرابطة الإنجليزية"
     },
     {
-      "code": "esp.copa_del_rey",
+      "code": "fra.coupe_de_france",
       "channel": "Bein Sport",
-      "priority": 21,
-      "max": 4,
-      "name": "كأس ملك إسبانيا"
+      "priority": 12,
+      "max": 2
     },
     {
       "code": "ita.coppa_italia",
       "channel": "MBC Action",
-      "priority": 22,
+      "priority": 13,
       "max": 2,
       "name": "كأس إيطاليا"
     },
     {
       "code": "ger.dfb_pokal",
       "channel": "StarzPlaySport",
-      "priority": 23,
+      "priority": 14,
       "max": 2,
       "name": "كأس ألمانيا"
     },
     {
-      "code": "fra.coupe_de_france",
-      "channel": "Bein Sport",
-      "priority": 24,
-      "max": 2
-    },
-    {
-      "code": "por.taca.portugal",
-      "channel": "Bein Sport",
-      "priority": 25,
-      "max": 2
-    },
-    {
-      "code": "uefa.super_cup",
-      "channel": "Bein Sport",
-      "priority": 26,
-      "max": 1
-    },
-    {
-      "code": "ger.super_cup",
-      "channel": "MBC Action",
-      "priority": 27,
-      "max": 1
+      "code": "esp.super_cup",
+      "channel": "MBC",
+      "priority": 15,
+      "max": 2,
+      "name": "كأس السوبر الإسباني"
     },
     {
       "code": "eng.charity",
       "channel": "Bein Sport",
-      "priority": 28,
+      "priority": 16,
       "max": 1
     },
     {
       "code": "fra.super_cup",
       "channel": "Bein Sport",
-      "priority": 29,
+      "priority": 17,
       "max": 1
     },
     {
-      "code": "global.gulf_cup",
-      "channel": "Alkass",
+      "code": "ita.super_cup",
+      "channel": "MBC Action",
+      "priority": 18,
+      "max": 1,
+      "name": "كأس السوبر الإيطالي"
+    },
+    {
+      "code": "ger.super_cup",
+      "channel": "MBC Action",
+      "priority": 19,
+      "max": 1
+    },
+    {
+      "code": "uefa.super_cup",
+      "channel": "Bein Sport",
+      "priority": 20,
+      "max": 1
+    },
+    {
+      "code": "ksa.1",
+      "channel": "Thmanyah",
+      "priority": 25,
+      "max": 3,
+      "name": "الدوري السعودي"
+    },
+    {
+      "code": "caf.champions",
+      "channel": "Bein Sport",
+      "priority": 27,
+      "max": 3,
+      "name": "دوري أبطال أفريقيا"
+    },
+    {
+      "code": "caf.confed",
+      "channel": "Bein Sport",
+      "priority": 28,
+      "max": 2,
+      "name": "كأس الكونفدرالية الأفريقية"
+    },
+    {
+      "code": "afc.champions",
+      "channel": "Bein Sport",
+      "priority": 29,
+      "max": 3,
+      "name": "دوري أبطال آسيا"
+    },
+    {
+      "code": "ksa.kings.cup",
+      "channel": "Thmanyah",
       "priority": 30,
-      "max": 2
+      "max": 2,
+      "name": "كأس خادم الحرمين"
     },
     {
       "code": "afc.cup",
-      "channel": "Bein Sport",
-      "priority": 31,
-      "max": 2
-    },
-    {
-      "code": "fifa.intercontinental_cup",
-      "channel": "Bein Sport",
-      "priority": 32,
-      "max": 2
-    },
-    {
-      "code": "uefa.nations",
-      "channel": "Bein Sport",
-      "priority": 33,
-      "max": 3
-    },
-    {
-      "code": "fifa.worldq.caf",
-      "channel": "Bein Sport",
-      "priority": 34,
-      "max": 3
-    },
-    {
-      "code": "fifa.worldq.afc",
       "channel": "Bein Sport",
       "priority": 35,
       "max": 2
     },
     {
-      "code": "afc.asian.cup",
+      "code": "fifa.intercontinental_cup",
       "channel": "Bein Sport",
       "priority": 36,
-      "max": 3
+      "max": 2
     },
     {
-      "code": "uefa.euro",
+      "code": "por.1",
       "channel": "Bein Sport",
       "priority": 37,
-      "max": 4
+      "max": 2,
+      "name": "الدوري البرتغالي"
     },
     {
-      "code": "fifa.world",
+      "code": "tur.1",
       "channel": "Bein Sport",
       "priority": 38,
-      "max": 4
+      "max": 2,
+      "name": "الدوري التركي"
+    },
+    {
+      "code": "por.taca.portugal",
+      "channel": "Bein Sport",
+      "priority": 40,
+      "max": 2
     },
     {
       "code": "eng.2",
       "channel": "Bein Sport",
-      "priority": 39,
+      "priority": 41,
       "max": 2
+    },
+    {
+      "code": "caf.nations",
+      "channel": "Bein Sport",
+      "priority": 42,
+      "max": 4,
+      "name": "كأس أمم أفريقيا"
+    },
+    {
+      "code": "fifa.world",
+      "channel": "Bein Sport",
+      "priority": 44,
+      "max": 4
+    },
+    {
+      "code": "uefa.euro",
+      "channel": "Bein Sport",
+      "priority": 45,
+      "max": 4
+    },
+    {
+      "code": "uefa.nations",
+      "channel": "Bein Sport",
+      "priority": 46,
+      "max": 3
+    },
+    {
+      "code": "fifa.worldq.caf",
+      "channel": "Bein Sport",
+      "priority": 47,
+      "max": 3
+    },
+    {
+      "code": "fifa.worldq.afc",
+      "channel": "Bein Sport",
+      "priority": 48,
+      "max": 2
+    },
+    {
+      "code": "fifa.worldq.uefa",
+      "channel": "Bein Sport",
+      "priority": 49,
+      "max": 2,
+      "name": "تصفيات كأس العالم — أوروبا"
+    },
+    {
+      "code": "caf.nations_qual",
+      "channel": "Bein Sport",
+      "priority": 50,
+      "max": 2,
+      "name": "تصفيات كأس أمم أفريقيا"
+    },
+    {
+      "code": "afc.asian.cup",
+      "channel": "Bein Sport",
+      "priority": 51,
+      "max": 3
+    },
+    {
+      "code": "global.gulf_cup",
+      "channel": "Alkass",
+      "priority": 52,
+      "max": 2
+    },
+    {
+      "code": "fifa.friendly",
+      "channel": "Bein Sport",
+      "priority": 53,
+      "max": 2,
+      "name": "مباريات ودية دولية"
     }
   ],
   "team_ar": {
@@ -530,7 +551,34 @@
     "Al-Sailiya": "السيلية",
     "Al-Shahaniya": "الشحانية",
     "Al-Nassr": "النصر",
-    "Al-Ahli": "الأهلي السعودي"
+    "Al-Ahli": "الأهلي السعودي",
+    "Trabzonspor": "طرابزون سبور",
+    "Göztepe": "جوزتبه",
+    "Gaziantep": "غازي عنتاب",
+    "Kocaelispor": "كوجالي سبور",
+    "Sebatspor": "سيبات سبور",
+    "Eskişehirspor": "إسكيشهير سبور",
+    "Çorum": "تشوروم",
+    "Samsunspor": "سامسون سبور",
+    "Antalyaspor": "أنطاليا سبور",
+    "Alanyaspor": "ألانيا سبور",
+    "Rizespor": "ريزه سبور",
+    "Konyaspor": "قونيا سبور",
+    "Kayserispor": "قيصري سبور",
+    "Sivasspor": "سيفاس سبور",
+    "Başakşehir": "إسطنبول باشاك شهير",
+    "Raja Casablanca": "الرجاء",
+    "Wydad Casablanca": "الوداد",
+    "AS FAR": "الجيش الملكي",
+    "RS Berkane": "نهضة بركان",
+    "FUS Rabat": "الفتح الرباطي",
+    "Olympic Safi": "أولمبيك آسفي",
+    "Hassania Agadir": "حسنية أكادير",
+    "Ittihad Tanger": "اتحاد طنجة",
+    "Moghreb Tetouan": "المغرب التطواني",
+    "Difaa El Jadida": "الدفاع الحسني الجديدي",
+    "COD Meknes": "النادي المكناسي",
+    "Kawkab Marrakech": "الكوكب المراكشي"
   },
   "big_teams": [
     "Liverpool",
@@ -573,57 +621,82 @@
     "Saudi Arabia",
     "Qatar",
     "Al Sadd",
-    "Al Duhail"
+    "Al Duhail",
+    "Raja Casablanca",
+    "Wydad Casablanca",
+    "Trabzonspor",
+    "Besiktas"
   ],
   "tsdb_leagues": [
     {
       "id": "4753",
       "name": "الرابطة المحترفة الجزائرية",
       "channel": "الجزائرية السادسة",
-      "priority": 2,
+      "priority": 21,
       "max": 2
     },
     {
-      "id": "4663",
-      "name": "دوري نجوم قطر",
-      "channel": "Alkass",
-      "priority": 13,
+      "id": "4520",
+      "name": "البطولة المغربية",
+      "channel": "الرياضية المغربية",
+      "priority": 22,
+      "max": 2
+    },
+    {
+      "id": "4828",
+      "name": "الدوري التونسي",
+      "channel": "الوطنية 1",
+      "priority": 23,
       "max": 2
     },
     {
       "id": "4829",
       "name": "الدوري المصري",
       "channel": "On Time Sports",
-      "priority": 14,
+      "priority": 24,
       "max": 3
     },
     {
-      "id": "4828",
-      "name": "الدوري التونسي",
-      "channel": "الوطنية 1",
-      "priority": 15,
+      "id": "4663",
+      "name": "دوري نجوم قطر",
+      "channel": "Alkass",
+      "priority": 26,
       "max": 2
     },
     {
       "id": "5650",
       "name": "كأس السوبر السعودي",
       "channel": "Thmanyah",
-      "priority": 3,
+      "priority": 31,
       "max": 1
     },
     {
       "id": "4971",
       "name": "كأس أمير قطر",
       "channel": "Alkass",
-      "priority": 16,
+      "priority": 32,
       "max": 2
     },
     {
       "id": "5185",
       "name": "كأس الرابطة المصرية",
       "channel": "On Time Sports",
-      "priority": 17,
+      "priority": 33,
       "max": 2
+    },
+    {
+      "id": "5192",
+      "name": "كأس QSL قطر",
+      "channel": "Alkass",
+      "priority": 34,
+      "max": 2
+    },
+    {
+      "id": "4960",
+      "name": "كأس تركيا",
+      "channel": "A Spor",
+      "priority": 39,
+      "max": 3
     }
   ]
 }
