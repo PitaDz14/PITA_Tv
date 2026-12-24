@@ -74,7 +74,6 @@ var CHANNELS = [
   { name: "Samira TV", title: "قناة Samira TV الجزائرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dsamiratv&title=%D9%82%D9%86%D8%A7%D8%A9%20Samira%20TV%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["algerian"], icon: "utensils" },
 
   // ───────── قنوات مغربية ─────────
-  { name: "الاولى المغربية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Daloula1&title=%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89%20%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["moroccan"] },
   { name: "العيون", title: "AlAoula Laayoune", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Daloula1&title=AlAoula%20Laayoune&bare=1", type: "iframe", groups: ["moroccan"] },
   { name: "2M monde", groups: ["moroccan"] ,
     servers: [
