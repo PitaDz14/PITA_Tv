@@ -77,7 +77,8 @@ var CHANNELS = [
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف، سيرفر iframe محذوف نهائيًا من اللوحة) — تنبيه: مخفية حاليًا من اللوحة
 { name: "Al Aoula", groups: ["moroccan"], icon: "futbol", servers: [
   { name: "Server 1", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
-  { name: "Server 3", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Daloula1&title=%D8%A7%D9%84%D8%A7%D9%88%D9%84%D9%89%20%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%D9%8A%D8%A9&bare=1", type: "iframe" }
+  { name: "Server 3", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
+  { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
 ] },
 // ملاحظة: 1 سيرفر محذوف من العرض لم يُدرج في كتلة «Al Aoula».
   // ───────── قنوات مصرية ─────────
