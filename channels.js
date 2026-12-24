@@ -31,6 +31,7 @@
 var CHANNELS = [
   // ───────── قنوات جزائرية ─────────
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "الأرضية الجزائرية", title: "قناة الأرضية الجزائرية", groups: ["algerian"], icon: "globe", servers: [
   { name: "Server", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Falgeria_live.php%3Fid%3Dentv_algerie&title=%D9%82%D9%86%D8%A7%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B1%D8%B6%D9%8A%D8%A9%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe" },
   { name: "Server 1", url: "{proxy}?c=ctl-link-t2s8ej", type: "hls" },
@@ -41,6 +42,7 @@ var CHANNELS = [
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dthalitha&title=Server%201&bare=1", type: "iframe" }
     ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "الجزائرية الثانية", title: "قناة الجزائرية الثانية", groups: ["algerian"], icon: "globe", servers: [
   { name: "Server 1", url: "watch-elahmad-popup.html?url=https://www.elahmad.ru/tv/algeria_live.php?id=algerie", type: "iframe" },
   { name: "Server 1", url: "{proxy}?c=ctl-link-2tvz8l", type: "hls" },
@@ -76,10 +78,12 @@ var CHANNELS = [
       { name: "Server 1", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3D2mmonde&title=Server%201&bare=1", type: "iframe" }
     ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، سيرفر iframe محذوف نهائيًا من اللوحة) — تنبيه: مخفية حاليًا من اللوحة
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، سيرفر iframe محذوف نهائيًا من اللوحة) — تنبيه: مخفية حاليًا من اللوحة
 { name: "الأولى المغربية", groups: ["moroccan"], icon: "futbol", servers: [
   { name: "Server 1", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
   { name: "Server 3", url: "https://snrt.player.easybroadcast.io/events/73_aloula_w1dqfwm", type: "iframe" },
 ] },
+// ملاحظة: 1 سيرفر محذوف من العرض لم يُدرج في كتلة «الأولى المغربية».
 // ملاحظة: 1 سيرفر محذوف من العرض لم يُدرج في كتلة «الأولى المغربية».
   // ───────── قنوات مصرية ─────────
   { name: "MBC Masr", groups: ["egyptian"] ,
@@ -282,6 +286,7 @@ var CHANNELS = [
   { name: "MBC Drama +2", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_drama_plus&title=MBC%20Drama%20%2B2&bare=1", type: "iframe", groups: ["saudi"], icon: "theater-masks" },
   { name: "MBC Max", url: "watch-elahmad.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Fshahid_shaka.php%3Fid%3Dmbc_max&title=MBC%20Max&bare=1", type: "iframe", groups: ["saudi"], icon: "film" },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "MBC Action", groups: ["saudi"], icon: "film", servers: [
   { name: "Server", url: "{proxy}?c=mbc-action-server-0-3", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-mbc-action-ubftwf", type: "hls" },
@@ -359,9 +364,11 @@ var CHANNELS = [
   // ───────── رياضة ─────────
   //{ name: "Final Pubg Mobile", url: "https://pull-flv-l11-sg01.tiktokcdn.com/game/stream-1849976229482463324_sd5g2t52.flv?_session_id=048-202612112143113631E312758EA010F423.1796996635231&_webnoredir=1&abr_pts=-2800&expire=1798206193&sign=e616085ab98053e7fbc9359a4e5020f5", type: "ts", groups: ["sports"], icon: "gamepad" },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport News", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-news-uviea4", type: "ts" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=bein-sport-news-server2-k4j8lb", type: "hls" },
+  { name: "Server 2", url: "https://hls.buzworld.site/live1/current/720p.m3u8", type: "hls" },
   { name: "Server 2", url: "https://hls.buzworld.site/live1/current/720p.m3u8", type: "iframe" },
 ] },
   { name: "Bein Sport Global", groups: ["sports"], icon: "futbol",
@@ -372,6 +379,7 @@ var CHANNELS = [
       { name: "Server 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_fhd/tracks-v1a1/mono.m3u8", type: "hls" },
     ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، اسم سيرفر معدّل)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 1", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora1/480p/index.m3u8", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-server-1-0szom2", type: "hls" },
@@ -383,6 +391,7 @@ var CHANNELS = [
   { name: "edge low", url: "{proxy}?c=ctl-bein-sport-1-hjcood", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، اسم سيرفر معدّل)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 2", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora2/480p/index.m3u8", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=kora2bein-tjlztx", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -392,6 +401,7 @@ var CHANNELS = [
   { name: "edge low", url: "{proxy}?c=ctl-bein-sport-2-r2ffia", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، اسم سيرفر معدّل)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 3", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-3-ar-0re88x", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-frbein-sport-3-h1m8h7", type: "hls" },
@@ -403,6 +413,7 @@ var CHANNELS = [
   { name: "edge low", url: "{proxy}?c=ctl-bein-sport-3-lwn1lf", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، اسم سيرفر معدّل)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 4", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-4-ar-ix2lrz", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-4-hfwecv", type: "hls" },
@@ -517,6 +528,7 @@ var CHANNELS = [
   { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fnrtsport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ASO SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fasosport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "ALWAN SPORTS 1", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server", url: "{proxy}?c=alwan-g9li8k", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=ctl-alwan-sports-1-c5tmy7", type: "hls" },
@@ -536,6 +548,7 @@ var CHANNELS = [
     ] },  
   { name: "ALWAN SPORTS 6", url: "{proxy}?c=alwan6-6g6zxl", type: "hls", groups: ["sports"], icon: "futbol" },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Alkass 1", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=alkass-1-d233k2", type: "hls" },
   { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Done&title=Alkass%201&bare=1", type: "iframe" },
@@ -608,6 +621,7 @@ var CHANNELS = [
   { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Koora Sport", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "https://sportsoonline.click/channels/hd/hd4.php", type: "iframe" },
   { name: "Server 0", url: "https://vz.matchiz.space/p/iua4lvagbf7bu45j.html", type: "iframe" },
@@ -624,12 +638,14 @@ var CHANNELS = [
 
   // ───────── رياضة أجنبية أخرى ─────────
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "BEIN SPORT 1 FR", groups: ["sports_fr"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-1-fr-server-2-klvd5v", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 2", url: "{proxy}?c=ctl-bein-sport-1-fr-3boudg", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "BEIN SPORT 2 FR", groups: ["sports_fr"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-2-fr-server-2-awkgd1", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-2-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -637,6 +653,7 @@ var CHANNELS = [
   { name: "Server 3", url: "{proxy}?c=ctl-bein-sport-2-fr-ikza3k", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "BEIN SPORT 3 FR", groups: ["sports_fr"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server1-ajem3m", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server2-7pfyuc", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -644,11 +661,13 @@ var CHANNELS = [
   { name: "Server 3", url: "{proxy}?c=ctl-bein-sport-3-fr-t3qe33", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة) — تنبيه: مخفية حاليًا من اللوحة
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة) — تنبيه: مخفية حاليًا من اللوحة
 { name: "BEIN SPORT 4 MAX FR", groups: ["sports_fr"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-4-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=ctl-bein-sport-4-max-fr-oftelw", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "BEIN SPORT 5 MAX FR", groups: ["sports_fr"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-5-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=ctl-bein-sport-5-max-fr-daz4e3", type: "hls" },
@@ -683,6 +702,7 @@ var CHANNELS = [
   { name: "Server 0", url: "{proxy}?c=rmc-sport-access-82jcis", type: "hls" },
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، اسم سيرفر معدّل)
+// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport USA", groups: ["sports_fr"], icon: "futbol", servers: [
   { name: "server 0", url: "{proxy}?c=bein-sport-usa-eseego", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=ctl-bein-sport-usa-l8o46p", type: "hls" },
@@ -759,25 +779,31 @@ var CHANNELS = [
 
   // ───────── قنوات مضافة من اللوحة (تصدير ملف كامل) ─────────
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 { name: "BEIN SPORT 6 MAX FR", groups: ["sports_fr"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-6-max-fr-ssdhm3", type: "hls" },
 ] },
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 { name: "BEIN SPORT 7 MAX FR", groups: ["sports_fr"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-7-max-fr-i2uavy", type: "hls" },
 ] },
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 { name: "BEIN SPORT 8 MAX FR", groups: ["sports_fr"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-8-max-fr-ivu505", type: "hls" },
 ] },
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 { name: "BEIN SPORT 9 MAX FR", groups: ["sports_fr"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-9-max-fr-rdjdde", type: "hls" },
 ] },
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، اسم/شعار معدّل من اللوحة)
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، اسم/شعار معدّل من اللوحة)
 { name: "CANAL+ FOOT", groups: ["sports_fr"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-canal-foot-0yizsh", type: "hls" },
 ] },
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 { name: "A Spor", groups: ["sports_other"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-a-spor-y4lquq", type: "hls" },
@@ -786,21 +812,26 @@ var CHANNELS = [
   { name: "Server 3", url: "{proxy}?c=ctl-a-spor-y0owzf", type: "hls" },
 ] },
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة)
 { name: "Medi1 TV", groups: ["moroccan"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-medi1-tv-jb857o", type: "hls" },
 ] },
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
 { name: "Laayoune", groups: ["moroccan"], servers: [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_laayoune_pgagr52", type: "iframe" },
 ] },
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
 { name: "Arryadia", groups: ["moroccan", "sports"], servers: [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_arryadia_k2tgcj0", type: "iframe" },
 ] },
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
 { name: "Athaqafia", groups: ["moroccan"], servers: [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_arrabia_hthcj4p", type: "iframe" },
 ] },
+// قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
 // قناة مضافة من اللوحة — الصقها كتلة جديدة داخل CHANNELS (مضافة من اللوحة، سيرفر مضاف من اللوحة)
 { name: "Al Maghribia", groups: ["moroccan"], servers: [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_almaghribia_83tz85q", type: "iframe" },
