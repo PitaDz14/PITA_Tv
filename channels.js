@@ -347,8 +347,6 @@ var CHANNELS = [
       { name: "Server 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dalarabytv&title=Alaraby%20TV&bare=1", type: "iframe" }
     ] },
   // ───────── رياضة ─────────
-  // قناة DASH مشفّرة بـ ClearKey: الإعدادات (manifest_url + clear_key) في dash-channels.js
-  { name: "Shahid 11", title: "shahid11", url: "ck:shahid11", type: "clearkey", groups: ["sports"], icon: "futbol" },
   //{ name: "Final Pubg Mobile", url: "https://pull-flv-l11-sg01.tiktokcdn.com/game/stream-1849976229482463324_sd5g2t52.flv?_session_id=048-202612112143113631E312758EA010F423.1796996635231&_webnoredir=1&abr_pts=-2800&expire=1798206193&sign=e616085ab98053e7fbc9359a4e5020f5", type: "ts", groups: ["sports"], icon: "gamepad" },
   { name: "Bein Sport News", groups: ["sports"], icon: "futbol",
        servers: [
@@ -589,9 +587,13 @@ var CHANNELS = [
       { name: "Server 0", url: "{proxy}?c=alkass-8-kpr3wd", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Flive%2Falkass-net.php%3Fid%3Deight&title=Alkass%208&bare=1", type: "iframe" }
     ] }, 
-  { name: "Sports Shahid", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
-  { name: "Sports Shahid 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
-  { name: "Sports Shahid 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc3.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 1", title: "shahid11", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "Server 0", url: "ck:shahid11", type: "clearkey"},
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls", }
+    ] }, 
+  { name: "Shahid 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc3.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Thmanyah 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/sa/thamanya/thamanya_1hevc/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Thmanyah 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/sa/thamanya/thamanya_2hevc/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "Thmanyah 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/sa/thamanya/thamanya_3hevc/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
