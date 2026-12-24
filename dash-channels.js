@@ -31,6 +31,13 @@ window.PITA_DASH_CHANNELS = {
       "ab081a704aad41829b1123b09b6ecafd": "dd51609092fff15e68b91debf5d591f9"
     }
   },
+  shahid2: {
+    title: "shahid2",
+    manifest_url: "https://shahid-sports-2-enc.edgenextcdn.net/out/v1/589aa6b16ce942388695b5b214f4ae93/index.mpd",
+    clear_key: {
+      "50a7f3afc00a40b38face4db639d0e4c": "ad7000691326064706281a700b7d6714"
+    }
+  },
   shahid3: {
     title: "shahid3",
     manifest_url: "https://shahid-sports-3-enc.edgenextcdn.net/out/v1/2658c96bbfa54f339e357fe36361587e/index.mpd",
