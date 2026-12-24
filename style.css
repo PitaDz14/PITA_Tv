@@ -514,6 +514,8 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 .ls-search{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:46px;border:1px solid var(--line-strong);border-radius:13px;background:rgba(244,234,211,.055)}
 .ls-search .icon{width:18px;height:18px;color:var(--muted)}
 .ls-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit}
+.ls-names-lang{max-width:100%}
+@media (max-width:560px){.ls-tools .ls-filter{flex:1 1 46%}}
 .ls-filter{min-height:46px;padding:0 14px;border:1px solid var(--line-strong);border-radius:13px;background:var(--panel-2);color:var(--text);font:700 .92rem var(--head)}
 .ls-updated{color:var(--faint);font-size:.85rem;margin-bottom:14px}
 .ls-msg{padding:14px 16px;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--panel);color:var(--muted);margin-bottom:14px}

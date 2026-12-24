@@ -3941,6 +3941,98 @@
   var searchEl = document.getElementById('liveScoresSearch');
   var filterEl = document.getElementById('liveScoresFilter');
   var updatedEl = document.getElementById('liveScoresUpdated');
+  var namesLangEl = document.getElementById('liveScoresNamesLang');
+  // v2.14 قرار خالد: لغة أسماء الأندية والدوريات خيار مستقل عن لغة
+  // الواجهة، محفوظ في localStorage ويُستعاد عند كل دخول، افتراضيه العربية.
+  var NAMES_LANG_KEY = 'pita_names_lang';
+  var namesLang = 'ar';
+  try {
+    var savedNamesLang = localStorage.getItem(NAMES_LANG_KEY);
+    if (savedNamesLang === 'ar' || savedNamesLang === 'en' || savedNamesLang === 'fr')
+      namesLang = savedNamesLang;
+  } catch (e) { /* تخزين غير متاح: الافتراضي العربية */ }
+  if (namesLangEl) namesLangEl.value = namesLang;
+  var LEAGUE_NAMES = {
+    'esp.1': ['La Liga', 'La Liga'], 'eng.1': ['Premier League', 'Premier League'],
+    'fra.1': ['Ligue 1', 'Ligue 1'], 'ita.1': ['Serie A', 'Serie A'],
+    'ger.1': ['Bundesliga', 'Bundesliga'],
+    'uefa.champions': ['UEFA Champions League', 'Ligue des champions'],
+    'uefa.europa': ['UEFA Europa League', 'Ligue Europa'],
+    'uefa.europa.conf': ['UEFA Conference League', 'Ligue Conférence'],
+    'esp.copa_del_rey': ['Copa del Rey', 'Coupe du Roi'],
+    'eng.fa': ['FA Cup', "Coupe d'Angleterre"],
+    'eng.league_cup': ['League Cup', 'Coupe de la Ligue anglaise'],
+    'fra.coupe_de_france': ['Coupe de France', 'Coupe de France'],
+    'ita.coppa_italia': ['Coppa Italia', "Coupe d'Italie"],
+    'ger.dfb_pokal': ['DFB-Pokal', "Coupe d'Allemagne"],
+    'esp.super_cup': ['Supercopa de España', "Supercoupe d'Espagne"],
+    'eng.charity': ['Community Shield', "Community Shield"],
+    'fra.super_cup': ['Trophée des Champions', 'Trophée des Champions'],
+    'ita.super_cup': ['Supercoppa Italiana', "Supercoupe d'Italie"],
+    'ger.super_cup': ['DFL-Supercup', "Supercoupe d'Allemagne"],
+    'uefa.super_cup': ['UEFA Super Cup', "Supercoupe de l'UEFA"],
+    'ksa.1': ['Saudi Pro League', "Championnat d'Arabie saoudite"],
+    'caf.champions': ['CAF Champions League', "Ligue des champions de la CAF"],
+    'caf.confed': ['CAF Confederation Cup', 'Coupe de la Confédération'],
+    'afc.champions': ['AFC Champions League', "Ligue des champions de l'AFC"],
+    'ksa.kings.cup': ["King's Cup", "Coupe du Roi d'Arabie saoudite"],
+    'afc.cup': ['AFC Cup', "Coupe de l'AFC"],
+    'fifa.intercontinental_cup': ['FIFA Intercontinental Cup', 'Coupe intercontinentale'],
+    'por.1': ['Primeira Liga', 'Championnat du Portugal'],
+    'tur.1': ['Süper Lig', 'Championnat de Turquie'],
+    'por.taca.portugal': ['Taça de Portugal', 'Coupe du Portugal'],
+    'eng.2': ['Championship', 'Championship'],
+    'caf.nations': ['Africa Cup of Nations', "Coupe d'Afrique des nations"],
+    'fifa.world': ['FIFA World Cup', 'Coupe du monde'],
+    'uefa.euro': ['UEFA Euro', "Championnat d'Europe"],
+    'uefa.nations': ['UEFA Nations League', 'Ligue des nations'],
+    'fifa.worldq.caf': ['World Cup Qualifiers — Africa', 'Éliminatoires Coupe du monde — Afrique'],
+    'fifa.worldq.afc': ['World Cup Qualifiers — Asia', 'Éliminatoires Coupe du monde — Asie'],
+    'fifa.worldq.uefa': ['World Cup Qualifiers — Europe', 'Éliminatoires Coupe du monde — Europe'],
+    'caf.nations_qual': ['AFCON Qualifiers', "Éliminatoires de la CAN"],
+    'afc.asian.cup': ['AFC Asian Cup', "Coupe d'Asie"],
+    'global.gulf_cup': ['Gulf Cup', 'Coupe du Golfe'],
+    'fifa.friendly': ['International Friendlies', 'Matchs amicaux internationaux'],
+    'tsdb.4753': ['Algerian Ligue 1', "Championnat d'Algérie"],
+    'tsdb.4520': ['Moroccan Botola', 'Botola marocaine'],
+    'tsdb.4828': ['Tunisian Ligue 1', 'Championnat de Tunisie'],
+    'tsdb.4829': ['Egyptian Premier League', "Championnat d'Égypte"],
+    'tsdb.4663': ['Qatar Stars League', 'Championnat du Qatar'],
+    'tsdb.5650': ['Saudi Super Cup', "Supercoupe d'Arabie saoudite"],
+    'tsdb.4971': ['Emir of Qatar Cup', "Coupe de l'Émir du Qatar"],
+    'tsdb.5185': ['Egyptian League Cup', "Coupe de la Ligue égyptienne"],
+    'tsdb.5192': ['Qatar QSL Cup', 'Coupe QSL du Qatar'],
+    'tsdb.4960': ['Turkish Cup', 'Coupe de Turquie']
+  };
+  var TEAM_FR = {
+    'Algeria': 'Algérie', 'Morocco': 'Maroc', 'Tunisia': 'Tunisie',
+    'Egypt': 'Égypte', 'Saudi Arabia': 'Arabie saoudite', 'Qatar': 'Qatar',
+    'Iraq': 'Irak', 'Jordan': 'Jordanie', 'United Arab Emirates': 'Émirats arabes unis',
+    'Kuwait': 'Koweït', 'Oman': 'Oman', 'Bahrain': 'Bahreïn', 'Libya': 'Libye',
+    'Sudan': 'Soudan', 'Mauritania': 'Mauritanie', 'France': 'France',
+    'Spain': 'Espagne', 'Germany': 'Allemagne', 'Italy': 'Italie',
+    'Portugal': 'Portugal', 'England': 'Angleterre', 'Netherlands': 'Pays-Bas',
+    'Belgium': 'Belgique', 'Croatia': 'Croatie', 'Argentina': 'Argentine',
+    'Brazil': 'Brésil', 'Senegal': 'Sénégal', 'Nigeria': 'Nigéria',
+    'Cameroon': 'Cameroun', 'Mali': 'Mali', "Ivory Coast": "Côte d'Ivoire",
+    'Ghana': 'Ghana', 'MC Alger': 'MC Alger', 'CR Belouizdad': 'CR Belouizdad',
+    'JS Kabylie': 'JS Kabylie', 'USM Alger': 'USM Alger',
+    'Raja Casablanca': 'Raja Casablanca', 'Wydad Casablanca': 'Wydad Casablanca',
+    'Club Africain': 'Club Africain', 'Esperance Sportive de Tunis': 'Espérance de Tunis',
+    'Espérance de Tunis': 'Espérance de Tunis'
+  };
+  function teamName(t) {
+    if (!t) return '';
+    if (namesLang === 'en') return t.nameEn || t.name || '';
+    if (namesLang === 'fr') return TEAM_FR[t.nameEn] || t.nameEn || t.name || '';
+    return t.name || t.nameEn || '';
+  }
+  function leagueName(m) {
+    if (namesLang === 'ar') return m.leagueName || '';
+    var pair = LEAGUE_NAMES[m.league];
+    if (pair) return namesLang === 'fr' ? pair[1] : pair[0];
+    return m.leagueName || '';
+  }
   var timer = null;
   var retryTimer = null;
   var matches = [];
@@ -4034,8 +4126,8 @@
     // واحدًا؛ في RTL صاحب الأرض يمينًا فنتيجته يمينًا بجانبه، وفي
     // LTR يسارًا بجانبه، فلا تبدو النتيجة معكوسة (لقطة خالد:
     // الأهلي يمينًا والنصر يسارًا و«1 - 3» تُقرأ عكس الفريقين).
-    return '<span class="ls-score" aria-label="' + esc(m.home.name) + ' ' +
-      esc(m.home.score == null ? '–' : m.home.score) + '، ' + esc(m.away.name) + ' ' +
+    return '<span class="ls-score" aria-label="' + esc(teamName(m.home)) + ' ' +
+      esc(m.home.score == null ? '–' : m.home.score) + '، ' + esc(teamName(m.away)) + ' ' +
       esc(m.away.score == null ? '–' : m.away.score) + '"><b aria-hidden="true">' +
       esc(m.home.score == null ? '–' : m.home.score) +
       '</b><i aria-hidden="true">-</i><b aria-hidden="true">' +
@@ -4044,13 +4136,74 @@
   function teamHtml(t, winner) {
     return '<span class="ls-team' + (winner ? ' ls-winner' : '') + '">' +
       (t.logo ? '<img class="ls-logo" src="' + esc(t.logo) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
-      '<span>' + esc(t.name) + '</span></span>';
+      '<span>' + esc(teamName(t)) + '</span></span>';
+  }
+
+  // v2.15 قرار خالد: أولوية قنوات جدول البث للعربية وخصوصًا beIN
+  // العربية (المرقمة ثم العامة)، ثم بقية العربية، ثم الفرنسية
+  // ثانيةً، ثم بقية الأجنبية.
+  // ترتيب دفاعي في الموقع نفسه للشارات وأزرار «شاهد على» معًا،
+  // يعمل حتى قبل نشر الوركر الجديد، ولا يحذف أي مصدر.
+  var ARABIC_FAMILIES = [
+    /^alkass\b/i, /^thmanyah\b/i, /^ssc\b/i, /^on ?time\b|^on sport\b/i,
+    /^الوطنية|^watania\b/i, /^mbc\b/i, /^ad sport|^abu dhabi sports?\b/i,
+    /^ksa sports?\b/i, /^الشارقة الرياضية|^sharjah sports?\b/i,
+    /^الجزائرية|^الأرضية الجزائرية|^الهداف|^tv6 alg/i,
+    /^الأولى المغربية|^الاولى المغربية|^arryadia\b|^2m\b/i,
+    /^starz ?play/i, /^العراقية الرياضية|^iraqia sports?\b/i,
+    /^nile sport\b/i, /^al ahly tv\b/i, /^zamalek\b/i,
+    /^dubai sports?\b/i, /^oman sports?\b/i, /^kuwait sports?\b/i,
+    /^bahrain sports?\b/i, /^jordan sports?\b/i, /^الرياضية/i
+  ];
+  var FRENCH_FAMILIES = [
+    /^be ?in sports? \d max fr\b/i, /^be ?in sports? \d fr\b/i,
+    /^be ?in sports? (france|fr)\b/i, /^canal\+/i, /^rmc sport\b/i,
+    /^ligue 1\+/i, /^eurosport\b.*\bfr\b/i, /^tf1\b/i,
+    /^france [2345]\b/i, /^m6\b/i, /^w9\b/i, /^dazn\b.*\bfr\b/i
+  ];
+  function channelRank(name) {
+    var n = String(name || '').trim();
+    var low = n.toLowerCase();
+    var beinForeign = /^be ?in\b/.test(low) && /\b(fr|france|usa?|eng|english|max fr)\b/.test(low);
+    if (!beinForeign) {
+      var num = low.match(/^be ?in sports? (\d{1,2})\b/);
+      if (num) return [0, 0, parseInt(num[1], 10)];
+      if (/^be ?in sports? news\b/.test(low)) return [1, 1, 0];
+      if (/^be ?in\b/.test(low)) return [1, 0, 0];
+    }
+    for (var i = 0; i < ARABIC_FAMILIES.length; i++) {
+      if (ARABIC_FAMILIES[i].test(n)) {
+        var tail = n.match(/(\d{1,2})\s*(?:hd)?$/i);
+        return [2, i, tail ? parseInt(tail[1], 10) : 0];
+      }
+    }
+    if (/[\u0600-\u06ff]/.test(n)) return [2, ARABIC_FAMILIES.length, 0];
+    // v2.15: الفرنسية ثانية بعد العربية وقبل بقية الأجنبية
+    for (var j = 0; j < FRENCH_FAMILIES.length; j++) {
+      if (FRENCH_FAMILIES[j].test(n)) {
+        var ftail = n.match(/(\d{1,2})/);
+        return [3, j, ftail ? parseInt(ftail[1], 10) : 0];
+      }
+    }
+    return [4, 0, 0];
+  }
+  function sortChannels(list) {
+    var seen = {};
+    return (list || []).filter(function (c) {
+      var k = String(c || '').trim().toLowerCase();
+      if (!k || seen[k]) return false;
+      seen[k] = true; return true;
+    }).map(function (c, i) { return { c: c, i: i, r: channelRank(c) }; })
+      .sort(function (a, b) {
+        return a.r[0] - b.r[0] || a.r[1] - b.r[1] || a.r[2] - b.r[2] || a.i - b.i;
+      }).map(function (x) { return x.c; });
   }
   function matchHtml(m) {
     // كل مصادر المباراة لا واحدًا: شارة وزر «شاهد» لكل قناة موجودة
-    // في الموقع، العربية أولًا كما رتبها الوركر (v1.9.3).
-    var shownChannels = (m.channels && m.channels.length)
-      ? m.channels.slice() : [m.channelExact || m.channel].filter(Boolean);
+    // في الموقع، بترتيب v2.15: beIN العربية ثم بقية العربية، ثم
+    // الفرنسية، ثم بقية الأجنبية (أول زر هو الأساسي المميز).
+    var shownChannels = sortChannels((m.channels && m.channels.length)
+      ? m.channels.slice() : [m.channelExact || m.channel].filter(Boolean));
     var key = m.league + ':' + m.id;
     var hasStats = m.stats !== false;
     var html = '<article class="ls-match' + (m.state === 'in' ? ' is-live' : '') + '" data-key="' + esc(key) + '">' +
@@ -4105,6 +4258,7 @@
       if (f !== 'all' && m.state !== f) return false;
       if (!q) return true;
       var hay = (m.home.name + ' ' + m.away.name + ' ' + m.home.nameEn + ' ' + m.away.nameEn +
+        ' ' + teamName(m.home) + ' ' + teamName(m.away) + ' ' + leagueName(m) +
         ' ' + m.leagueName + ' ' + (m.channel || '') + ' ' + (m.channelExact || '') + ' ' +
         ((m.channels || []).join(' ')) + ' ' + (m.commentator || '')).toLowerCase();
       return hay.indexOf(q) > -1;
@@ -4133,7 +4287,7 @@
     var byLeague = Object.create(null);
     vis.forEach(function (m) {
       if (!byLeague[m.league]) {
-        byLeague[m.league] = { name: m.leagueName, priority: m.priority, live: 0, items: [] };
+        byLeague[m.league] = { name: leagueName(m), priority: m.priority, live: 0, items: [] };
         groups.push(byLeague[m.league]);
       }
       if (m.state === 'in') byLeague[m.league].live++;
@@ -4290,6 +4444,11 @@
   window.__pitaScoresLeave = stop;
   if (searchEl) searchEl.addEventListener('input', render);
   if (filterEl) filterEl.addEventListener('change', render);
+  if (namesLangEl) namesLangEl.addEventListener('change', function () {
+    namesLang = namesLangEl.value;
+    try { localStorage.setItem(NAMES_LANG_KEY, namesLang); } catch (e) { /* ignore */ }
+    render();
+  });
   listEl.addEventListener('click', function (e) {
     var retry = e.target.closest && e.target.closest('[data-ls-retry]');
     if (retry) { loadFailed = false; load(); return; }

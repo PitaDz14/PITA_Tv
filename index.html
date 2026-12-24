@@ -243,6 +243,11 @@
               <span class="sr-only">ابحث عن فريق أو دوري</span>
               <input type="search" id="liveScoresSearch" placeholder="ابحث عن فريق أو دوري…" autocomplete="off">
             </label>
+            <select class="ls-filter ls-names-lang" id="liveScoresNamesLang" aria-label="لغة أسماء الأندية">
+              <option value="ar">أسماء الأندية: العربية</option>
+              <option value="en">Club names: English</option>
+              <option value="fr">Noms des clubs : Français</option>
+            </select>
             <select class="ls-filter" id="liveScoresFilter" aria-label="ترشيح المباريات">
               <option value="all">كل المباريات</option>
               <option value="in">الجارية الآن</option>
@@ -449,7 +454,7 @@
     });
   </script>
   <script src="channels.js?v=4"></script>
-  <script src="app.js?v=53"></script>
+  <script src="app.js?v=56"></script>
   <script src="i18n.js?v=7"></script>
   <script src="push.js?v=1" defer></script>
   <script src="stats.js?v=1" defer></script>
