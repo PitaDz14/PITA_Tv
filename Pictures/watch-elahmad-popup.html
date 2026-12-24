@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>مشاهدة — Elahmad</title>
+<!--
+  watch-elahmad-popup.html — «نافذة مشغّل» لقنوات elahmad.ru/tv المحمية بـ Turnstile.
+
+  لماذا نافذة منبثقة وليست iframe؟
+  التشخيص النهائي 2026-12-07 (diagnose-elahmad.html): التحقق يظهر وينجح داخل
+  الإطار، لكن المصدر لا يسلّم رابط البث إلا لصفحته المفتوحة مباشرة (top-level).
+  جرّبنا كل المشغّلات (VideoJS وPlyr) وبقيت الشاشة سوداء، وفحص الشبكة مستحيل
+  لأن الموقع يزرع فخ مصحّح يجمّد الصفحة عند فتح أدوات المطوّر. أي خاصية iframe
+  (sandbox / allow / referrerpolicy / قصّ) لا تغيّر هذا، لأن القرار عند المصدر
+  نفسه لا عند الإطار.
+
+  الفكرة الذكية هنا لا تكسر الحماية بل تعطي المصدر ما يطلبه: صفحة تعمل في
+  نافذة مستقلة من المستوى الأعلى، لكن بحجم وموضع نافذة مشغّل (960×540 في وسط
+  الشاشة) فتبدو فوق موقعك كأنها داخل نافذة العرض. صفحة المصدر تعمل كما هي،
+  بإعلاناتها وتحققها، دون أي تعديل أو وسيط. على الهاتف يتجاهل المتصفح أبعاد
+  النافذة فتفتح في تبويب جديد — وهو أيضاً يعمل.
+
+  الاستعمال (ضع الملف في جذر المستودع بجانب index.html و watch-elahmad.html):
+    watch-elahmad-popup.html?id=entv_algerie&tpl=algeria&title=الأرضية الجزائرية
+    watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dcbc_tv
+    watch-elahmad-popup.html?page=mobiletv/glarb.php?id=cbc_tv
+    &tpl=glarb | radiant | watchtv | algeria | arabic | shahid
+    &title=اسم القناة   &bare=1  (يخفي الشريط السفلي)
+
+  الربط في channels.js (اختياري — بديل لنوع "open" لمن يريد إحساس المشغّل):
+    { name: "الأرضية الجزائرية",
+      url: "watch-elahmad-popup.html?id=entv_algerie&tpl=algeria&title=الأرضية الجزائرية&bare=1",
+      type: "iframe", groups: ["algerian"] },
+  النقرة على البطاقة تفتح هذه الصفحة داخل مشغّل الموقع، ونقرة «تشغيل» فيها
+  تفتح نافذة المصدر بالحجم المناسب. إن حجب المتصفح النوافذ المنبثقة تظهر
+  رسالة تطلب السماح بها ثم إعادة الضغط على «تشغيل» — لا روابط أخرى في الصفحة.
+-->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:20px;text-align:center;
+    background:radial-gradient(ellipse at 50% 30%,#101c2e 0%,#000 70%)}
+  #stage .live{background:#e32643;border-radius:4px;padding:3px 9px;font-weight:800;font-size:11px;letter-spacing:1px}
+  #stage h1{font-size:22px;line-height:1.4}
+  #stage .why{color:#bbb;font-size:13px;line-height:1.9;max-width:560px}
+  #stage .why b{color:#fff}
+  #play{border:0;background:#e32643;color:#fff;border-radius:12px;padding:16px 34px;
+    font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 6px 30px rgba(227,38,67,.45)}
+  #play:hover{background:#f0334f}
+  #play:disabled{background:#444;box-shadow:none;cursor:default}
+  #state{font-size:13px;color:#8fd18f;min-height:20px;line-height:1.6}
+  #state.warn{color:#ffcf5c}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));font-size:13px}
+  #bar .live{background:#e32643;border-radius:4px;padding:3px 8px;font-weight:800;font-size:11px}
+  #bar .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45vw}
+  #bar .sp{flex:1}
+  #bar button,#bar a{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;
+    border-radius:6px;padding:7px 10px;cursor:pointer;font-size:12px;text-decoration:none}
+  body.bare #bar{display:none}
+  [hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="player-theme.css?v=1">
+</head>
+<body class="pita-player">
+<div id="stage">
+  <span class="live">● LIVE</span>
+  <h1 id="name">Elahmad</h1>
+  <p class="why">اضغط زر «تشغيل القناة» بالأسفل: ستُفتح القناة في <b>نافذة صغيرة فوق الموقع</b>،
+    لأن مصدر البث لا يسمح بعرضه داخل موقعنا مباشرة.
+    وأي إعلان قد يظهر لك أثناء المشاهدة فهو من المصدر نفسه وليس من موقع PITA TV،
+    وهذا حل مؤقت ريثما نطوّر مشغّلنا الخاص.</p>
+  <button id="play" type="button">▶&nbsp; تشغيل القناة</button>
+  <div id="state"></div>
+</div>
+<div id="bar">
+  <span class="live">● LIVE</span><span class="name" id="barName">Elahmad</span>
+  <span class="sp"></span>
+  <span id="barHint" style="color:#bbb;font-size:12px">نافذة مشغّل — تفتح فوق الموقع</span>
+</div>
+<script>
+(function(){
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("bare") === "1") document.body.classList.add("bare");
+  var playBtn = document.getElementById("play"),
+      stateEl = document.getElementById("state"),
+      nameEl = document.getElementById("name"),
+      barName = document.getElementById("barName");
+
+  var TPL = {
+    glarb:   "mobiletv/glarb.php?id=",
+    radiant: "radiant.php?id=",
+    watchtv: "watchtv.php?id=",
+    algeria: "algeria_live.php?id=",
+    arabic:  "arabic-tv-online.php?id=",
+    shahid:  "live/shahid_shaka.php?id="
+  };
+  var page = (q.get("page") || "").trim();
+  var id = (q.get("id") || "").trim();
+  var url = (q.get("url") || q.get("src") || "").trim();
+  var tpl = (q.get("tpl") || "glarb").trim();
+  if (!page && !url && id) page = (TPL[tpl] || TPL.glarb) + encodeURIComponent(id);
+  if (!page && url) {
+    try { var u = new URL(url); page = u.pathname.replace(/^\/tv\//, "") + u.search; }
+    catch (e) { page = url; }
+  }
+  if (!page) {
+    stateEl.textContent = "لا توجد قناة: أضف ?url= أو ?page= أو ?id= إلى الرابط.";
+    stateEl.className = "warn";
+    playBtn.disabled = true;
+    return;
+  }
+  var fullUrl = "https://www.elahmad.ru/tv/" + page.replace(/^\/+/, "");
+  var title = (q.get("title") || id || "Elahmad").trim();
+  nameEl.textContent = title;
+  barName.textContent = title;
+  document.title = title + " — LIVE";
+
+  var win = null, poll = null;
+  function say(t, warn){
+    stateEl.textContent = t || "";
+    stateEl.className = warn ? "warn" : "";
+  }
+  function openPlayer(){
+    // نافذة مسماة واحدة: النقرات التالية تعيد استخدامها بدل فتح نوافذ جديدة.
+    // الأبعاد 16:9 في وسط الشاشة؛ على الهاتف يتجاهلها المتصفح فتفتح تبويباً.
+    var w = Math.min(960, (window.screen.availWidth || 960) - 40);
+    var h = Math.min(540, (window.screen.availHeight || 540) - 40);
+    var left = Math.max(0, Math.floor(((window.screen.availWidth || w) - w) / 2));
+    var top = Math.max(0, Math.floor(((window.screen.availHeight || h) - h) / 2));
+    var feats = "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top +
+      ",menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes";
+    // يجب أن يكون الاستدعاء مباشرة داخل معالج النقرة وإلا حجب المتصفح النافذة.
+    win = window.open(fullUrl, "pita-player", feats);
+    if (!win || win.closed) {
+      say("حجب المتصفح النافذة المنبثقة — اسمح بالنوافذ المنبثقة لهذا الموقع ثم اضغط «تشغيل» مجدداً.", true);
+      return;
+    }
+    try { win.focus(); } catch (e) {}
+    playBtn.textContent = "↻&nbsp; إعادة فتح النافذة";
+    say("النافذة مفتوحة فوق الموقع — أكمل التحقق داخلها إن ظهر، وسيبدأ البث.");
+    if (poll) clearInterval(poll);
+    poll = setInterval(function(){
+      if (win && win.closed) {
+        clearInterval(poll); poll = null; win = null;
+        playBtn.textContent = "▶\u00a0 تشغيل القناة";
+        say("أُغلقت النافذة — اضغط «تشغيل» مجدداً متى أردت.", true);
+      }
+    }, 1000);
+  }
+  playBtn.addEventListener("click", openPlayer);
+})();
+</script>
+</body>
+</html>
