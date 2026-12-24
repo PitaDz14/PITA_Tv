@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PITA Stream Tester — فاحص البث و مولّد قنوات MPD</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">P</div>
+      <div>
+        <h1>PITA Stream Tester <span class="ver" id="toolVersion">v1.0</span></h1>
+        <p>فاحص روابط <b>TS / HLS / MPD (ClearKey)</b> + معاينة مباشرة + مولّد إضافة السيرفرات والقنوات إلى الموقع</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="chip" id="healthChip"><span class="dot" id="healthDot"></span> جارٍ الاتصال…</span>
+      <span class="chip mono" id="rootChip" dir="ltr" title="مجلد المشروع الذي ستُعدَّل ملفاته">—</span>
+    </div>
+  </header>
+
+  <main class="layout" id="app">
+    <div class="notice" id="serverDown" hidden>
+      ⚠️ تعذّر الاتصال بالخادم المحلي. شغّل <code>start.bat</code> ثم أعد فتح الصفحة من الرابط الذي يظهر في النافذة.
+    </div>
+
+    <!-- ======================= فحص الرابط ======================= -->
+    <section class="card card-probe" id="probeCard">
+      <div class="card-head">
+        <h2>1) فحص رابط البث</h2>
+        <span class="hint">الصق رابط <code>.ts</code> أو <code>.m3u8</code> أو <code>.mpd</code> (مع مفتاح ClearKey إن كان مشفّرًا)</span>
+      </div>
+
+      <div class="probe-form">
+        <label class="field grow">
+          <span>رابط البث (URL)</span>
+          <div class="input-row">
+            <input id="urlInput" type="url" dir="ltr" spellcheck="false" autocomplete="off"
+                   placeholder="https://example.com/live/stream.mpd">
+            <button class="btn ghost sm" id="btnPaste" type="button" title="لصق من الحافظة">📋 لصق</button>
+          </div>
+        </label>
+
+        <label class="field keys-field">
+          <span>مفاتيح ClearKey <small>(kid:key — اختياري لغير المشفّر)</small></span>
+          <input id="keysInput" type="text" dir="ltr" spellcheck="false" autocomplete="off"
+                 placeholder="335dad77...:24bfd75d...">
+        </label>
+
+        <div class="probe-actions">
+          <button class="btn primary" id="btnProbe" type="button">🔍 فحص الرابط</button>
+          <button class="btn accent" id="btnPreviewTop" type="button">▶️ معاينة وتشغيل</button>
+          <button class="btn ghost" id="btnClear" type="button" title="تفريغ الحقول">🧹</button>
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary>إعدادات متقدمة (عنوان Worker / المهلة / مفاتيح جاهزة من الموقع)</summary>
+        <div class="advanced-body">
+          <label class="field">
+            <span>عنوان Cloudflare Worker</span>
+            <input id="proxyInput" type="url" dir="ltr" spellcheck="false">
+          </label>
+          <label class="field small-field">
+            <span>مهلة الفحص</span>
+            <select id="timeoutSelect">
+              <option value="8000">8 ثوانٍ</option>
+              <option value="15000">15 ثانية</option>
+              <option value="20000" selected>20 ثانية</option>
+              <option value="30000">30 ثانية</option>
+              <option value="45000">45 ثانية</option>
+              <option value="60000">60 ثانية</option>
+            </select>
+          </label>
+        </div>
+        <div class="samples-wrap">
+          <div class="samples-title">قنوات ClearKey الموجودة حاليًا في <code>dash-channels.js</code> — اضغط للتعبئة السريعة:</div>
+          <div class="samples" id="samplesBox"><span class="muted">جارٍ قراءة ملفات المشروع…</span></div>
+        </div>
+      </details>
+
+      <div class="inline-msg" id="probeMsg" hidden></div>
+    </section>
+
+    <!-- ======================= نتيجة الفحص ======================= -->
+    <section class="card" id="recSection" hidden>
+      <div class="rec-banner" id="recBox">
+        <div class="rec-icon" id="recIcon">✅</div>
+        <div class="rec-text">
+          <div class="rec-label" id="recLabel">—</div>
+          <div class="rec-detail" id="recDetail">—</div>
+        </div>
+        <div class="rec-actions">
+          <button class="btn accent sm" id="btnUseRec" type="button">↪️ استخدم النتيجة في المولّد</button>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <article class="res-card" id="resDirect">
+          <div class="res-head"><h3>🔗 اتصال مباشر (بدون Worker)</h3><span class="badge" id="resDirectBadge">—</span></div>
+          <div class="res-body" id="resDirectBody"></div>
+        </article>
+        <article class="res-card" id="resWorker">
+          <div class="res-head"><h3>☁️ عبر Cloudflare Worker</h3><span class="badge" id="resWorkerBadge">—</span></div>
+          <div class="res-body" id="resWorkerBody"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================= المعاينة + المولّد ======================= -->
+    <div class="two-col">
+      <!-- المعاينة -->
+      <section class="card" id="previewCard">
+        <div class="card-head">
+          <h2>2) المعاينة والتشغيل</h2>
+          <span class="hint">يشغّل الرابط داخل المتصفح (HLS / TS / FLV / DASH ClearKey)</span>
+        </div>
+
+        <div class="preview-controls">
+          <label class="field">
+            <span>طريقة التشغيل</span>
+            <select id="prevMode">
+              <option value="auto" selected>تلقائي (حسب نتيجة الفحص)</option>
+              <option value="relay-direct">وسيط محلي ← المصدر مباشرةً</option>
+              <option value="relay-worker">وسيط محلي ← عبر Cloudflare Worker</option>
+              <option value="direct-browser">مباشر من المتصفح (بدون وسيط)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>نوع البث</span>
+            <select id="prevType">
+              <option value="auto" selected>تلقائي</option>
+              <option value="hls">HLS (m3u8)</option>
+              <option value="ts">MPEG-TS</option>
+              <option value="flv">FLV</option>
+              <option value="mpd">DASH / MPD (ClearKey)</option>
+            </select>
+          </label>
+          <div class="preview-buttons">
+            <button class="btn accent" id="btnPlay" type="button">▶️ تشغيل المعاينة</button>
+            <button class="btn ghost" id="btnStop" type="button" disabled>⏹ إيقاف</button>
+          </div>
+        </div>
+
+        <div class="video-wrap">
+          <video id="video" controls muted playsinline preload="none"></video>
+          <div class="video-overlay" id="videoOverlay"><span id="videoOverlayText">اضغط «تشغيل المعاينة» لبدء التجربة</span></div>
+        </div>
+        <div class="video-stats" id="videoStats">—</div>
+        <div class="log-box" id="previewLog" aria-live="polite"></div>
+      </section>
+
+      <!-- مولّد الإضافة -->
+      <section class="card" id="generatorCard">
+        <div class="card-head">
+          <h2>3) مولّد إضافة MPD إلى الموقع</h2>
+          <span class="hint">ينشئ الإعداد + الكود، ويمكنه الحفظ مباشرةً في ملفات المشروع</span>
+        </div>
+
+        <div class="radio-row" role="radiogroup" aria-label="نوع الإضافة">
+          <label class="radio-pill"><input type="radio" name="genKind" id="genKindServer" value="server" checked><span>➕ سيرفر داخل قناة موجودة</span></label>
+          <label class="radio-pill"><input type="radio" name="genKind" id="genKindChannel" value="channel"><span>🆕 قناة ClearKey جديدة</span></label>
+        </div>
+
+        <div class="gen-grid">
+          <div class="field span2" id="wrapChannelExisting">
+            <span>القناة الموجودة (التي تحتوي على سيرفرات)</span>
+            <div class="input-row">
+              <input id="genChannelSearch" type="search" placeholder="ابحث باسم القناة… (مثل Bein Sport)">
+              <select id="genChannelSelect"></select>
+            </div>
+            <small class="muted">يُضاف السيرفر داخل مصفوفة <code>servers</code> لهذه القناة، والقناة نفسها لا تتغير.</small>
+          </div>
+
+          <div class="field span2" id="wrapChannelNew" hidden>
+            <span>بيانات القناة الجديدة</span>
+            <div class="gen-subgrid">
+              <label class="field"><span>اسم القناة (كما يظهر في الموقع)</span><input id="genNewChannelName" type="text" placeholder="StarzPlay 4"></label>
+              <label class="field"><span>المجموعات (مفصولة بفاصلة)</span><input id="genGroups" type="text" dir="ltr" value="sports" list="groupsList"></label>
+              <label class="field"><span>الأيقونة</span><input id="genIcon" type="text" dir="ltr" value="futbol" placeholder="futbol"></label>
+            </div>
+            <datalist id="groupsList"></datalist>
+          </div>
+
+          <label class="field" id="wrapServerName">
+            <span>اسم السيرفر داخل القناة</span>
+            <input id="genServerName" type="text" placeholder="AIV ClearKey" value="ClearKey DASH">
+          </label>
+
+          <label class="field">
+            <span>المعرّف في <code>dash-channels.js</code> (id)</span>
+            <input id="genId" type="text" dir="ltr" spellcheck="false" placeholder="starzplay4">
+            <small class="muted" id="genIdWarn"></small>
+          </label>
+
+          <label class="field">
+            <span>العنوان (title)</span>
+            <input id="genTitle" type="text" placeholder="StarzPlay 4">
+          </label>
+
+          <label class="field span2">
+            <span>رابط الـ MPD</span>
+            <input id="genManifest" type="url" dir="ltr" spellcheck="false" placeholder="https://.../manifest.mpd">
+          </label>
+
+          <label class="field span2">
+            <span>مفتاح ClearKey <small>(kid:key — عدة مفاتيح تفصل بينها فاصلة)</small></span>
+            <input id="genKeys" type="text" dir="ltr" spellcheck="false" placeholder="kid:key">
+          </label>
+
+          <label class="check span2"><input type="checkbox" id="genDirect"><span> <code>direct: true</code> — تشغيل مباشر بدون Worker (استخدمه فقط إذا كان الفحص يوصي بالمباشر مثل StarzPlay)</span></label>
+          <label class="check"><input type="checkbox" id="genBump" checked><span> تحديث أرقام الإصدارات تلقائيًا (<code>?v=</code> في HTML و <code>CACHE_NAME</code> في sw.js)</span></label>
+          <label class="check"><input type="checkbox" id="genOverwrite"><span> السماح بالكتابة فوق معرّف موجود (استبدال الإعداد القديم)</span></label>
+        </div>
+
+        <div class="snippets">
+          <div class="snippet-block">
+            <div class="snippet-head"><span>① إضافة داخل <code>dash-channels.js</code></span><button class="btn ghost xs" data-copy="snippetDash" type="button">📋 نسخ</button></div>
+            <pre id="snippetDash" dir="ltr"></pre>
+          </div>
+          <div class="snippet-block">
+            <div class="snippet-head"><span>② إضافة داخل <code>channels.js</code></span><button class="btn ghost xs" data-copy="snippetChannels" type="button">📋 نسخ</button></div>
+            <pre id="snippetChannels" dir="ltr"></pre>
+          </div>
+        </div>
+
+        <div class="gen-actions">
+          <button class="btn primary" id="btnSaveSite" type="button">💾 حفظ مباشرةً في ملفات المشروع</button>
+          <span class="hint">تُؤخذ نسخة احتياطية تلقائيًا قبل أي تعديل داخل <code>tools/stream-tester/backups</code>.</span>
+        </div>
+        <div class="gen-result" id="genResult" hidden></div>
+      </section>
+    </div>
+
+    <!-- ======================= حالة الموقع ======================= -->
+    <section class="card" id="siteCard">
+      <div class="card-head">
+        <h2>4) حالة الموقع الحالية</h2>
+        <div class="card-head-actions">
+          <button class="btn ghost sm" id="btnRefreshSite" type="button">🔄 تحديث</button>
+        </div>
+      </div>
+      <div class="site-summary" id="siteSummary">جارٍ القراءة…</div>
+      <div class="ver-chips" id="verChips"></div>
+
+      <div class="site-tables">
+        <div class="table-panel">
+          <h3>إعدادات ClearKey في <code>dash-channels.js</code> <span class="count" id="dashCount"></span></h3>
+          <div class="table-scroll"><table class="tbl" id="dashTable"></table></div>
+        </div>
+        <div class="table-panel">
+          <h3>القنوات في <code>channels.js</code> <span class="count" id="channelsCount"></span></h3>
+          <div class="input-row filter-row">
+            <input id="channelFilter" type="search" placeholder="فلترة القنوات بالاسم أو المعرّف ck:…">
+            <label class="check small-check"><input type="checkbox" id="onlyServers" checked><span> التي فيها سيرفرات / ClearKey فقط</span></label>
+          </div>
+          <div class="table-scroll"><table class="tbl" id="channelsTable"></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    أداة محلية تعمل على جهازك فقط (<span dir="ltr">127.0.0.1</span>) — لا تُرسل بياناتك لأي طرف ثالث. إعدادات المشروع الحالية والنسخ الاحتياطية في <code>tools/stream-tester/backups</code>.
+  </footer>
+
+  <script src="/vendor/shaka-player.compiled.js"></script>
+  <script src="/vendor/hls.min.js"></script>
+  <script src="/vendor/mpegts.js"></script>
+  <script src="/site/dash-channels.js"></script>
+  <script src="/site/clearkey-player.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

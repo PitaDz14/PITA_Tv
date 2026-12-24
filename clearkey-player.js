@@ -5,12 +5,14 @@
      {
        "title": "shahid11",
        "manifest_url": "https://.../index.mpd",
-       "clear_key": { "<keyId hex>": "<key hex>" }
+       "clear_key": { "<keyId hex>": "<key hex>" }   // أو نص: "<kid>:<key>" (عدة مفاتيح بفواصل/أسطر)
+       "direct": false   // اختياري: true = الاتصال بالرابط مباشرة بدون Worker (لبعض المصادر التي تحجب الـ Worker مثل StarzPlay)
      }
 
-   - يمرّر الـ manifest والمقاطع تلقائيًا عبر Cloudflare Worker:
+   - افتراضيًا يمرّر الـ manifest والمقاطع عبر Cloudflare Worker:
        <proxyBase>?u=<encodeURIComponent(url)>
-     (الـ Worker نفسه يعيد كتابة روابط المقاطع داخل MPD لت heirs عبره أيضًا).
+     (الـ Worker نفسه يعيد كتابة روابط المقاطع داخل MPD لتمر عبره أيضًا).
+   - مع direct:true يستعمل manifest_url كما هو (يشترط أن يسمح المصدر بـ CORS).
    - يحمّل Shaka Player محليًا من vendor/shaka-player.compiled.js عند أول طلب.
    - متاح للاستعمال من الموقع (app.js) أو من صفحة watch-dash.html أو مباشرة:
        PitaClearKeyPlayer.play(videoEl, { manifest_url, clear_key })
@@ -19,7 +21,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var DEFAULT_PROXY_BASE = "https://pita-proxy.khaled26101992.workers.dev/";
   var SHAKA_PATH = "vendor/shaka-player.compiled.js?v=4.16.61";
   var SHAKA_VERSION = "4.16.61";
@@ -47,7 +49,7 @@
     return /^[0-9a-f]+$/.test(s) ? s : "";
   }
 
-  // { "kid": "key" } أو [{kid, key}] → { kid: key } بصيغة hex نظيفة.
+  // { "kid": "key" } أو [{kid, key}] أو "kid:key" / "kid:key,kid2:key2" → { kid: key } بصيغة hex نظيفة.
   // ClearKey يستعمل AES-128: كل من المعرّف والمفتاح 32 حرفًا hex (16 بايت).
   function normalizeClearKeys(clearKey) {
     var out = {};
@@ -56,9 +58,19 @@
       var key = normalizeHex(keyRaw);
       if (kid.length === 32 && key.length === 32) out[kid] = key;
     }
+    function addString(text) {
+      String(text || "").split(/[\s,;]+/).forEach(function (pair) {
+        if (!pair) return;
+        var m = pair.match(/^([^:=]+)[:=]([^:=]+)$/);
+        if (m) add(m[1], m[2]);
+      });
+    }
     if (!clearKey) return out;
-    if (Array.isArray(clearKey)) {
+    if (typeof clearKey === "string") {
+      addString(clearKey);
+    } else if (Array.isArray(clearKey)) {
       clearKey.forEach(function (item) {
+        if (typeof item === "string") { addString(item); return; }
         if (!item || typeof item !== "object") return;
         add(item.kid || item.keyId || item.key_id || item.id, item.key || item.k || item.value);
       });
@@ -130,10 +142,15 @@
       throw new PitaCkError("config", "الحقل clear_key مفقود أو لا يحتوي مفاتيح ClearKey صالحة (32 حرفًا hex لكل من المعرّف والمفتاح).");
     }
 
+    var direct = src.direct === true || src.direct === "true" || src.direct === 1 ||
+      src.no_proxy === true || src.bypass_proxy === true ||
+      src.proxy === false || src.use_proxy === false || /^direct$/i.test(String(src.mode || src.proxy_mode || ""));
+
     return {
       title: String(src.title || src.name || "ClearKey DASH"),
       manifest_url: manifest,
       clear_key: keys,
+      direct: !!direct,
       proxy_base: normalizeProxyBase(src.proxy_base || src.proxyBase || "")
     };
   }
@@ -257,7 +274,7 @@
     catch (e) { return Promise.reject(e); }
 
     var proxyBase = getProxyBase(cfg, options);
-    var manifestUrl = proxify(cfg.manifest_url, proxyBase);
+    var manifestUrl = cfg.direct ? cfg.manifest_url : proxify(cfg.manifest_url, proxyBase);
     var destroyed = false;
     var loaded = false;
     var runtimeErrorSent = false;
@@ -268,6 +285,7 @@
       video: video,
       config: cfg,
       proxyBase: proxyBase,
+      direct: !!cfg.direct,
       manifestUrl: manifestUrl,
       proxiedManifestUrl: manifestUrl,
       player: null,
