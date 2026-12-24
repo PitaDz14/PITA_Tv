@@ -92,7 +92,7 @@ var CHANNELS = [
     ] },
   { name: "On Time Sports", groups: ["egyptian"], icon: "futbol" ,
     servers: [
-      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?c=ctl-on-sport-zy1lrt", type: "hls" },
+     // { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?c=ctl-on-sport-zy1lrt", type: "hls" },
       { name: "Server 1", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Don_time_sports1&title=On%20Time%20Sports%201&bare=1", type: "iframe" }
     ] },
   { name: "On Time Sports Max", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Don_time_sports2&title=On%20Time%20Sports%202&bare=1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
