@@ -621,7 +621,11 @@ var CHANNELS = [
       { name: "Server 0", url: "ck:shahid1", type: "clearkey"},
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls", }
     ] }, 
-  { name: "Shahid 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "Shahid 2", title: "shahid 2", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "ClearKey DASH", url: "ck:shahid2", type: "clearkey" },
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls", }
+    ] }, 
   { name: "Shahid 3", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "ClearKey DASH", url: "ck:shahid3", type: "clearkey" },
