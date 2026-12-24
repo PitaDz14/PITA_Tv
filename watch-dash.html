@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>مشغّل ClearKey DASH</title>
+  <style>
+    html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; background:#000; }
+    #video { position:fixed; inset:0; width:100%; height:100%; border:0; background:#000; object-fit:contain; }
+    #overlay {
+      position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:14px; padding:24px; text-align:center; color:#fff; background:rgba(0,0,0,.78);
+      font-family:'Tajawal','Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif; font-size:16px; line-height:1.7;
+    }
+    #overlay[hidden] { display:none !important; }
+    #statusText { max-width:640px; direction:rtl; }
+    #spinner {
+      width:44px; height:44px; border-radius:50%;
+      border:4px solid rgba(255,255,255,.22); border-top-color:#35d07f;
+      animation:spin .9s linear infinite;
+    }
+    #spinner[hidden] { display:none !important; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    #retryBtn {
+      min-height:44px; padding:10px 26px; border:0; border-radius:12px; cursor:pointer;
+      background:linear-gradient(145deg,#55df96,#15965c); color:#04150d;
+      font:inherit; font-weight:700;
+    }
+    #retryBtn[hidden] { display:none !important; }
+    #note {
+      position:fixed; bottom:10px; inset-inline:10px; z-index:6; text-align:center;
+      font:12px/1.6 'Tajawal','Readex Pro',system-ui,Tahoma,Arial,sans-serif; color:#e9f5ee;
+      background:rgba(7,17,13,.88); border:1px solid rgba(244,234,211,.18);
+      padding:7px 12px; border-radius:10px; pointer-events:none;
+    }
+    #note[hidden] { display:none !important; }
+  </style>
+  <link rel="stylesheet" href="player-theme.css?v=1">
+</head>
+<body class="pita-player">
+  <video id="video" controls playsinline webkit-playsinline autoplay muted preload="auto" aria-label="مشغّل البث"></video>
+
+  <div id="overlay" role="status" aria-live="polite">
+    <div id="spinner" aria-hidden="true"></div>
+    <div id="statusText">جارٍ تحميل البث…</div>
+    <button id="retryBtn" type="button" hidden>إعادة المحاولة</button>
+  </div>
+
+  <div id="note" hidden></div>
+
+  <script src="dash-channels.js?v=1"></script>
+  <script src="clearkey-player.js?v=1"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    // صفحة مشغّل مستقلة وديناميكية لروابط DASH المشفّرة بـ ClearKey.
+    // طرق تمرير الإعدادات:
+    //   watch-dash.html?id=shahid11
+    //   watch-dash.html?config=<encodeURIComponent(JSON)>
+    //   watch-dash.html?data=<base64url(JSON)>
+    //   watch-dash.html?config_url=<رابط JSON>
+    // كما يمكن استدعاء PitaDashPage.play({ manifest_url, clear_key, title }) من الـ console.
+
+    var video = document.getElementById("video");
+    var overlay = document.getElementById("overlay");
+    var statusText = document.getElementById("statusText");
+    var spinner = document.getElementById("spinner");
+    var retryBtn = document.getElementById("retryBtn");
+    var note = document.getElementById("note");
+
+    var seq = 0;
+    var ctl = null;
+    var lastInput = null;
+    var everPlayed = false;
+    var noteTimer = 0;
+
+    function setLoading(text) {
+      overlay.hidden = false;
+      spinner.hidden = false;
+      retryBtn.hidden = true;
+      statusText.textContent = text || "جارٍ تحميل البث…";
+    }
+    function setError(text) {
+      overlay.hidden = false;
+      spinner.hidden = true;
+      retryBtn.hidden = false;
+      statusText.textContent = text;
+    }
+    function hideOverlay() { overlay.hidden = true; }
+    function showNote(text, ms) {
+      if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; }
+      if (!text) { note.hidden = true; note.textContent = ""; return; }
+      note.textContent = text;
+      note.hidden = false;
+      if (ms) noteTimer = setTimeout(function () { note.hidden = true; }, ms);
+    }
+
+    function stopSession() {
+      seq++;
+      if (ctl) {
+        try { ctl.destroy(); } catch (e) { /* ignore */ }
+        ctl = null;
+      }
+      everPlayed = false;
+      try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) { /* ignore */ }
+    }
+
+    function run(input) {
+      stopSession();
+      var my = seq;
+      lastInput = input;
+      showNote("", 0);
+
+      var CK = window.PitaClearKeyPlayer;
+      if (!CK) { setError("وحدة تشغيل ClearKey غير محمّلة (clearkey-player.js)."); return; }
+
+      var cfg;
+      try { cfg = CK.resolveConfig(input); }
+      catch (e) { setError((e && (e.friendlyMessage || e.message)) || "إعدادات البث غير صالحة."); return; }
+
+      document.title = cfg.title + " — PITA TV";
+      setLoading("جارٍ تحميل " + cfg.title + "…");
+      video.muted = true;
+
+      CK.create({
+        video: video,
+        config: cfg,
+        onError: function (message) {
+          if (my !== seq) return;
+          console.error("ClearKey runtime error:", message);
+          setError(message);
+          showNote("", 0);
+        }
+      }).then(function (c) {
+        if (my !== seq) { try { c.destroy(); } catch (e) { /* ignore */ } return; }
+        ctl = c;
+        var p;
+        try { p = video.play(); } catch (e) { p = null; }
+        if (p && p.catch) {
+          p.catch(function (err) {
+            if (!err || err.name !== "NotAllowedError") return;
+            video.muted = true;
+            try { var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) { /* ignore */ }
+          });
+        }
+      }).catch(function (e) {
+        if (my !== seq) return;
+        if (e && e.code === "cancelled") return;
+        console.error("ClearKey player error:", e && e.code, e && e.message, e && e.cause);
+        setError((e && (e.friendlyMessage || e.message)) || "تعذّر تشغيل البث المشفّر.");
+      });
+    }
+
+    video.addEventListener("playing", function () {
+      everPlayed = true;
+      hideOverlay();
+      showNote("", 0);
+      if (video.muted) showNote("🔇 الصوت مكتوم — اضغط زر الصوت في المشغّل.", 4500);
+    });
+    video.addEventListener("waiting", function () {
+      if (everPlayed) showNote("جارٍ إعادة التحميل…", 0);
+    });
+    video.addEventListener("volumechange", function () {
+      if (!video.muted) showNote("", 0);
+    });
+    retryBtn.addEventListener("click", function () {
+      if (lastInput !== null) run(lastInput);
+      else boot();
+    });
+
+    function loadInputFromLocation() {
+      var p = new URLSearchParams(location.search);
+      var id = p.get("id");
+      if (id) return Promise.resolve(id.trim());
+
+      var raw = p.get("config") || p.get("json") || "";
+      if (!raw && /^#config=/.test(location.hash)) raw = decodeURIComponent(location.hash.slice(8));
+      if (raw) return Promise.resolve(raw);
+
+      var data = p.get("data");
+      if (data) return Promise.resolve("ck:" + data);
+
+      var configUrl = p.get("config_url") || p.get("configUrl");
+      if (configUrl) {
+        return fetch(configUrl, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("تعذّر جلب ملف الإعدادات (HTTP " + r.status + ").");
+          return r.json();
+        });
+      }
+      return Promise.reject(new Error("لم يُحدَّد أي بث: أضف ?id=shahid11 أو ?config=<JSON مُرمَّز>."));
+    }
+
+    function boot() {
+      setLoading("جارٍ تحميل الإعدادات…");
+      loadInputFromLocation().then(function (input) {
+        run(input);
+      }).catch(function (e) {
+        setError((e && e.message) || "لم يُحدَّد أي بث.");
+      });
+    }
+
+    window.PitaDashPage = {
+      play: run,
+      retry: function () { if (lastInput !== null) run(lastInput); else boot(); },
+      getController: function () { return ctl; }
+    };
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

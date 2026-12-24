@@ -2102,7 +2102,8 @@
     });
     // Player Logic
     // رابط الوسيط HTTPS (Cloudflare Worker) — ضع هنا رابط الـ Worker الخاص بك بعد النشر
-    const PROXY_BASE = 'https://pita-proxy.khaled26101992.workers.dev/';
+    // يمكن تغييره من dash-channels.js عبر window.PITA_PROXY_BASE (نفس العنوان الافتراضي).
+    const PROXY_BASE = window.PITA_PROXY_BASE || 'https://pita-proxy.khaled26101992.workers.dev/';
     // الوسيط الثاني (خارج Cloudflare): خادم Docker على VPS/حاسوبك (مجلد docker/) — أو أي وسيط آخر.
     // يُستعمل للسيرفرات التي ترفض Cloudflare بخطأ 403، ولتحويل الصوت MP2→AAC. Cloudflare يبقى الأساس لباقي القنوات.
     // (الرابط الحالي هو وسيط Deno القديم وهو معلَّق ← استبدله برابط خادمك بعد تشغيله)
@@ -2140,6 +2141,7 @@
       destroyTsPlayer();
       destroyHlsPlayer();
       destroyDashPlayer();
+      destroyClearKeyPlayer();
       const old = container.querySelector('iframe'); if (old) old.remove();
       container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
       if (!document.getElementById('playerElement')) {
@@ -2268,6 +2270,19 @@
       const v = document.getElementById('dashVideo');
       if (v) {
         v.onerror = null;
+        try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { }
+        v.remove();
+      }
+    }
+
+    // ===== تشغيل DASH المشفّر بـ ClearKey عبر Shaka Player (clearkey-player.js) =====
+    // الإعدادات في dash-channels.js والرابط في channels.js بشكل: url: "ck:<id>", type: "clearkey"
+    let clearKeyCtl = null;
+    function destroyClearKeyPlayer() {
+      try { if (clearKeyCtl) clearKeyCtl.destroy(); } catch (e) { }
+      clearKeyCtl = null;
+      const v = document.getElementById('ckVideo');
+      if (v) {
         try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { }
         v.remove();
       }
@@ -2418,6 +2433,7 @@
       clearPlayerMsg();
       destroyHlsPlayer();
       destroyDashPlayer();
+      destroyClearKeyPlayer();
       const __pc = document.getElementById('playerContainer');
       if (__pc) __pc.classList.remove('matches-mode');
       const __oldIf = __pc && __pc.querySelector('iframe');
@@ -2531,6 +2547,7 @@
     function srvKind(s) {
       const u = String(s.url);
       if (s.type === 'iframe') return 'iframe';
+      if (s.type === 'clearkey' || /^ck:/i.test(u)) return 'clearkey';
       if (s.type === 'capture') return 'hls';
       if (s.type === 'mpd' || /\.mpd(?:[?#]|$)/i.test(u) || /[?&]extension=mpd(?:&|$)/i.test(u)) return 'mpd';
       if (s.type === 'hls' || /m3u8/i.test(u) || /^ch:/i.test(u)) return 'hls';
@@ -2538,7 +2555,7 @@
       if (s.type === 'ts' || s.type === 'tsaac' || /\.ts(\?|#|$)/i.test(u)) return 'ts';
       return 'iframe';
     }
-    function srvKindLabel(k) { return k === 'hls' ? 'HLS' : (k === 'mpd' ? 'MPD' : (k === 'ts' ? 'TS' : (k === 'flv' ? 'FLV' : 'إطار'))); }
+    function srvKindLabel(k) { return k === 'hls' ? 'HLS' : (k === 'mpd' ? 'MPD' : (k === 'clearkey' ? 'ClearKey' : (k === 'ts' ? 'TS' : (k === 'flv' ? 'FLV' : 'إطار')))); }
 
     // ---------- الواجهة ----------
     function srvNote(text, kind, action) {
@@ -3105,19 +3122,27 @@
         window.__PITA_LAST_TRIGGER.closest('#theaterRail')));
       setTheaterRail(keepZapOpen);
       if (/^ch:/i.test(url) && !type) type = 'hls'; // قناة محمية بدون نوع = HLS
+      // قناة DASH مشفّرة بـ ClearKey: إعداداتها في dash-channels.js ويُشار إليها بـ url: "ck:<id>" مع type: "clearkey"
+      const isClearKey = type === 'clearkey' || /^ck:/i.test(url);
+      if (isClearKey) type = 'clearkey';
       // رابط يدل على HLS (…m3u8 في المسار أو في الاستعلام مثل extension=m3u8) يُعامل كـ HLS حتى لو كُتب له النوع 'ts'
-      const looksHls = /m3u8/i.test(url);
+      const looksHls = !isClearKey && /m3u8/i.test(url);
       if (looksHls && (type === 'ts' || type === 'tsaac')) type = 'hls';
-      const isMpd = type === 'mpd' || /\.mpd(\?|#|$)/i.test(url) || /[?&]extension=mpd(?:&|$)/i.test(url);
+      const isMpd = !isClearKey && (type === 'mpd' || /\.mpd(\?|#|$)/i.test(url) || /[?&]extension=mpd(?:&|$)/i.test(url));
       if (isMpd) type = 'mpd';
-      const isFlv = !looksHls && !isMpd && (type === 'flv' || /\.flv(\?|#|$)/i.test(url));
-      const isTs = !looksHls && !isMpd && (isFlv || type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url));
+      const isFlv = !looksHls && !isMpd && !isClearKey && (type === 'flv' || /\.flv(\?|#|$)/i.test(url));
+      const isTs = !looksHls && !isMpd && !isClearKey && (isFlv || type === 'ts' || type === 'tsaac' || /\.ts(\?|#|$)/i.test(url));
       destroyTsPlayer();
       destroyHlsPlayer();
       destroyDashPlayer();
+      destroyClearKeyPlayer();
       clearPlayerMsg();
-      url = autoProxy(url, type === 'hls' || type === 'ts' || type === 'tsaac' || isFlv || isMpd, _useAlt, type === 'tsaac');
-      setCastState(title, url, isTs ? 'ts' : type);
+      if (isClearKey) {
+        clearCastState();   // بث ClearKey لا يُرسل إلى Web Video Caster
+      } else {
+        url = autoProxy(url, type === 'hls' || type === 'ts' || type === 'tsaac' || isFlv || isMpd, _useAlt, type === 'tsaac');
+        setCastState(title, url, isTs ? 'ts' : type);
+      }
 
       // تنظيف المحتوى السابق (إطار/أزرار)؛ مشغّلا TS وHLS نُظِّفا أعلاه
       const oldIframe = container.querySelector('iframe');
@@ -3198,6 +3223,75 @@
           spinner.style.display = 'none';
           showPlayerMsg('⚠ تعذّر تحميل مشغّل TS.', function () { playEngine(title, origUrl, type, _fallbackDone, _useAlt); });
         });
+      } else if (isClearKey) {
+        playerDiv.remove();
+        const video = document.createElement('video');
+        video.id = 'ckVideo';
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'auto';
+        video.setAttribute('aria-label', 'مشغّل ' + title);
+        container.appendChild(video);
+
+        const staleCK = () => mySeq !== playSeq || !video.isConnected;
+        let ckPlayed = false;
+        let ckFailed = false;
+        const failCK = (reason, detail) => {
+          if (staleCK() || ckFailed) return;
+          ckFailed = true;
+          console.error('ClearKey error:', reason, detail);
+          spinner.style.display = 'none';
+          if (srvFail(att, reason, detail)) return;
+          showPlayerMsg('⚠ ' + detail + ' — يمكنك إعادة المحاولة أو اختيار سيرفر آخر إن توفر.',
+            function () { playEngine(title, origUrl, type, _fallbackDone, _useAlt); });
+        };
+
+        video.addEventListener('playing', () => {
+          ckPlayed = true;
+          spinner.style.display = 'none';
+          srvOk(att);
+        });
+        video.addEventListener('waiting', () => { if (ckPlayed && !staleCK()) spinner.style.display = 'block'; });
+        srvArm(att, SRV_START_TIMEOUT, () => video.paused && video.readyState >= 2);
+
+        const CK = window.PitaClearKeyPlayer;
+        if (!CK) {
+          failCK('clearkey-module', 'وحدة تشغيل ClearKey غير محمّلة (clearkey-player.js)');
+        } else {
+          let ckConfig = null;
+          try { ckConfig = CK.resolveConfig(origUrl); }
+          catch (e) { failCK('clearkey-config', (e && (e.friendlyMessage || e.message)) || 'إعدادات القناة المشفّرة غير صالحة'); }
+          if (ckConfig) {
+            CK.create({
+              video: video,
+              config: ckConfig,
+              proxyBase: PROXY_BASE,
+              onError: (message) => { failCK('clearkey-error', message); }
+            }).then((ctl) => {
+              if (staleCK()) { try { ctl.destroy(); } catch (e) { } return; }
+              clearKeyCtl = ctl;
+              const pr = video.play();
+              if (pr && pr.catch) pr.catch((err) => {
+                if (!err || err.name !== 'NotAllowedError' || !video.isConnected) return;
+                video.muted = true;
+                const pr2 = video.play();
+                const blocked = () => { srvDisarm(att); spinner.style.display = 'none'; };
+                if (pr2 && pr2.then) {
+                  pr2.then(() => {
+                    showPlayerMsg('🔇 بدأ البث بلا صوت (سياسة المتصفح) — اضغط زر الصوت في المشغّل.');
+                    setTimeout(() => { if (video.isConnected && video.muted) clearPlayerMsg(); }, 4000);
+                  }).catch(blocked);
+                } else blocked();
+              });
+            }).catch((e) => {
+              if (staleCK()) return;
+              const msg = (e && (e.friendlyMessage || e.message)) || 'تعذّر تشغيل البث المشفّر.';
+              failCK((e && e.code) || 'clearkey-init', msg);
+            });
+          }
+        }
       } else if (isMpd) {
         playerDiv.remove();
         const video = document.createElement('video');
@@ -3399,6 +3493,7 @@
       destroyTsPlayer();
       destroyHlsPlayer();
       destroyDashPlayer();
+      destroyClearKeyPlayer();
       clearPlayerMsg();
       if (container) container.classList.remove('matches-mode');
 
