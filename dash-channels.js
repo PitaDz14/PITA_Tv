@@ -45,6 +45,13 @@ window.PITA_DASH_CHANNELS = {
       "2b6f6b340aa8467785e4e82f9320fb5a": "8889701d704078c4d910ed1409413d9b"
     }
   },
+  shahid4: {
+    title: "shahid4",
+    manifest_url: "https://shahid-sports-4-enc.edgenextcdn.net/out/v1/f813ab47644d4c41a99285513f6c7409/index.mpd",
+    clear_key: {
+      "6477160076644679af1028534f03f67e": "1267f99705113a62c7782c4d5281a7eb"
+    }
+  },
    // ───────── StarzPlay (اتصال مباشر: المصدر يرفض طلبات Cloudflare Worker) ─────────
   starzplay1: {
     title: "StarzPlay 1",
