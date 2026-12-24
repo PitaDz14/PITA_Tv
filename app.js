@@ -383,7 +383,8 @@
      (قنوات الملف)، مفتاح التحكم الثابت (المخصصة)، ومعرّف البطاقة. */
   function channelIdentifiers(meta) {
     var ids = [];
-    [meta.monitorChannelKey, meta.controlKey, meta.altChannelKey, meta.id].forEach(function (k) {
+    [meta.monitorChannelKey, meta.controlKey, meta.altChannelKey, meta.id]
+      .concat(meta.mergedControlKeys || []).forEach(function (k) {
       if (k && ids.indexOf(k) < 0) ids.push(k);
     });
     return ids;
@@ -676,6 +677,96 @@
   /* دمج القنوات المخصصة في list/byId وبطاقات الأقسام، بمفتاحها الثابت
      معرّفًا للبطاقة حتى تعمل المفضلة والسجل والبحث والبطل كما لقنوات
      الملف. المكرر أو الناقص يُتخطى وحده. يعيد عدد المضافة. */
+
+  /* v2.18: إزالة تكرار القنوات عند الدمج. بعد دمج قنوات اللوحة في
+     channels.js كانت نسخة اللوحة ونسخة الملف تُعرضان معًا (المغربية
+     13 بدل 8). الآن قناة اللوحة المطابقة لقناة موجودة — بالاسم
+     المطبّع وقسم مشترك، أو برابط سيرفر واحد مشترك — تُدمج فيها:
+     بطاقة واحدة وسيرفرات مجمعة دون حذف أي سيرفر. */
+  function dedupeNormUrl(url) {
+    var u = String(url || '').trim();
+    u = u.replace(/^https:\/\/pita-proxy\.khaled26101992\.workers\.dev\//i, '{proxy}');
+    try { u = decodeURIComponent(u); } catch (e) { /* يبقى كما هو */ }
+    return u.replace(/\/+$/, '').toLowerCase();
+  }
+  function metaServerList(meta) {
+    var c = meta.raw || {};
+    if (Array.isArray(c.servers) && c.servers.length) return c.servers;
+    return c.url ? [{ name: 'Server 0', url: c.url, type: c.type || '' }] : [];
+  }
+  function findDuplicateChannel(name, groups, servers) {
+    var nameNorm = normalizeText(name);
+    var urls = Object.create(null);
+    (servers || []).forEach(function (sv) {
+      var n = dedupeNormUrl(sv && sv.url);
+      if (n) urls[n] = true;
+    });
+    var byUrl = null;
+    for (var i = 0; i < list.length; i++) {
+      var meta = list[i];
+      var sameName = nameNorm && normalizeText(meta.name) === nameNorm;
+      var sharedGroup = (meta.groups || []).some(function (g) {
+        return groups.indexOf(g) > -1;
+      });
+      if (sameName && sharedGroup) return meta;
+      if (!byUrl && Object.keys(urls).length) {
+        var hit = metaServerList(meta).some(function (sv) {
+          return !!urls[dedupeNormUrl(sv && sv.url)];
+        });
+        if (hit) byUrl = meta;
+      }
+    }
+    return byUrl;
+  }
+  function mergeIntoExistingChannel(meta, key, groups, icon, logo, servers, serverKeys) {
+    var c = meta.raw;
+    var merged = metaServerList(meta).slice();
+    var monKeys = (meta.monitorServerKeys || []).slice();
+    var ctlKeys = (meta.serverControlKeys || []).slice();
+    var origIndex = (meta.serverOrigIndex || []).slice();
+    while (monKeys.length < merged.length) monKeys.push('');
+    while (ctlKeys.length < merged.length) ctlKeys.push('');
+    while (origIndex.length < merged.length) origIndex.push(origIndex.length);
+    var nextOrig = origIndex.length
+      ? Math.max.apply(null, origIndex.concat([merged.length - 1])) + 1 : merged.length;
+    var seenUrls = Object.create(null);
+    merged.forEach(function (sv) { seenUrls[dedupeNormUrl(sv.url)] = true; });
+    (servers || []).forEach(function (sv, si) {
+      var n = dedupeNormUrl(sv.url);
+      if (!n || seenUrls[n]) return; // نفس السيرفر موجود أصلًا، لا تكرار
+      seenUrls[n] = true;
+      merged.push(sv);
+      monKeys.push('');
+      ctlKeys.push((serverKeys || [])[si] || '');
+      origIndex.push(nextOrig++);
+    });
+    var newGroups = groups.filter(function (g) { return meta.groups.indexOf(g) < 0; });
+    meta.groups = meta.groups.concat(newGroups);
+    if (!meta.icon && icon) meta.icon = icon;
+    if (!meta.logo && logo) meta.logo = logo;
+    meta.raw = Object.assign({}, c, {
+      groups: meta.groups.slice(), icon: meta.icon, logo: meta.logo, servers: merged
+    });
+    delete meta.raw.url;
+    if (meta.raw.type === 'open') meta.raw.type = '';
+    meta.type = meta.raw.type || '';
+    meta.serverCount = merged.length;
+    meta.monitorServerKeys = monKeys;
+    meta.serverControlKeys = ctlKeys;
+    meta.serverOrigIndex = origIndex;
+    meta.legacyOnclick = legacyOnclickOf(meta.raw);
+    meta.searchText = normalizeText([meta.name, meta.title]
+      .concat(meta.groups.map(function (g) { return GROUP_LABELS[g] || g; })).join(' '));
+    if (key) {
+      meta.mergedControlKeys = meta.mergedControlKeys || [];
+      if (meta.mergedControlKeys.indexOf(key) < 0) meta.mergedControlKeys.push(key);
+    }
+    newGroups.forEach(function (g) {
+      var host = document.getElementById(GENERAL.indexOf(g) > -1 ? 'general-grid' : 'grid-' + g);
+      if (host) host.appendChild(makeCard(meta, g));
+    });
+    return meta;
+  }
   function mergeCustomChannels(customChannels) {
     if (!Array.isArray(customChannels)) return 0;
     var knownKeys = Object.create(null);
@@ -715,6 +806,17 @@
         if (!sanitized.servers.length) return;
         serverKeys = sanitized.serverKeys;
         raw = { name: name, title: title, groups: groups.slice(), icon: icon, logo: logo, servers: sanitized.servers };
+      }
+      // v2.18: مطابقة لقناة موجودة (ملف أو مخصصة سابقة) تُدمج فيها
+      // بدل بطاقة مكررة، بسيرفرات مجمعة دون حذف.
+      var dupServers = Array.isArray(raw.servers) ? raw.servers
+        : (raw.url ? [{ name: 'Server 0', url: raw.url, type: raw.type || '' }] : []);
+      var dup = findDuplicateChannel(name, groups, dupServers);
+      if (dup) {
+        mergeIntoExistingChannel(dup, key, groups, icon, logo, dupServers, serverKeys);
+        knownKeys[key] = true;
+        added++;
+        return;
       }
       var id = key;
       if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || byId[id]) {
