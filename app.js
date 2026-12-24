@@ -1324,6 +1324,51 @@
     });
     return changed;
   }
+  /* v2.22: أقسام قناة معدّلة من اللوحة: تظهر في الأقسام المختارة فقط،
+     وتُحذف بطاقتها من قسم أزاله خالد وبقيت في البقية. الفاسد يُتجاهل. */
+  function cleanGroupOverrides(v) {
+    if (!isPlainObject(v)) return null;
+    var out = Object.create(null);
+    Object.keys(v).slice(0, 2000).forEach(function (k) {
+      var groups = [];
+      (Array.isArray(v[k]) ? v[k] : []).forEach(function (g) {
+        if (typeof g === 'string' && g.trim()
+          && (GENERAL.indexOf(g) > -1 || SECTIONS.indexOf(g) > -1)
+          && groups.indexOf(g) < 0) groups.push(g);
+      });
+      if (groups.length) out[k] = groups;
+    });
+    return out;
+  }
+  function applyGroupOverrides(groupOverrides) {
+    if (!isPlainObject(groupOverrides)) return 0;
+    var changed = 0;
+    list.forEach(function (meta) {
+      var wanted = null;
+      channelIdentifiers(meta).forEach(function (k) {
+        if (!wanted && Array.isArray(groupOverrides[k])) wanted = groupOverrides[k];
+      });
+      if (!wanted || !wanted.length) return;
+      var same = wanted.length === meta.groups.length
+        && wanted.every(function (g) { return meta.groups.indexOf(g) > -1; });
+      if (same) return;
+      document.querySelectorAll('.channel-card[data-id="' + meta.id + '"]').forEach(function (card) {
+        if (wanted.indexOf(card.dataset.group) < 0) card.remove();
+      });
+      wanted.forEach(function (g) {
+        var host = document.getElementById(GENERAL.indexOf(g) > -1 ? 'general-grid' : 'grid-' + g);
+        if (!host) return;
+        var exists = host.querySelector('.channel-card[data-id="' + meta.id + '"][data-group="' + g + '"]');
+        if (!exists) host.appendChild(makeCard(meta, g));
+      });
+      meta.groups = wanted.slice();
+      meta.raw = Object.assign({}, meta.raw, { groups: wanted.slice() });
+      meta.searchText = normalizeText([meta.name, meta.title]
+        .concat(wanted.map(function (g) { return GROUP_LABELS[g] || g; })).join(' '));
+      changed++;
+    });
+    return changed;
+  }
   function applyControl(d) {
     if (!isPlainObject(d) || d.ok === false) return null;
     var monitorEnabled = d.enabled !== false && d.monitorEnabled !== false;
@@ -1335,21 +1380,32 @@
     var serverOrder = controlEnabled ? cleanOrderMap(d.serverOrder) : null;
     var identityOverrides = controlEnabled ? cleanIdentityOverrides(d.identityOverrides) : null;
     var serverNames = controlEnabled ? cleanServerNames(d.serverNames) : null;
+    var groupOverrides = controlEnabled && isPlainObject(d.groupOverrides) ? d.groupOverrides : null;
     var serverUrlOverrides = monitorEnabled ? cleanServerUrlOverrides(d.serverUrlOverrides) : null;
+    // v2.22: حذف/استبدال iframe اليدوي يطبق دائمًا ولو توقفت المراقبة.
+    var iframeUrlOverrides = controlEnabled ? cleanServerUrlOverrides(d.iframeUrlOverrides) : null;
+    if (iframeUrlOverrides && Object.keys(iframeUrlOverrides).length) {
+      serverUrlOverrides = Object.assign({}, serverUrlOverrides || {}, iframeUrlOverrides);
+    }
+    var iframeDisabled = controlEnabled && Array.isArray(d.iframeDisabled)
+      ? cleanKeyList(d.iframeDisabled) : [];
     var hasMonitor = monitorEnabled
       && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || isPlainObject(d.overrides));
     if (!hasSections && !hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides
-      && !serverNames && !serverUrlOverrides && !hasMonitor) return null;
+      && !serverNames && !serverUrlOverrides && !groupOverrides && !iframeDisabled.length && !hasMonitor) return null;
     var addedSections = hasSections ? registerCustomSections(d.sections) : 0;
     var added = hasCustom ? mergeCustomChannels(d.customChannels) : 0;
     var addedExtra = hasExtra ? mergeExtraServers(d.extraServers) : 0;
     var identityChanged = identityOverrides ? applyIdentityOverrides(identityOverrides) : 0;
+    var groupsChanged = groupOverrides ? applyGroupOverrides(cleanGroupOverrides(groupOverrides)) : 0;
     var serverNamesChanged = (serverNames || serverUrlOverrides)
       ? applyServerNamesAndUrls(serverNames, serverUrlOverrides) : 0;
     if (serverOrder) applyServerOrder(serverOrder);
     if (channelOrder) controlChannelOrder = channelOrder;
-    var hidden = hasMonitor
-      ? applyMonitorDisabled(d.disabled || [], d.disabledChannels || [], isPlainObject(d.overrides) ? d.overrides : {})
+    var hidden = (hasMonitor || iframeDisabled.length)
+      ? applyMonitorDisabled((hasMonitor ? (d.disabled || []) : []).concat(iframeDisabled),
+          hasMonitor ? (d.disabledChannels || []) : [],
+          hasMonitor && isPlainObject(d.overrides) ? d.overrides : {})
       : 0;
     reorderGrids();
     buildHomeRails();
@@ -1363,7 +1419,7 @@
     if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
     return { added: added, addedExtra: addedExtra, hidden: hidden,
       identityChanged: identityChanged, addedSections: addedSections,
-      serverNamesChanged: serverNamesChanged };
+      serverNamesChanged: serverNamesChanged, groupsChanged: groupsChanged };
   }
   window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
   window.__PITA_CONTROL = {
@@ -1374,6 +1430,7 @@
     applyServerOrder: applyServerOrder,
     applyIdentityOverrides: applyIdentityOverrides,
     applyServerNamesAndUrls: applyServerNamesAndUrls,
+    applyGroupOverrides: applyGroupOverrides,
     registerCustomSections: registerCustomSections
   };
   (function fetchControlStatus() {
