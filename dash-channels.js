@@ -25,21 +25,20 @@ window.PITA_PROXY_BASE = window.PITA_PROXY_BASE || "https://pita-proxy.khaled261
 
 window.PITA_DASH_CHANNELS = {
   shahid1: {
-    title: "shahid11",
+    title: "shahid1",
     manifest_url: "https://shahid-sports-1-enc.edgenextcdn.net/out/v1/0169cfa282614ebe97ef0201da87bb04/index.mpd",
     clear_key: {
       "ab081a704aad41829b1123b09b6ecafd": "dd51609092fff15e68b91debf5d591f9"
     }
   },
-// مفتاح ClearKey مفقود أو غير صالح — الصيغة المطلوبة kid:key (32 حرفًا hex لكل منهما).
   shahid3: {
-    title: "shahid-sports-3-enc.edgenextcdn.net",
+    title: "shahid3",
     manifest_url: "https://shahid-sports-3-enc.edgenextcdn.net/out/v1/2658c96bbfa54f339e357fe36361587e/index.mpd",
     clear_key: {
-      "kid_hex_32": "key_hex_32"
+      "2b6f6b340aa8467785e4e82f9320fb5a": "8889701d704078c4d910ed1409413d9b"
     }
   },
-  // ───────── StarzPlay (اتصال مباشر: المصدر يرفض طلبات Cloudflare Worker) ─────────
+   // ───────── StarzPlay (اتصال مباشر: المصدر يرفض طلبات Cloudflare Worker) ─────────
   starzplay1: {
     title: "StarzPlay 1",
     manifest_url: "https://sps1.starzplayarabia.com/out/v1/eee188845e9543699fd24e5a9890c6e2/index.mpd",
