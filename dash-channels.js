@@ -120,6 +120,13 @@ window.PITA_DASH_CHANNELS = {
     clear_key: {
       "386a5e1166d9102709888c3468ce1f56": "73bd0bd25a148b3a80116ecdd085ead6"
     }
+  },
+  m6: {
+    title: "M6",
+    manifest_url: "https://origin-m6web.live.6cloud.fr/out/v1/6play/6play-m6/cmaf_cenc00/dash-short-hd.mpd",
+    clear_key: {
+      "433ffba670963e70857859a9dff4be04": "51ede3a821229fe81e71282c8eff80e3"
+    }
   }
 };
 
