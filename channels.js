@@ -373,29 +373,27 @@ var CHANNELS = [
        servers: [
       { name: "Server 0", url: "{proxy}?c=bein-sport-global-czq8gl", type: "hls" },
       { name: "Server 1", url: "{proxy}?c=bein-sport-global-server-2", type: "ts" },
-      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" },
-      { name: "Server 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_fhd/tracks-v1a1/mono.m3u8", type: "hls" },
+      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" },
+      { name: "Server 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_fhd/tracks-v1a1/mono.m3u8", type: "hls" },
     ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 1", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora1/480p/index.m3u8", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-server-1-0szom2", type: "hls" },
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 5", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
   { name: "Server 6", url: "https://hls.goodgame.ru/hls/223869-video.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 7", url: "{proxy}?c=syriabein1-3od764", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge low", url: "{proxy}?c=ctl-bein-sport-1-hjcood", type: "hls" },
   { name: "AIV ClearKey", url: "ck:bein1_aiv", type: "clearkey" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 2", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora2/480p/index.m3u8", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=kora2bein-tjlztx", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 5", url: "{proxy}?c=syriabein2-kyqbtx", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge low", url: "{proxy}?c=ctl-bein-sport-2-r2ffia", type: "hls" },
   { name: "AIV ClearKey", url: "ck:bein2_aiv", type: "clearkey" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
@@ -404,10 +402,9 @@ var CHANNELS = [
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-frbein-sport-3-h1m8h7", type: "hls" },
   { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora3/480p/index.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 3 SD", url: "{proxy}?c=kora3bein-nols9o", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 6", url: "{proxy}?c=syriabein3-s47njx", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge low", url: "{proxy}?c=ctl-bein-sport-3-lwn1lf", type: "hls" },
   { name: "AIV ClearKey", url: "ck:bein3_aiv", type: "clearkey" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
@@ -416,8 +413,8 @@ var CHANNELS = [
   { name: "Server 1", url: "{proxy}?c=bein-sport-4-hfwecv", type: "hls" },
   { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora4/480p/index.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 3 SD", url: "{proxy}?c=kora4bein-3uawcl", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 6", url: "{proxy}?c=syriabein4-vqkin5", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "edge low", url: "{proxy}?c=ctl-bein-sport-4-b2a79b", type: "hls" },
 ] },
@@ -427,8 +424,8 @@ var CHANNELS = [
   { name: "Server 1", url: "{proxy}?c=bein-sport-5-ar-nwndiv", type: "hls" },
   { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora5/480p/index.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 3 SD", url: "{proxy}?c=kora5bein-quqamj", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 6", url: "{proxy}?c=syriabein5-15zauc", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (اسم سيرفر معدّل)
@@ -437,34 +434,34 @@ var CHANNELS = [
   { name: "Server 1", url: "{proxy}?c=bein-sport-6-ar-nsvl1k", type: "hls" },
   { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora6/480p/index.m3u8", type: "hls" },
   { name: "Server 3 SD", url: "{proxy}?c=kora6bein-4frk9p", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 6", url: "{proxy}?c=syriabein6-6pgwor", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (اسم سيرفر معدّل)
 { name: "Bein Sport 7", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-7-ar-gphksf", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-7-ar-gphksf", type: "hls" },
-  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 4", url: "{proxy}?c=syriabein7-oe8xct", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (اسم سيرفر معدّل)
 { name: "Bein Sport 8", groups: ["sports"], icon: "futbol", servers: [
-  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 3", url: "{proxy}?c=syriabein8-xn9ext", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (اسم سيرفر معدّل)
 { name: "Bein Sport 9", groups: ["sports"], icon: "futbol", servers: [
-  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+  { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 3", url: "{proxy}?c=syriabein9-sk04lc", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "Bein Sport 10", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
-      { name: "Server 1 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
+      { name: "Server 1 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
       //{ name: "Server 4", url: "https://matchora.to/embed/channel/1660393", type: "iframe" },
       //{ name: "Server 2", url: "https://matchora.to/embed/channel/1660394", type: "iframe" },
       { name: "Server 3", url: "https://2cdn.syria-player.info/play.php?channel=bein10", type: "iframe" }
@@ -610,7 +607,7 @@ var CHANNELS = [
   { name: "StarzPlay 3", url: "ck:starzplay3", type: "clearkey", groups: ["sports"], icon: "futbol" },
   { name: "FALCON EYE 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Ffalcone1.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "FALCON EYE 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Ffalcone2.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
-  { name: "FALCON EYE 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge01.cdn.omxx.net/live/ku/ku/mtv/mtv_sport/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "FALCON EYE 3", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ku/ku/mtv/mtv_sport/tracks-v1a1/mono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   // الفجر 1-5 (تظهر في فلسطينية + رياضة) والسلام — موضعها هنا ليأتي بعد Thmanyah في قسم الرياضة
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "الفجر 1", title: "قناة الفجر الفلسطينية الأولى", groups: ["palestinian", "sports"], icon: "futbol", servers: [
