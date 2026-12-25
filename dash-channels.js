@@ -107,6 +107,13 @@ window.PITA_DASH_CHANNELS = {
       "7995c724a13748ed970840a8ab5bb9b3": "67bdaf1e2175b9ff682fcdf0e2354b1e"
     }
   },
+  adsport1: {
+    title: "AD Sport 1",
+    manifest_url: "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv/abudhabi_sports_1/abudhabi_sports_1_dash_enc/index.mpd",
+    clear_key: {
+      "e78769d87a41e15036a4fb8bfdf1371e": "37be0375dc9fe544c3c6de6a105f7c0a"
+    }
+  },
   adsport2: {
     title: "ADSport2",
     manifest_url: "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv/abudhabi_sports_2/abudhabi_sports_2_dash_enc/index.mpd",
