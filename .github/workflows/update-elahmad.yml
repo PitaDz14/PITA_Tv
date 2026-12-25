@@ -11,8 +11,8 @@ name: Update elahmad streams (auto)
 on:
   workflow_dispatch:
   schedule:
-    # كل 10 دقائق. GitHub قد يؤخّر cron عدة دقائق في أوقات الذروة.
-    - cron: "*/10 * * * *"
+    # كل 30 دقيقة (كانت 10: أثقل جدولة وتتداخل). الروابط المؤقتة تعيش نحو 30 دقيقة.
+    - cron: "7,37 * * * *"
 
 permissions:
   contents: write
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -53,7 +53,7 @@ jobs:
           ELAHMAD_TURNSTILE_AGGRESSIVE: "1"
         run: |
           xvfb-run -a --server-args="-screen 0 1366x900x24" \
-            node tools/elahmad-extractor/extract.js \
+            node .github/elahmad-extractor/extract.js \
               --expiring \
               --profile "$RUNNER_TEMP/elahmad-profile" \
               --timeout 40 \
@@ -66,7 +66,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: elahmad-report
-          path: tools/elahmad-extractor/out/report.md
+          path: .github/elahmad-extractor/out/report.md
           if-no-files-found: ignore
           retention-days: 3
 
