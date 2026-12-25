@@ -645,10 +645,6 @@ var CHANNELS = [
   { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0", type: "hls", groups: ["sports"], icon: "futbol"  },
   { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0", type: "hls", groups: ["sports"], icon: "futbol"  }
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
-{ name: "Koora Sport", groups: ["sports"], icon: "futbol", servers: [
-  { name: "Server 0", url: "https://sportsoonline.click/channels/hd/hd4.php", type: "iframe" },
-  { name: "Server 1", url: "https://vz.matchiz.space/p/iua4lvagbf7bu45j.html", type: "iframe" }
-] },
   { name: "MBC ACTION", url: "{proxy}?c=mbc-action-server-0-2", type: "hls", groups: ["sports"], icon: "futbol" },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (رابط سيرفر مستبدل من اللوحة)
 { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol", servers: [
