@@ -36,6 +36,18 @@
       "homeEn": "USM Alger",
       "awayEn": "MC Alger",
       "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "kawkab-marrakech-fus-rabat",
+      "home": "الكوكب المراكشي",
+      "away": "الفتح الرباطي",
+      "time": "21:00",
+      "channel": "الرياضية المغربية",
+      "league": "tsdb.4520",
+      "leagueName": "البطولة المغربية",
+      "homeEn": "Kawkab Marrakech",
+      "awayEn": "FUS Rabat",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
     }
   ],
   "note": "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت الجزائر، والقناة باسم عائلتها دون رقم لأن الرقم يتغير حسب المباراة. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
