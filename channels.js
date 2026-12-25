@@ -618,17 +618,17 @@ var CHANNELS = [
   { name: "Shahid 1", title: "shahid 1", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "ck:shahid1", type: "clearkey"},
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls", }
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fmbc1.m3u8", type: "hls" }
     ] }, 
   { name: "Shahid 2", title: "shahid 2", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "ClearKey DASH", url: "ck:shahid2", type: "clearkey" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls", }
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc2.m3u8", type: "hls" }
     ] }, 
   { name: "Shahid 3", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "ClearKey DASH", url: "ck:shahid3", type: "clearkey" },
-      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc3.m3u8", type: "hls", }
+      { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://yusfstore.ai.studio/live/mbc3.m3u8", type: "hls" }
     ] },
   { name: "shahid 4", url: "ck:shahid4", type: "clearkey", groups: ["sports"], icon: "futbol" },
   { name: "shahid 5", url: "ck:shahid5", type: "clearkey", groups: ["sports"], icon: "futbol" },
@@ -657,8 +657,8 @@ var CHANNELS = [
     servers: [
       { name: "Server 0", url: "{proxy}?c=ajyal-tv-8piakw", type: "hls" }
     ] },
-  { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
-  { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0", type: "hls", groups: ["sports"], icon: "futbol",  },
+  { name: "IRIB Varzesh", title: "IRIB VARZESH", url: "{proxy}?c=irib-varzesh-server-0", type: "hls", groups: ["sports"], icon: "futbol"  },
+  { name: "IRIB 3", url: "{proxy}?c=irib-3-server-0", type: "hls", groups: ["sports"], icon: "futbol"  },
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
@@ -671,9 +671,13 @@ var CHANNELS = [
   { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
     servers: [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/222", type: "ts" },
-      { name: "Server 1", url: "{proxy}?c=ad-sport-1-hd-server-1-2", type: "hls",  }
+      { name: "Server 1", url: "{proxy}?c=ad-sport-1-hd-server-1-2", type: "hls"  }
     ] },
-  { name: "AD SPORT 2 HD", url: "{proxy}?c=ad-sport-2-hd-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
+  { name: "AD SPORT 2 HD", groups: ["sports"], icon: "futbol" ,
+    servers: [
+      { name: "ClearKey DASH", url: "ck:adsport2", type: "clearkey" },
+      { name: "Server 1", url: "{proxy}?c=ad-sport-2-hd-server-0-2", type: "hls" }
+    ] },
   { name: "الشارقة الرياضية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dal_sharjah_sport1&title=%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["sports"], icon: "futbol" },
   { name: "الشارقة الرياضية 2", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fwatchtv.php%3Fid%3Dal_sharjah_sport2&title=%D8%A7%D9%84%D8%B4%D8%A7%D8%B1%D9%82%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9%202&bare=1", type: "iframe", groups: ["sports"], icon: "futbol" },
 
