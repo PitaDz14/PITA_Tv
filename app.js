@@ -2494,6 +2494,79 @@
     const ELAHMAD_PREFIX = 'https://www.elahmad.ru/tv';
     function isElahmadPage(u) { return typeof u === 'string' && u.indexOf(ELAHMAD_PREFIX + '/') === 0; }
 
+    // ===== خريطة روابط elahmad.ru/tv المستخرجة (elahmad-streams.js) =====
+    // ملف مولَّد بواسطة tools/elahmad-extractor/extract.js: مفتاح الصفحة (watchtv.php?id=...)
+    // ← رابط البث الحقيقي المتحقق منه عبر الوسيط. نستخدمه أولًا، وتبقى صفحة المصدر (الإطار/النافذة) بديلًا احتياطيًا.
+    const ELAHMAD_TPL = {
+      glarb: 'mobiletv/glarb.php?id=', radiant: 'radiant.php?id=', watchtv: 'watchtv.php?id=',
+      algeria: 'algeria_live.php?id=', arabic: 'arabic-tv-online.php?id=', shahid: 'live/shahid_shaka.php?id='
+    };
+    function elahmadPageKey(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      try {
+        var u = new URL(s, ELAHMAD_PREFIX + '/');
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+        var h = u.hostname.toLowerCase();
+        if (h !== 'www.elahmad.ru' && h !== 'elahmad.ru') return '';
+        if (u.pathname.indexOf('/tv/') !== 0) return '';
+        var p = u.pathname.slice(4).replace(/^\/+/, '');
+        if (!p || p.indexOf('..') > -1 || p.indexOf('//') > -1) return '';
+        var pairs = [];
+        u.searchParams.forEach(function (v, k) { pairs.push([k, v]); });
+        pairs.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); });
+        var sp = new URLSearchParams();
+        pairs.forEach(function (x) { sp.append(x[0], x[1]); });
+        var qs = sp.toString();
+        return p + (qs ? '?' + qs : '');
+      } catch (e) { return ''; }
+    }
+    function elahmadCanonicalKey(raw) {
+      var s = String(raw || '').trim();
+      if (!s) return '';
+      try {
+        var wu = new URL(s, location.href);
+        var wf = (wu.pathname.split('/').pop() || '').toLowerCase();
+        if (wf === 'watch-elahmad-popup.html' || wf === 'watch-elahmad.html') {
+          var direct = wu.searchParams.get('url') || wu.searchParams.get('src');
+          if (direct) { var k = elahmadPageKey(direct); if (k) return k; }
+          var pg = (wu.searchParams.get('page') || '').trim();
+          if (pg) {
+            var full = /^https?:\/\//i.test(pg) ? pg : (ELAHMAD_PREFIX + '/' + pg.replace(/^\/+/, '').replace(/^tv\//, ''));
+            var k2 = elahmadPageKey(full); if (k2) return k2;
+          }
+          var id = (wu.searchParams.get('id') || '').trim();
+          if (id) {
+            var tpl = (wu.searchParams.get('tpl') || 'glarb').trim();
+            return elahmadPageKey(ELAHMAD_PREFIX + '/' + (ELAHMAD_TPL[tpl] || ELAHMAD_TPL.glarb) + encodeURIComponent(id));
+          }
+          return '';
+        }
+        return elahmadPageKey(s);
+      } catch (e) { return ''; }
+    }
+    function elahmadStreamFor(raw) {
+      var db = window.ELAHMAD_STREAMS;
+      var streams = db && db.streams ? db.streams : db;
+      if (!streams || typeof streams !== 'object') return null;
+      var key = elahmadCanonicalKey(raw);
+      if (!key || !Object.prototype.hasOwnProperty.call(streams, key)) return null;
+      var e = streams[key];
+      if (!e || typeof e.url !== 'string' || !/^https?:\/\//i.test(e.url)) return null;
+      if (e.expiresAt) { var exp = Date.parse(e.expiresAt); if (isFinite(exp) && exp - Date.now() < 60000) return null; }
+      return e;
+    }
+    function elahmadPlaybackUrl(e) {
+      var type = (e.type === 'mpd' || e.type === 'ts' || e.type === 'flv') ? e.type : 'hls';
+      // روابط directOnly (مثل games2) يرفضها وسيط Cloudflare لكنها تدعم CORS؛ نجربها مباشرة من متصفح المشاهد.
+      if (e.directOnly === true) return e.url;
+      if (type === 'ts' || type === 'flv') return e.url;
+      // التجربة المحلية (localhost) تستعمل الرابط المباشر لأن الوسيط المنشور يرفض الأصل غير الموقع.
+      var local = /^(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/i.test(location.hostname || '');
+      if (local && window.PITA_ELAHMAD_DIRECT !== false) return e.url;
+      return PROXY_BASE + '?u=' + encodeURIComponent(e.url) + '&type=' + (type === 'mpd' ? 'mpd' : 'hls');
+    }
+
     // ===== نوع السيرفر 'capture': التقاط رابط HLS من صفحة خارجية عبر الـ Worker (?mode=capture) =====
     // كل تشغيل = التقاط جديد خاص بهذا المشاهد؛ الرابط الملتقط يبقى في متغيّر محلي فقط (لا تخزين) ويُهمَل عند إغلاق البطاقة.
     // إن لم يُعثر على رابط بث في الصفحة (أو فشل التحقق) نعرض الصفحة نفسها في إطار كما في قنوات elahmad.
@@ -2610,6 +2683,18 @@
           list.push(s);
         });
       }
+      // حقن روابط elahmad.ru/tv المستخرجة: نضيف «بث مباشر» (HLS/MPD) أولًا، وتبقى الصفحة الأصلية
+      // (نافذة/إطار) سيرفرًا احتياطيًا يتحوّل إليه المشغّل تلقائيًا إن فشل الرابط المستخرج أو انتهت صلاحيته.
+      const withElahmad = [];
+      list.forEach((s) => {
+        const ex = elahmadStreamFor(s.url);
+        if (ex) {
+          const pt = (ex.type === 'mpd' || ex.type === 'ts' || ex.type === 'flv') ? ex.type : 'hls';
+          withElahmad.push({ name: 'بث مباشر', url: elahmadPlaybackUrl(ex), type: pt, elahmad: true });
+        }
+        withElahmad.push(s);
+      });
+      list = withElahmad;
       const seenUrl = new Set();
       list = list.filter((s) => { const k = s.url.replace(/\/+$/, '').toLowerCase(); if (seenUrl.has(k)) return false; seenUrl.add(k); return true; });
       list.forEach((s, i) => { if (!s.name) s.name = 'Server ' + (i + 1); });

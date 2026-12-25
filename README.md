@@ -13,3 +13,13 @@
 ## المشاهدة
 
 https://pitadz14.github.io/PITA_Tv/
+
+## استخراج روابط elahmad.ru/tv
+
+قنوات المصدر `elahmad.ru/tv` تُستخرج بأداة Chrome حقيقية (تتجاوز Turnstile)، ثم تُنشر خريطة الروابط في
+`elahmad-streams.js` ويشغّلها الموقع تلقائيًا عبر الوسيط. التفاصيل وطريقة التشغيل في
+[`tools/elahmad-extractor/README.md`](tools/elahmad-extractor/README.md).
+
+- **تلقائيًا:** سير عمل `.github/workflows/update-elahmad.yml` يجدّد الروابط المؤقتة كل 10 دقائق ويرفع `elahmad-streams.js` تلقائيًا
+  (يعتمد على نجاح Turnstile من GitHub؛ إن فشل تبقى الروابط الدائمة وتعود القنوات المؤقتة إلى الإطار/النافذة).
+- **محليًا:** `tools\elahmad-extractor\start-renew.bat` ثم رفع `elahmad-streams.js`.
