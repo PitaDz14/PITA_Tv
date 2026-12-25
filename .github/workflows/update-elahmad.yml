@@ -1,0 +1,88 @@
+name: Update elahmad streams (auto)
+
+# تجديد روابط elahmad.ru/tv المؤقتة (games*.elahmad.store + الروابط التي لها expiresAt)
+# ثم التحقق منها عبر وسيط PITA TV/المتصفح وتحديث elahmad-streams.js تلقائيًا.
+#
+# ملاحظة مهمة: elahmad.ru يحمي صفحته بـ Cloudflare Turnstile، والأداة تفتح Chrome حقيقيًا
+# داخل شاشة افتراضية (Xvfb) وتحاول النقر على مربع التحقق تلقائيًا. إن رفض Cloudflare
+# مشغّل GitHub (IP مركز بيانات) فستفشل الجلسة بسرعة دون تعديل الخريطة، وتبقى الروابط
+# الدائمة (77 عبر الوسيط) كما هي، وتعود القنوات المؤقتة إلى الإطار/النافذة المنبثقة.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # كل 10 دقائق. GitHub قد يؤخّر cron عدة دقائق في أوقات الذروة.
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-elahmad
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ensure Xvfb + Chrome
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb
+          fi
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME" ]; then
+            echo "No Chrome/Chromium found on runner"; exit 1
+          fi
+          echo "Chrome: $CHROME"
+          "$CHROME" --version
+
+      - name: Extract + verify + update elahmad-streams.js
+        env:
+          CI: "true"
+          ELAHMAD_TURNSTILE_AGGRESSIVE: "1"
+        run: |
+          xvfb-run -a --server-args="-screen 0 1366x900x24" \
+            node tools/elahmad-extractor/extract.js \
+              --expiring \
+              --profile "$RUNNER_TEMP/elahmad-profile" \
+              --timeout 40 \
+              --first-timeout 90 \
+              --wait 0.8 \
+              --delay 150
+
+      - name: Upload report (debug)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elahmad-report
+          path: tools/elahmad-extractor/out/report.md
+          if-no-files-found: ignore
+          retention-days: 3
+
+      - name: Commit updated map
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add elahmad-streams.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "تحديث روابط elahmad.ru/tv (آلي)"
+          for i in 1 2 3 4 5; do
+            git fetch origin "$REF"
+            if git rebase -X theirs "origin/$REF" && git push origin "HEAD:$REF"; then exit 0; fi
+            git rebase --abort || true
+            sleep $((i * 3))
+          done
+          exit 1
