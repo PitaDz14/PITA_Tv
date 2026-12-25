@@ -87,7 +87,6 @@
   <a id="origLink" href="#" target="_blank" rel="noopener">الصفحة الأصلية</a>
   <button id="fs" type="button">⛶ ملء الشاشة</button>
 </div>
-<script>/* خريطة الروابط المستخرجة — وسم زمني لتجاوز كاش GitHub Pages */ document.write('<script src="elahmad-streams.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="vendor/hls.min.js?v=1.7.4"></script>
 <script>
 (function(){
@@ -134,34 +133,6 @@
   origLink.href = fullUrl;
   var mode = (q.get("mode") || "").trim();
 
-  // مفتاح الصفحة القياسي (نفس ترتيب مفاتيح خريطة elahmad-streams.js المولَّدة)
-  function canonicalPage(p){
-    var s = String(p || "").replace(/^https?:\/\/[^/]+\/tv\//i, "").replace(/^\/+/, "").replace(/^tv\//, "");
-    var qi = s.indexOf("?");
-    if (qi < 0) return s;
-    var path = s.slice(0, qi);
-    var sp = new URLSearchParams(s.slice(qi + 1));
-    var pairs = [];
-    sp.forEach(function(v, k){ pairs.push([k, v]); });
-    pairs.sort(function(a, b){ return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); });
-    var out = new URLSearchParams();
-    pairs.forEach(function(x){ out.append(x[0], x[1]); });
-    var qs = out.toString();
-    return path + (qs ? "?" + qs : "");
-  }
-  function mappedEntry(){
-    var db = window.ELAHMAD_STREAMS;
-    var streams = db && db.streams ? db.streams : db;
-    if (!streams || typeof streams !== "object") return null;
-    var key = canonicalPage(page);
-    if (!key || !Object.prototype.hasOwnProperty.call(streams, key)) return null;
-    var e = streams[key];
-    if (!e || typeof e.url !== "string" || !/^https?:\/\//i.test(e.url)) return null;
-    if (e.type === "mpd") return null;   // هذه الصفحة مشغّل HLS فقط
-    if (e.expiresAt) { var exp = Date.parse(e.expiresAt); if (isFinite(exp) && exp - Date.now() < 60000) return null; }
-    return e;
-  }
-
   function say(t){ statusBox.hidden = !t; if (t) statusBox.textContent = t; }
   function isDummy(u){
     // رابط الاختبار الوهمي الذي يرجعه المصدر بلا Turnstile — لا يُشغَّل أبداً
@@ -197,18 +168,6 @@
       return true;
     }
     video.src = src; video.play().catch(function(){});
-    return true;
-  }
-  // تشغيل فوري من الخريطة المستخرجة (elahmad-streams.js) عبر وسيط الموقع، دون انتظار Turnstile.
-  // إن فشل الرابط نعود تلقائيًا إلى المسار القديم (التحقق على صفحتنا ثم الإطار).
-  function tryMapped(){
-    var e = mappedEntry();
-    if (!e) return false;
-    // على المضيف المحلي (اختبار فقط) نجرّب الرابط المباشر لأن الوسيط المنشور يرفض Origin غير الموقع.
-    var local = /^(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/i.test(location.hostname || "");
-    var src = (e.directOnly === true || local) ? e.url : (PROXY + "?u=" + encodeURIComponent(e.url) + "&type=hls");
-    hintEl.textContent = "تشغيل مباشر";
-    playHls(src, function(){ legacyFlow(); });
     return true;
   }
   function legacyFlow(){
@@ -337,10 +296,7 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else if (el.requestFullscreen) el.requestFullscreen();
   };
-  function entryFlow(){
-    if (tryMapped()) return;
-    legacyFlow();
-  }
+  function entryFlow(){ legacyFlow(); }
   directBtn.onclick = function(){
     entryFlow();
   };
@@ -350,7 +306,7 @@
     showIframe();
   } else if (mode === "direct") {
     tryDirect().catch(function(){ showIframe(); });
-  } else if (!tryMapped()) {
+  } else {
     legacyFlow();
   }
 })();
