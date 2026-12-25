@@ -670,6 +670,7 @@ var CHANNELS = [
   { name: "MBC_ACTION", url: "{proxy}?c=mbc-action-server-0-2", type: "hls", groups: ["sports"], icon: "futbol",  },
   { name: "AD SPORT 1 HD", groups: ["sports"], icon: "futbol" ,
     servers: [
+      { name: "ClearKey DASH", url: "ck:adsport1", type: "clearkey" },
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://vlcdc.org:80/lYG1EKR6m8/uXcRu8sQ2S/222", type: "ts" },
       { name: "Server 1", url: "{proxy}?c=ad-sport-1-hd-server-1-2", type: "hls"  }
     ] },
