@@ -209,7 +209,11 @@ var CHANNELS = [
   { name: "France 3", url: "{proxy}?c=france-3-server-0-2", type: "hls", groups: ["french"],  },
   { name: "France 4", url: "{proxy}?c=france-4-server-0-2", type: "hls", groups: ["french"],  },
   { name: "France 5", url: "{proxy}?c=france-5-server-0-2", type: "hls", groups: ["french"],  },
-  { name: "M6", url: "{proxy}?c=m6-server-0-2", type: "hls", groups: ["french"],  },
+  { name: "M6", groups: ["french"],
+    servers: [
+      { name: "ClearKey DASH", url: "ck:m6", type: "clearkey" },
+      { name: "Server 0", url: "{proxy}?c=m6-server-0-2", type: "hls" }
+    ] },
   { name: "W9", url: "{proxy}?c=w9-server-0-2", type: "hls", groups: ["french"],  },
   { name: "ARTE", url: "{proxy}?c=arte-server-0-2", type: "hls", groups: ["french"],  },
   { name: "CNEWS", url: "{proxy}?c=cnews-server-0-2", type: "hls", groups: ["french"],  },
