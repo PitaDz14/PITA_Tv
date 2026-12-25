@@ -1369,6 +1369,78 @@
     });
     return changed;
   }
+
+  /* v2.30: ترتيب أقسام المحرر البصري في اللوحة يصل الموقع: شريط
+     الأقسام والقائمة والرصيف السفلي وأقسام العامة وصفوف الرئيسية
+     تتبع ترتيب خالد، وhome/matches/favs/history ثابتة أماكنها.
+     قائمة فارغة أو فاسدة = ترتيب الموقع الأصلي حرفيًا. */
+  function applySectionOrder(sectionOrder) {
+    if (!Array.isArray(sectionOrder) || sectionOrder.length < 2) return 0;
+    var rank = Object.create(null);
+    sectionOrder.slice(0, 100).forEach(function (g, i) {
+      if (typeof g === 'string' && g.trim() && rank[g] == null) rank[g] = i;
+    });
+    if (Object.keys(rank).length < 2) return 0;
+    function r(g, fallback) {
+      if (rank[g] != null) return rank[g];
+      var members = g === 'general' ? GENERAL
+        : g === 'sports' ? ['sports', 'sports_fr', 'sports_other'] : null;
+      if (members) {
+        var best = null;
+        members.forEach(function (m) { if (rank[m] != null && (best == null || rank[m] < best)) best = rank[m]; });
+        if (best != null) return best;
+      }
+      return 1000 + fallback;
+    }
+    [GENERAL, SECTIONS].forEach(function (arr) {
+      var sorted = arr.map(function (g, i) { return { g: g, i: i }; })
+        .sort(function (a, b) { return r(a.g, a.i) - r(b.g, b.i) || a.i - b.i; })
+        .map(function (x) { return x.g; });
+      arr.splice.apply(arr, [0, arr.length].concat(sorted));
+    });
+    var fixedHead = ['home', 'matches'], fixedTail = ['favs', 'history'];
+    var movable = CATEGORIES.filter(function (c) {
+      return fixedHead.indexOf(c.id) < 0 && fixedTail.indexOf(c.id) < 0;
+    }).map(function (c, i) { return { c: c, i: i }; })
+      .sort(function (a, b) { return r(a.c.id, a.i) - r(b.c.id, b.i) || a.i - b.i; })
+      .map(function (x) { return x.c; });
+    var rebuilt = CATEGORIES.filter(function (c) { return fixedHead.indexOf(c.id) > -1; })
+      .concat(movable, CATEGORIES.filter(function (c) { return fixedTail.indexOf(c.id) > -1; }));
+    CATEGORIES.splice.apply(CATEGORIES, [0, CATEGORIES.length].concat(rebuilt));
+    var rails = RAIL_ORDER.map(function (rail, i) { return { rail: rail, i: i }; })
+      .sort(function (a, b) { return r(a.rail.id, a.i) - r(b.rail.id, b.i) || a.i - b.i; })
+      .map(function (x) { return x.rail; });
+    RAIL_ORDER.splice.apply(RAIL_ORDER, [0, RAIL_ORDER.length].concat(rails));
+    var active = document.querySelector('#topNav .nav-item.active, #sideNav .nav-item.active');
+    var activeCat = active ? active.dataset.cat : 'home';
+    buildNav(document.getElementById('sideNav'));
+    buildNav(document.getElementById('topNav'));
+    document.querySelectorAll('#sideNav .nav-item, #topNav .nav-item').forEach(function (btn) {
+      var on = btn.dataset.cat === activeCat;
+      btn.classList.toggle('active', on);
+      if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+    });
+    var subNav = document.getElementById('generalSubNav');
+    if (subNav) {
+      Array.prototype.slice.call(subNav.querySelectorAll('[data-sub]'))
+        .map(function (btn, i) { return { btn: btn, i: i }; })
+        .sort(function (a, b) { return r(a.btn.dataset.sub, a.i) - r(b.btn.dataset.sub, b.i) || a.i - b.i; })
+        .forEach(function (x) { subNav.appendChild(x.btn); });
+    }
+    var bottom = document.getElementById('bottomNav');
+    if (bottom) {
+      var btns = Array.prototype.slice.call(bottom.querySelectorAll('[data-cat]'));
+      var head = btns.filter(function (b) { return fixedHead.indexOf(b.dataset.cat) > -1; });
+      var tail = btns.filter(function (b) { return fixedTail.indexOf(b.dataset.cat) > -1; });
+      var mid = btns.filter(function (b) {
+        return fixedHead.indexOf(b.dataset.cat) < 0 && fixedTail.indexOf(b.dataset.cat) < 0;
+      }).map(function (btn, i) { return { btn: btn, i: i }; })
+        .sort(function (a, b) { return r(a.btn.dataset.cat, a.i) - r(b.btn.dataset.cat, b.i) || a.i - b.i; })
+        .map(function (x) { return x.btn; });
+      head.concat(mid, tail).forEach(function (btn) { bottom.appendChild(btn); });
+    }
+    return 1;
+  }
   function applyControl(d) {
     if (!isPlainObject(d) || d.ok === false) return null;
     var monitorEnabled = d.enabled !== false && d.monitorEnabled !== false;
@@ -1377,6 +1449,7 @@
     var hasCustom = controlEnabled && Array.isArray(d.customChannels);
     var hasExtra = controlEnabled && isPlainObject(d.extraServers);
     var channelOrder = controlEnabled ? cleanOrderMap(d.channelOrder) : null;
+    var sectionOrder = controlEnabled && Array.isArray(d.sectionOrder) ? d.sectionOrder : null;
     var serverOrder = controlEnabled ? cleanOrderMap(d.serverOrder) : null;
     var identityOverrides = controlEnabled ? cleanIdentityOverrides(d.identityOverrides) : null;
     var serverNames = controlEnabled ? cleanServerNames(d.serverNames) : null;
@@ -1391,7 +1464,7 @@
       ? cleanKeyList(d.iframeDisabled) : [];
     var hasMonitor = monitorEnabled
       && (Array.isArray(d.disabled) || Array.isArray(d.disabledChannels) || isPlainObject(d.overrides));
-    if (!hasSections && !hasCustom && !hasExtra && !channelOrder && !serverOrder && !identityOverrides
+    if (!hasSections && !hasCustom && !hasExtra && !channelOrder && !serverOrder && !sectionOrder && !identityOverrides
       && !serverNames && !serverUrlOverrides && !groupOverrides && !iframeDisabled.length && !hasMonitor) return null;
     var addedSections = hasSections ? registerCustomSections(d.sections) : 0;
     var added = hasCustom ? mergeCustomChannels(d.customChannels) : 0;
@@ -1402,6 +1475,7 @@
       ? applyServerNamesAndUrls(serverNames, serverUrlOverrides) : 0;
     if (serverOrder) applyServerOrder(serverOrder);
     if (channelOrder) controlChannelOrder = channelOrder;
+    var sectionOrderApplied = sectionOrder ? applySectionOrder(sectionOrder) : 0;
     var hidden = (hasMonitor || iframeDisabled.length)
       ? applyMonitorDisabled((hasMonitor ? (d.disabled || []) : []).concat(iframeDisabled),
           hasMonitor ? (d.disabledChannels || []) : [],
@@ -1419,7 +1493,8 @@
     if (window.__PITA_SYNC_FAVORITES) window.__PITA_SYNC_FAVORITES();
     return { added: added, addedExtra: addedExtra, hidden: hidden,
       identityChanged: identityChanged, addedSections: addedSections,
-      serverNamesChanged: serverNamesChanged, groupsChanged: groupsChanged };
+      serverNamesChanged: serverNamesChanged, groupsChanged: groupsChanged,
+      sectionOrderApplied: sectionOrderApplied };
   }
   window.__PITA_MONITOR = { key: monitorServerKey, channelKey: monitorChannelKey, channelBase: monitorChannelBase, apply: applyMonitorDisabled };
   window.__PITA_CONTROL = {
@@ -1431,7 +1506,8 @@
     applyIdentityOverrides: applyIdentityOverrides,
     applyServerNamesAndUrls: applyServerNamesAndUrls,
     applyGroupOverrides: applyGroupOverrides,
-    registerCustomSections: registerCustomSections
+    registerCustomSections: registerCustomSections,
+    applySectionOrder: applySectionOrder
   };
   (function fetchControlStatus() {
     if (typeof fetch !== 'function') return;
