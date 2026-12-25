@@ -2494,6 +2494,19 @@
     const ELAHMAD_PREFIX = 'https://www.elahmad.ru/tv';
     function isElahmadPage(u) { return typeof u === 'string' && u.indexOf(ELAHMAD_PREFIX + '/') === 0; }
 
+    // v2.37 تجريبي: سيرفرات elahmad المكتوبة عبر الوسيط watch-elahmad-popup.html?url=...
+    // تُعرض بإطار مباشر لصفحة المصدر كما في okbob، والوسيط يبقى زر احتياط «فتح في نافذة».
+    // التحويل عند التشغيل فقط؛ channels.js لا يُمس.
+    function unwrapElahmadPopup(u) {
+      if (typeof u !== 'string') return null;
+      var m = u.match(/(?:^|\/)watch-elahmad-popup\.html\?(.+)$/);
+      if (!m) return null;
+      try {
+        var inner = new URLSearchParams(m[1]).get('url');
+        return isElahmadPage(inner) ? inner : null;
+      } catch (e) { return null; }
+    }
+
     // ===== نوع السيرفر 'capture': التقاط رابط HLS من صفحة خارجية عبر الـ Worker (?mode=capture) =====
     // كل تشغيل = التقاط جديد خاص بهذا المشاهد؛ الرابط الملتقط يبقى في متغيّر محلي فقط (لا تخزين) ويُهمَل عند إغلاق البطاقة.
     // إن لم يُعثر على رابط بث في الصفحة (أو فشل التحقق) نعرض الصفحة نفسها في إطار كما في قنوات elahmad.
@@ -3180,6 +3193,9 @@
     })();
 
     function playEngine(title, url, type, _fallbackDone, _useAlt, _retry) {
+      var elahmadPopupFallback = null;
+      var unwrapped = unwrapElahmadPopup(url);
+      if (unwrapped) { elahmadPopupFallback = url; url = unwrapped; type = 'iframe'; }
       if (!type && isElahmadPage(url)) type = 'iframe';   // elahmad: الصفحة الرسمية في إطار، دون استخراج
       if (type === 'capture') { playCaptured(title, url); return; }
       captureCancel();   // أي التقاط جارٍ لقناة سابقة يُلغى
@@ -3526,7 +3542,9 @@
         }
         iframe.title = title;
         iframe.src = url;
-        iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+        iframe.allow = isElahmadPage(url)
+          ? 'autoplay; fullscreen; picture-in-picture; encrypted-media'
+          : 'autoplay; fullscreen; picture-in-picture';
         iframe.allowFullscreen = true;
         // مطابقة إعدادات الموقع المرجعي لمضيف syria-player (بقية الـ iframes لا تتأثر)
         if (/^https?:\/\/([^\/]+\.)?syria-player\.info\//i.test(url)) {
@@ -3550,6 +3568,16 @@
           a.title = 'فتح رابط البث الرسمي في تبويب جديد';
           a.textContent = 'البث الرسمي ↗';
           container.appendChild(a);
+          if (elahmadPopupFallback) {
+            const w = document.createElement('a');
+            w.className = 'open-source-btn';
+            w.style.insetInlineStart = 'auto';
+            w.style.insetInlineEnd = '12px';
+            w.href = elahmadPopupFallback; w.target = '_blank'; w.rel = 'noopener noreferrer';
+            w.title = 'إن لم يعمل الإطار، افتح القناة في نافذة منفصلة كما قبل';
+            w.textContent = 'فتح في نافذة ↗';
+            container.appendChild(w);
+          }
         }
       }
 
