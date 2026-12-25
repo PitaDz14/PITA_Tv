@@ -3060,6 +3060,127 @@
       return api.playById(meta.id, zapActiveItem() || document.getElementById('theaterRailToggle'));
     }
     window.__PITA_ZAP_CHANNEL = zapChannel;
+
+    /* v2.40: تغيير القنوات بالسحب العمودي على الهاتف مثل TikTok.
+       للأعلى = التالية في القسم الحالي، للأسفل = السابقة، مع التفاف عند الطرفين.
+       إطار المصدر (elahmad) يبتلع اللمس داخل صفحته، لذا له شريطان على الحافتين
+       لا يغطيان أزرار المصدر العلوية والسفلية؛ أما البث المباشر فيُسحب من المشغّل كله. */
+    function swipeDecide(dy, dx, dt) {
+      if (Math.abs(dy) < 36 || Math.abs(dy) < Math.abs(dx) * 1.4) return 0;
+      var flick = dt > 0 && Math.abs(dy) / dt > 0.45;
+      if (Math.abs(dy) < 64 && !flick) return 0;
+      return dy < 0 ? 1 : -1;
+    }
+    function swipeTarget(index, delta, len) {
+      if (!len) return -1;
+      return ((index + delta) % len + len) % len;
+    }
+    window.__PITA_SWIPE_DECIDE = swipeDecide;
+    window.__PITA_SWIPE_TARGET = swipeTarget;
+    (function setupSwipeZap() {
+      var main = document.querySelector('.theater-main');
+      var container = document.getElementById('playerContainer');
+      if (!main || !container) return;
+      var style = document.createElement('style');
+      style.id = 'pita-swipe-style';
+      style.textContent =
+        '.pita-swipe-edge{display:none}' +
+        '.pita-swipe-indicator{position:absolute;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%) translateY(0);' +
+        'max-width:82%;padding:12px 20px;border:1px solid rgba(53,208,127,.5);border-radius:999px;background:rgba(4,12,8,.88);' +
+        'color:#fff;font:800 1rem/1.3 var(--head,sans-serif);text-align:center;pointer-events:none;opacity:0;transition:opacity .18s ease}' +
+        '.pita-swipe-indicator.show{opacity:1}' +
+        '@media (max-width:900px){' +
+        '.video-container{touch-action:none}' +
+        '.pita-swipe-edge{display:flex;align-items:center;justify-content:center;position:absolute;z-index:11;top:88px;bottom:68px;width:38px;' +
+        'touch-action:none;color:rgba(255,255,255,.55);font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent}' +
+        '.pita-swipe-edge.start{inset-inline-start:0}.pita-swipe-edge.end{inset-inline-end:0}' +
+        '.pita-swipe-edge.active{color:#53d07f}}';
+      document.head.appendChild(style);
+      var indicator = document.createElement('div');
+      indicator.className = 'pita-swipe-indicator';
+      indicator.setAttribute('aria-live', 'polite');
+      main.appendChild(indicator);
+      var edges = ['start', 'end'].map(function (side) {
+        var el = document.createElement('div');
+        el.className = 'pita-swipe-edge ' + side;
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = '⇅';
+        main.appendChild(el);
+        return el;
+      });
+      var hideTimer = null;
+      function showIndicator(text, dy) {
+        indicator.textContent = text;
+        indicator.style.transform = 'translate(-50%,-50%) translateY(' + Math.max(-70, Math.min(70, dy * 0.35)) + 'px)';
+        indicator.classList.add('show');
+        clearTimeout(hideTimer);
+      }
+      function hideIndicator(delay) {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () { indicator.classList.remove('show'); }, delay || 0);
+      }
+      function targetName(delta) {
+        var i = swipeTarget(zapState.index, delta, zapState.peers.length);
+        return i > -1 && zapState.peers[i] ? zapState.peers[i].name : '';
+      }
+      function blocked(e) {
+        var rail = document.getElementById('theaterRail');
+        if (rail && rail.classList.contains('is-open')) return true;
+        var panel = document.getElementById('serversPanel');
+        if (panel && panel.classList.contains('open')) return true;
+        return !!(e.target.closest && e.target.closest('button,a,input,select,textarea,.modal-header,.theater-rail,.srv-panel'));
+      }
+      var drag = null;
+      function onDown(e) {
+        if (e.pointerType !== 'touch' || window.innerWidth > 900 || drag) return;
+        var modal = document.getElementById('videoModal');
+        if (!modal || modal.hidden || blocked(e)) return;
+        /* داخل إطار المصدر لا يصلنا اللمس؛ شريطا الحافة وحدهما يعملان هناك */
+        var onEdge = e.target.classList && e.target.classList.contains('pita-swipe-edge');
+        if (!onEdge && e.target.tagName === 'IFRAME') return;
+        if (!onEdge) { /* لا نسرق لمس شريط تحكم المشغّل المباشر السفلي */
+          var r = container.getBoundingClientRect();
+          if (e.clientY > r.bottom - 56) return;
+        }
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), edge: onEdge ? e.target : null };
+        if (drag.edge) drag.edge.classList.add('active');
+      }
+      function onMove(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dy = e.clientY - drag.y, dx = e.clientX - drag.x;
+        if (Math.abs(dy) < 14 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+        e.preventDefault();
+        var delta = dy < 0 ? 1 : -1;
+        var name = targetName(delta);
+        if (name) showIndicator((delta > 0 ? '▲ ' : '▼ ') + name, dy);
+      }
+      function onUp(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dy = e.clientY - drag.y, dx = e.clientX - drag.x, dt = Date.now() - drag.t;
+        if (drag.edge) drag.edge.classList.remove('active');
+        drag = null;
+        var delta = swipeDecide(dy, dx, dt);
+        if (!delta) { hideIndicator(0); return; }
+        var name = targetName(delta);
+        if (zapChannel(delta)) {
+          if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) { /* ignore */ } }
+          if (name) showIndicator(name, 0);
+          hideIndicator(900);
+        } else hideIndicator(0);
+      }
+      function onCancel(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (drag.edge) drag.edge.classList.remove('active');
+        drag = null;
+        hideIndicator(0);
+      }
+      [container].concat(edges).forEach(function (el) {
+        el.addEventListener('pointerdown', onDown);
+        el.addEventListener('pointermove', onMove, { passive: false });
+        el.addEventListener('pointerup', onUp);
+        el.addEventListener('pointercancel', onCancel);
+      });
+    })();
     /* دمج التحكم أثناء فتح المشغّل: حدّث رفّ القسم بنفس الترتيب الجديد */
     window.addEventListener('pita:control-applied', function () {
       var modal = document.getElementById('videoModal');
@@ -3566,6 +3687,16 @@
     }
 
     function closeModal() {
+      // v2.39: إغلاق المشغّل يخرج من ملء الشاشة كليًا (المسرح و/أو إطار المصدر المتداخل)،
+      // وإلا بقيت شبكة القنوات في ملء شاشة بلا زر خروج ظاهر.
+      (function exitAllFullscreen(tries) {
+        if (!document.fullscreenElement || tries <= 0) return;
+        var p;
+        try { p = document.exitFullscreen(); } catch (e) { return; }
+        if (p && p.then) p.then(function () { exitAllFullscreen(tries - 1); }, function () {});
+        else setTimeout(function () { exitAllFullscreen(tries - 1); }, 60);
+      })(4);
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
       srvReset();   // إيقاف مؤقتات/محاولات التحويل المرتبطة بالقناة
       captureCancel();   // إلغاء أي التقاط جارٍ؛ الرابط الملتقط لا يُحفظ في أي مكان
       const modal = document.getElementById('videoModal');
@@ -4144,7 +4275,7 @@
   }
   function syncFullscreenUi() {
     if (!theaterElement) return;
-    var active = !!document.fullscreenElement;
+    var active = document.fullscreenElement === theaterElement;
     theaterElement.classList.toggle('is-fullscreen', active);
     if (active) revealTheaterControls();
     else {
@@ -4173,8 +4304,14 @@
   }
   document.addEventListener('fullscreenchange', function () {
     syncFullscreenUi();
-    if (document.fullscreenElement) lockLandscapeOrientation();
-    else unlockOrientation();
+    if (document.fullscreenElement) {
+      lockLandscapeOrientation();
+      // v2.39: إن أُغلق المشغّل وبقي ملء شاشة (خروج من إطار المصدر إلى المسرح) اخرج كليًا.
+      var modal = document.getElementById('videoModal');
+      if (modal && modal.hidden) {
+        try { document.exitFullscreen(); } catch (e) { /* ignore */ }
+      }
+    } else unlockOrientation();
   });
   var modalFullscreen = $('#modalFullscreen');
   if (modalFullscreen) modalFullscreen.addEventListener('click', async function () {
