@@ -69,9 +69,6 @@ var CHANNELS = [
   { name: "Samira TV", title: "قناة Samira TV الجزائرية", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Farabic-tv-online.php%3Fid%3Dsamiratv&title=%D9%82%D9%86%D8%A7%D8%A9%20Samira%20TV%20%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9&bare=1", type: "iframe", groups: ["algerian"], icon: "utensils" },
 
   // ───────── قنوات مغربية ─────────
-  // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر iframe محذوف نهائيًا من اللوحة) — تنبيه: مخفية حاليًا من اللوحة
-{ name: "العيون", title: "AlAoula Laayoune", groups: ["moroccan"], servers: [
-] },
 // ملاحظة: 1 سيرفر محذوف من العرض لم يُدرج في كتلة «العيون».
   { name: "2M monde", groups: ["moroccan"] ,
     servers: [
