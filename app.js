@@ -2494,16 +2494,20 @@
     const ELAHMAD_PREFIX = 'https://www.elahmad.ru/tv';
     function isElahmadPage(u) { return typeof u === 'string' && u.indexOf(ELAHMAD_PREFIX + '/') === 0; }
 
-    // v2.37 تجريبي: سيرفرات elahmad المكتوبة عبر الوسيط watch-elahmad-popup.html?url=...
-    // تُعرض بإطار مباشر لصفحة المصدر كما في okbob، والوسيط يبقى زر احتياط «فتح في نافذة».
-    // التحويل عند التشغيل فقط؛ channels.js لا يُمس.
+    // v2.38: سيرفرات elahmad المكتوبة عبر الوسيط watch-elahmad-popup.html?url=...
+    // تُعرض بإطار مباشر لصفحة المصدر كما في okbob. التحويل عند التشغيل فقط؛ channels.js لا يُمس.
+    // استثناء مثبت بالفحص 2026-12-25: صفحتا /tv/live/channel.php (المجد وأخواتها)
+    // و/tv/live/alkass-net.php ترسلان X-Frame-Options: SAMEORIGIN فيمنع المتصفح
+    // عرضهما في إطار وتظهر أيقونة ملف مكسور؛ تبقيان على وسيط النافذة وحدهما.
     function unwrapElahmadPopup(u) {
       if (typeof u !== 'string') return null;
       var m = u.match(/(?:^|\/)watch-elahmad-popup\.html\?(.+)$/);
       if (!m) return null;
       try {
         var inner = new URLSearchParams(m[1]).get('url');
-        return isElahmadPage(inner) ? inner : null;
+        if (!isElahmadPage(inner)) return null;
+        if (/\/tv\/live\/(channel|alkass-net)\.php(?:\?|$)/.test(inner)) return null;
+        return inner;
       } catch (e) { return null; }
     }
 
@@ -3193,9 +3197,8 @@
     })();
 
     function playEngine(title, url, type, _fallbackDone, _useAlt, _retry) {
-      var elahmadPopupFallback = null;
       var unwrapped = unwrapElahmadPopup(url);
-      if (unwrapped) { elahmadPopupFallback = url; url = unwrapped; type = 'iframe'; }
+      if (unwrapped) { url = unwrapped; type = 'iframe'; }
       if (!type && isElahmadPage(url)) type = 'iframe';   // elahmad: الصفحة الرسمية في إطار، دون استخراج
       if (type === 'capture') { playCaptured(title, url); return; }
       captureCancel();   // أي التقاط جارٍ لقناة سابقة يُلغى
@@ -3554,31 +3557,8 @@
         }
         iframe.onload = () => { spinner.style.display = 'none'; srvOk(att); };
         iframe.onerror = () => { srvFail(att, 'iframe-error', 'تعذّر تحميل صفحة الإطار'); };
-        setTimeout(() => {
-          if (!srvStale(att) && SRV && SRV.servers.length > 1)
-            srvNote('إن بقيت الشاشة سوداء فبث هذا الإطار متوقف عند مصدره.', 'err', srvNextAction(att));
-        }, 10000);
         container.appendChild(iframe);
         srvArm(att, SRV_IFRAME_TIMEOUT);   // لا يمكن مراقبة محتوى الإطار الخارجي؛ نراقب فقط تأخر حدث التحميل
-        // زر صغير يوجّه المشاهد إلى رابط البث الرسمي في الموقع الأصلي (يعمل هناك حتى لو رفضت الصفحة العمل داخل الإطار)
-        if (isElahmadPage(url)) {
-          const a = document.createElement('a');
-          a.className = 'open-source-btn';
-          a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-          a.title = 'فتح رابط البث الرسمي في تبويب جديد';
-          a.textContent = 'البث الرسمي ↗';
-          container.appendChild(a);
-          if (elahmadPopupFallback) {
-            const w = document.createElement('a');
-            w.className = 'open-source-btn';
-            w.style.insetInlineStart = 'auto';
-            w.style.insetInlineEnd = '12px';
-            w.href = elahmadPopupFallback; w.target = '_blank'; w.rel = 'noopener noreferrer';
-            w.title = 'إن لم يعمل الإطار، افتح القناة في نافذة منفصلة كما قبل';
-            w.textContent = 'فتح في نافذة ↗';
-            container.appendChild(w);
-          }
-        }
       }
 
       modal.hidden = false;
