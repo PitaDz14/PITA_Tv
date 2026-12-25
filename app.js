@@ -473,6 +473,9 @@
         channelKeyCounts[monBase] = (channelKeyCounts[monBase] || 0) + 1;
         monChannelKey = monitorChannelKey(c.name, c.groups, channelKeyCounts[monBase]);
       }
+      // v2.32: قناة بلا سيرفرات (servers: [] بعد حذف سيرفرها من اللوحة،
+      // كالعيون) تُخفى بصمت — لا شريط خطأ أحمر ولا بطاقة.
+      if (Array.isArray(c.servers) && !c.servers.length && !c.url) return;
       var err = validate(c, i);
       if (err) { errors.push(err); return; }
       // مفاتيح سيرفرات المراقبة v3.2: ثابتة لا تعتمد على الرابط، وعدّ التكرار
