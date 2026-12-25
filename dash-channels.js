@@ -106,5 +106,13 @@ window.PITA_DASH_CHANNELS = {
     clear_key: {
       "7995c724a13748ed970840a8ab5bb9b3": "67bdaf1e2175b9ff682fcdf0e2354b1e"
     }
+  },
+  adsport2: {
+    title: "ADSport2",
+    manifest_url: "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv/abudhabi_sports_2/abudhabi_sports_2_dash_enc/index.mpd",
+    clear_key: {
+      "386a5e1166d9102709888c3468ce1f56": "73bd0bd25a148b3a80116ecdd085ead6"
+    }
   }
 };
+
