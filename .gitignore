@@ -39,3 +39,6 @@ debug/
 .DS_Store
 Thumbs.db
 node_modules/
+# مستخرج elahmad.ru/tv: ملف تعريف Chrome (كوكيز جلسة) ومخرجات التشخيص المحلية
+tools/elahmad-extractor/.profile/
+tools/elahmad-extractor/out/
