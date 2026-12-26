@@ -440,6 +440,8 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
   .modal-content.theater{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}
   .theater-main{height:100%}
   .video-container{flex:1;aspect-ratio:auto;max-height:none;min-height:0}
+  /* v2.43: إطارات SNRT المغربية — 16:9 موسّطة عموديًا بدل ملء الارتفاع بفراغ المصدر */
+  .video-container.fit-169{flex:none;width:100%;aspect-ratio:16/9;margin:auto 0}
   .player-hint{display:none}
   .modal-header{flex-direction:column;align-items:stretch;gap:9px;padding:12px}
   .modal-title{max-width:100%}
@@ -481,6 +483,7 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
   .hero{padding:20px 16px}
 }
 @media (orientation:landscape) and (max-height:540px){
+  .video-container.fit-169{flex:1;aspect-ratio:auto;margin:0}
   .bottom-nav{display:none}
   body{padding-bottom:0}
   .modal-overlay{padding:0}

@@ -3334,6 +3334,7 @@
 
       titleEl.textContent = title;
       container.classList.remove('matches-mode');
+      container.classList.remove('fit-169');
       fillTheaterRail(title);
       var zapRail = document.getElementById('theaterRail');
       var keepZapOpen = !!((zapRail && zapRail.classList.contains('is-open')) ||
@@ -3676,6 +3677,13 @@
           iframe.allow = 'autoplay; encrypted-media; fullscreen; screen-wake-lock';
           // تمت إزالة sandbox هنا: صفحة syria-player ترفض العمل داخل iframe مقيّد
         }
+        // v2.43: صفحات SNRT/easybroadcast (القنوات المغربية) تضع الفيديو 16:9 أعلى
+        // صفحة الإطار وبقيتها خلفية فارغة، ولا يمكن تنسيق داخل إطار موقع آخر.
+        // الحل: حاوية الإطار نفسها 16:9 موسّطة عموديًا على الهاتف، فيملأ المشغّل
+        // عرض الشاشة كاملًا دون قصّ ودون فراغ داكن أسفله.
+        if (/^https?:\/\/([^\/]+\.)?easybroadcast\.io\//i.test(url)) {
+          container.classList.add('fit-169');
+        }
         iframe.onload = () => { spinner.style.display = 'none'; srvOk(att); };
         iframe.onerror = () => { srvFail(att, 'iframe-error', 'تعذّر تحميل صفحة الإطار'); };
         container.appendChild(iframe);
@@ -3714,6 +3722,7 @@
       destroyClearKeyPlayer();
       clearPlayerMsg();
       if (container) container.classList.remove('matches-mode');
+      if (container) container.classList.remove('fit-169');
 
       container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
       // Remove iframe if exists
