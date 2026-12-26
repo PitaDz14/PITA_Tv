@@ -634,3 +634,25 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
   #matches .ls-league{margin-bottom:14px}
   #matches .ls-league>h3{font-size:.92rem;margin-bottom:6px}
 }
+
+/* v2.44 compact matches header on desktop (phone layout unchanged) */
+@media (min-width:761px){
+  #matches .matches-head{align-items:center;gap:12px;margin:0 0 8px}
+  #matches .matches-head .eyebrow,#matches .matches-head .section-lead{display:none}
+  #matches .matches-head h2{font-size:1.35rem;line-height:1.2;margin:0}
+  #matches .matches-actions{gap:6px;align-items:center}
+  #matches .matches-actions .btn{min-height:36px;padding:0 13px;font-size:.82rem;border-radius:11px}
+  #matches .matches-actions .btn .icon{width:16px;height:16px}
+  #matches .matches-tabs{margin-bottom:8px;padding:4px}
+  #matches .matches-tabs .sub-btn{min-height:34px;padding:0 15px;font-size:.83rem}
+  #matches .matches-backup-note{margin:0 0 8px}
+  #matches .live-scores-pane{margin-top:0}
+  #matches .ls-tools{gap:8px;margin-bottom:4px}
+  #matches .ls-search{min-height:38px}
+  #matches .ls-filter{min-height:38px;padding:0 11px;font-size:.85rem}
+  #matches .ls-updated{margin-bottom:8px;font-size:.78rem}
+  #matches .ls-league{margin-bottom:14px}
+  #matches .ls-league>h3{font-size:.96rem;margin-bottom:6px}
+  #matches .ls-match{margin-bottom:7px}
+  #matches .ls-main{padding:10px 15px 7px}
+}
