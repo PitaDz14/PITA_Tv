@@ -385,7 +385,6 @@ var CHANNELS = [
   { name: "Server 5", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
   { name: "Server 6", url: "https://hls.goodgame.ru/hls/223869-video.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 7", url: "{proxy}?c=syriabein1-3od764", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "AIV ClearKey", url: "ck:bein1_aiv", type: "clearkey" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 2", groups: ["sports"], icon: "futbol", servers: [
@@ -394,7 +393,6 @@ var CHANNELS = [
   { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 5", url: "{proxy}?c=syriabein2-kyqbtx", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "AIV ClearKey", url: "ck:bein2_aiv", type: "clearkey" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 3", groups: ["sports"], icon: "futbol", servers: [
@@ -405,7 +403,6 @@ var CHANNELS = [
   { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "Server 6", url: "{proxy}?c=syriabein3-s47njx", type: "hls" }, // معطّل حاليًا من اللوحة
-  { name: "AIV ClearKey", url: "ck:bein3_aiv", type: "clearkey" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 4", groups: ["sports"], icon: "futbol", servers: [
@@ -807,7 +804,7 @@ var CHANNELS = [
   { name: "Server 0", url: "{proxy}?c=ctl-canal-foot-0yizsh", type: "hls" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (نسخة لوحة مدمجة في قناة الملف)
-{ name: "A Spor", groups: ["sports_other"], servers: [
+  { name: "A Spor", groups: ["sports_other"], servers: [
   { name: "Server 0", url: "{proxy}?c=ctl-a-spor-y4lquq", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=ctl-a-spor-pha9hx", type: "hls" },
   { name: "Server 2", url: "{proxy}?c=ctl-a-spor-rwp1o1", type: "hls" },
@@ -831,6 +828,15 @@ var CHANNELS = [
 { name: "Athaqafia", groups: ["moroccan"], servers: [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_arrabia_hthcj4p", type: "iframe" },
 ] },
+{ name: "Bein Sport 1 Eng", groups: ["sports_other"], icon: "futbol", servers: [
+  { name: "AIV ClearKey", url: "ck:bein1_aiv", type: "clearkey" },
+] },
+{ name: "Bein Sport 2 Eng", groups: ["sports_other"], icon: "futbol", servers: [
+  { name: "AIV ClearKey", url: "ck:bein2_aiv", type: "clearkey" },
+] },
+{ name: "Bein Sport 3 Eng", groups: ["sports_other"], icon: "futbol", servers: [
+  { name: "AIV ClearKey", url: "ck:bein3_aiv", type: "clearkey" },
+] }, 
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف)
 { name: "Al Maghribia", groups: ["moroccan"], servers: [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_almaghribia_83tz85q", type: "iframe" },
