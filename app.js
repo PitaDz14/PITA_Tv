@@ -4544,11 +4544,16 @@
     var fam = normName(family);
     if (!fam) return null;
     var candidates = [];
+    // v2.41 قرار خالد: «Bein Sport» العامة بلا رقم لا توجّه إلى
+    // Global أبدًا؛ Global ليست قناة ناقلة مؤكدة للمباراة.
+    var genericBein = /^be ?in sports?$/.test(fam);
     meta.list.forEach(function (m, idx) {
       [m.name, m.title].forEach(function (raw) {
         var name = normName(raw);
         if (name === fam || name.indexOf(fam + ' ') === 0) {
-          candidates.push({ meta: m, name: name, suffix: name.slice(fam.length).trim(), idx: idx });
+          var suffix0 = name.slice(fam.length).trim();
+          if (genericBein && /^(global|general|عام|العامة)\b/.test(suffix0)) return;
+          candidates.push({ meta: m, name: name, suffix: suffix0, idx: idx });
         }
       });
     });
@@ -4680,8 +4685,16 @@
     // كل مصادر المباراة لا واحدًا: شارة وزر «شاهد» لكل قناة موجودة
     // في الموقع، بترتيب v2.15: beIN العربية ثم بقية العربية، ثم
     // الفرنسية، ثم بقية الأجنبية (أول زر هو الأساسي المميز).
-    var shownChannels = sortChannels((m.channels && m.channels.length)
-      ? m.channels.slice() : [m.channelExact || m.channel].filter(Boolean));
+    var rawChannels = (m.channels && m.channels.length)
+      ? m.channels.slice() : [m.channelExact || m.channel].filter(Boolean);
+    // v2.41: لا تُعرض Global كقناة ناقلة؛ إن كانت وحدها تُعرض
+    // «Bein Sport» عامة بلا توجيه إليها، وإن وُجد غيرها تُحذف.
+    var isGlobal = function (c) { return /^be ?in sports? (global|general)$/i.test(String(c || '').trim()); };
+    if (rawChannels.some(isGlobal)) {
+      var nonGlobal = rawChannels.filter(function (c) { return !isGlobal(c); });
+      rawChannels = nonGlobal.length ? nonGlobal : ['Bein Sport'];
+    }
+    var shownChannels = sortChannels(rawChannels);
     var key = m.league + ':' + m.id;
     var hasStats = m.stats !== false;
     var html = '<article class="ls-match' + (m.state === 'in' ? ' is-live' : '') + '" data-key="' + esc(key) + '">' +
@@ -4705,7 +4718,9 @@
     var seenMeta = {};
     var watchBtns = [];
     shownChannels.forEach(function (c, i) {
-      var meta = channelMeta(c) || (i === 0 ? channelMeta(m.channel) : null);
+      var meta = channelMeta(c) ||
+        (i === 0 && !/^be ?in sports? (global|general)$/i.test(String(m.channel || '').trim())
+          ? channelMeta(m.channel) : null);
       if (!meta) {
         // قناة موجودة في الموقع لكنها مخفية بتعطيل المراقبة بقرار
         // خالد: زر معطّل بسبب واضح بدل اختفاء الزر بصمت، ولا تُفتح.
@@ -4761,19 +4776,45 @@
           'تظهر المباريات هنا فور إعلانها، وتُحدّث النتائج كل دقيقة.') + '</p></div>';
       return;
     }
+    // v2.41 قرار خالد: الدوريات الكبرى أعلى القائمة دائمًا:
+    // إسبانيا، إنجلترا، فرنسا، إيطاليا، ألمانيا وبطولات أوروبا
+    // وكؤوسها، ثم العربية والمغاربية بأولويته، ثم البقية، وداخل
+    // كل مجموعة بالوقت. ترتيب في الموقع نفسه لا يعتمد على الوركر.
+    var LEAGUE_ORDER = [
+      'esp.1', 'eng.1', 'fra.1', 'ita.1', 'ger.1',
+      'uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'uefa.super_cup',
+      'esp.copa_del_rey', 'eng.fa', 'eng.league_cup', 'fra.coupe_de_france',
+      'ita.coppa_italia', 'ger.dfb_pokal', 'esp.super_cup', 'eng.charity',
+      'fra.super_cup', 'ita.super_cup', 'ger.super_cup', 'eng.2',
+      'tsdb.4753', 'tsdb.4520', 'tsdb.4828', 'tsdb.4829', 'ksa.1',
+      'tsdb.4663', 'caf.champions', 'caf.confed', 'afc.champions',
+      'ksa.kings.cup', 'tsdb.5650', 'tsdb.4971', 'tsdb.5185', 'tsdb.5192',
+      'afc.cup', 'caf.nations', 'fifa.world', 'uefa.euro', 'uefa.nations',
+      'fifa.worldq.caf', 'caf.nations_qual', 'fifa.worldq.afc',
+      'afc.asian.cup', 'global.gulf_cup', 'fifa.worldq.uefa',
+      'fifa.intercontinental_cup', 'fifa.friendly'
+    ];
+    function leagueRank(m) {
+      var i = LEAGUE_ORDER.indexOf(m.league);
+      if (i > -1) return i;
+      return 1000 + (typeof m.priority === 'number' ? m.priority : 500);
+    }
     var groups = [];
     var byLeague = Object.create(null);
     vis.forEach(function (m) {
       if (!byLeague[m.league]) {
-        byLeague[m.league] = { name: leagueName(m), priority: m.priority, live: 0, items: [] };
+        byLeague[m.league] = { name: leagueName(m), priority: leagueRank(m), live: 0, items: [] };
         groups.push(byLeague[m.league]);
       }
       if (m.state === 'in') byLeague[m.league].live++;
       byLeague[m.league].items.push(m);
     });
-    groups.sort(function (a, b) {
-      return (b.live > 0) - (a.live > 0) || a.priority - b.priority;
+    groups.forEach(function (g) {
+      g.items.sort(function (a, b) {
+        return String(a.date || '').localeCompare(String(b.date || ''));
+      });
     });
+    groups.sort(function (a, b) { return a.priority - b.priority; });
     listEl.innerHTML = groups.map(function (g) {
       return '<section class="ls-league"><h3>' + esc(g.name) +
         (g.live ? '<span class="ls-live-count">' + g.live + ' مباشرة</span>' : '') +
