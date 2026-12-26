@@ -395,7 +395,8 @@
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = tr('PITA DZ TV — بث مباشر للقنوات العربية والرياضية');
     translateNode(document.body);
-    document.querySelectorAll('.lang-switch button').forEach(function (b) {
+    var code = document.querySelector('.lang-code'); if (code) code.textContent = lang.toUpperCase();
+    document.querySelectorAll('.lang-menu button').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-lang') === lang);
       b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
@@ -412,16 +413,39 @@
     if (!host) return;
     var wrap = document.createElement('div');
     wrap.className = 'lang-switch';
-    wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Language / اللغة');
+    var globe = document.createElement('button');
+    globe.type = 'button';
+    globe.className = 'lang-globe';
+    globe.setAttribute('aria-haspopup', 'true');
+    globe.setAttribute('aria-expanded', 'false');
+    globe.setAttribute('aria-label', 'Language / اللغة');
+    globe.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span class="lang-code">' + lang.toUpperCase() + '</span>';
+    var menu = document.createElement('div');
+    menu.className = 'lang-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', 'Language / اللغة');
     [['ar', 'العربية'], ['fr', 'Français'], ['en', 'English']].forEach(function (pair) {
       var b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('data-lang', pair[0]);
       b.textContent = pair[1];
-      b.addEventListener('click', function () { setLang(pair[0]); });
-      wrap.appendChild(b);
+      b.addEventListener('click', function () { setLang(pair[0]); menu.hidden = true; globe.setAttribute('aria-expanded', 'false'); });
+      menu.appendChild(b);
     });
+    globe.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      globe.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+    });
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) { menu.hidden = true; globe.setAttribute('aria-expanded', 'false'); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { menu.hidden = true; globe.setAttribute('aria-expanded', 'false'); }
+    });
+    wrap.appendChild(globe);
+    wrap.appendChild(menu);
     host.insertBefore(wrap, host.querySelector('.top-actions'));
   }
   var observer = null;

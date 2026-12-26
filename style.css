@@ -601,3 +601,33 @@ body.matches-expanded .matches-stage.is-active{position:fixed;inset:0;z-index:14
 @media (max-width:340px){
   .brand-copy{display:none}
 }
+
+/* v2.42 compact matches header + globe language */
+.lang-switch{position:relative;padding:0;border:0;background:transparent}
+.lang-globe{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:6px 11px;border:1px solid rgba(244,234,211,.16);border-radius:999px;background:rgba(255,255,255,.04);color:inherit;font:800 .74rem var(--head);cursor:pointer}
+.lang-globe .icon{width:19px;height:19px}
+.lang-menu{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:120;display:flex;flex-direction:column;gap:2px;min-width:150px;padding:6px;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel-2,#0d1a14);box-shadow:0 18px 44px -12px rgba(0,0,0,.7)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{text-align:start;padding:9px 12px;border-radius:9px}
+.matches-menu-btn{display:none;font-size:1.05rem;line-height:1}
+@media (max-width:760px){
+  :root{--header-h:62px}
+  .topbar-inner{flex-wrap:nowrap;min-height:62px}
+  .lang-switch{order:initial;flex:none}
+  #matches .matches-head{flex-direction:row;align-items:center;gap:8px;margin-bottom:6px}
+  #matches .matches-head .eyebrow,#matches .matches-head .section-lead{display:none}
+  #matches .matches-head h2{font-size:1.08rem;margin:0}
+  #matches .matches-actions{width:auto;margin-inline-start:auto}
+  #matches .matches-actions .btn[data-cat="sports"]{display:none}
+  .matches-menu-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;min-height:40px;padding:0}
+  #matches .matches-tabs{display:none;width:100%;flex-direction:column;border-radius:16px;margin:0 0 8px;padding:6px}
+  #matches .matches-tabs.open{display:flex}
+  #matches .matches-tabs .sub-btn{width:100%;justify-content:flex-start;min-height:42px}
+  #matches .live-scores-pane{margin-top:4px}
+  #matches .ls-tools{flex-wrap:nowrap;gap:6px;margin-bottom:4px}
+  #matches .ls-search{flex:1 1 auto;min-width:0;min-height:40px;padding:0 10px}
+  #matches .ls-tools .ls-filter{flex:0 1 auto;min-height:40px;max-width:31%;padding:0 6px;font-size:.72rem}
+  #matches .ls-updated{margin-bottom:6px;font-size:.72rem}
+  #matches .ls-league{margin-bottom:14px}
+  #matches .ls-league>h3{font-size:.92rem;margin-bottom:6px}
+}

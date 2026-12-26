@@ -5008,3 +5008,20 @@
     start();
   }
 })();
+
+/* v2.42: زر ☰ لتبويبات المباريات على الهاتف */
+(function () {
+  'use strict';
+  var btn = document.getElementById('matchesMenuBtn');
+  var tabs = document.getElementById('matchesTabs');
+  if (!btn || !tabs) return;
+  function close() { tabs.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = tabs.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  tabs.addEventListener('click', function (e) { if (e.target.closest('[data-match-tab]')) close(); });
+  document.addEventListener('click', function (e) { if (!tabs.contains(e.target) && e.target !== btn) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
