@@ -481,22 +481,22 @@ var CHANNELS = [
     ] },
   { name: "Sport 2", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://df11.mp4.ir/video/2026/11/321750-569311593/m3u8/360p/out.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fdf11.mp4.ir%2Fvideo%2F2026%2F11%2F321750-569311593%2Fm3u8%2F360p%2Fout.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport2", type: "iframe" }
     ] },
   { name: "Sport 3", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://df11.mp4.ir/video/2026/11/321750-569311593/m3u8/360p/out.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fdf11.mp4.ir%2Fvideo%2F2026%2F11%2F321750-569311593%2Fm3u8%2F360p%2Fout.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport3", type: "iframe" }
     ] },
   { name: "Sport 4", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://df11.mp4.ir/video/2026/11/321750-569311593/m3u8/360p/out.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fdf11.mp4.ir%2Fvideo%2F2026%2F11%2F321750-569311593%2Fm3u8%2F360p%2Fout.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport4", type: "iframe" }
     ] },
   { name: "Sport 5", groups: ["sports"], icon: "futbol",
     servers: [
-      { name: "Server 0", url: "https://df11.mp4.ir/video/2026/11/321750-569311593/m3u8/360p/out.m3u8", type: "hls" },
+      { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fdf11.mp4.ir%2Fvideo%2F2026%2F11%2F321750-569311593%2Fm3u8%2F360p%2Fout.m3u8", type: "hls" },
       { name: "Server 1", url: "watch.html?id=sport5", type: "iframe" }
     ] },
   { name: "Sport 6", groups: ["sports"], icon: "futbol",
