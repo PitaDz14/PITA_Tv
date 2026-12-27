@@ -38,11 +38,13 @@ var CHANNELS = [
   { name: "Server 2", url: "https://hls.buzworld.site/live1/current/720p.m3u8", type: "iframe" },
 ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
-{ name: "Bein Sport Global", groups: ["sports"], icon: "futbol", servers: [
-  { name: "Server 0", url: "{proxy}?c=bein-sport-global-czq8gl", type: "hls" },
-  { name: "Server 1", url: "{proxy}?c=bein-sport-global-server-2", type: "ts" }, // معطّل حاليًا من اللوحة
-  { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
-] },
+{ name: "Bein Sport Global", groups: ["sports"], icon: "futbol",
+       servers: [
+      { name: "Server 0", url: "{proxy}?c=bein-sport-global-czq8gl", type: "hls" },
+      { name: "Server 1", url: "{proxy}?c=bein-sport-global-server-2", type: "ts" },
+      { name: "Server 2", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/tracks-v1a1/mono.m3u8", type: "hls" },
+      { name: "Server 3 FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_fhd/tracks-v1a1/mono.m3u8", type: "hls" },
+    ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، سيرفر محذوف نهائيًا من اللوحة)
 { name: "Bein Sport 1", groups: ["sports"], icon: "futbol", servers: [
   { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -693,9 +695,7 @@ var CHANNELS = [
   //{ name: "Final Pubg Mobile", url: "https://pull-flv-l11-sg01.tiktokcdn.com/game/stream-1849976229482463324_sd5g2t52.flv?_session_id=048-202612112143113631E312758EA010F423.1796996635231&_webnoredir=1&abr_pts=-2800&expire=1798206193&sign=e616085ab98053e7fbc9359a4e5020f5", type: "ts", groups: ["sports"], icon: "gamepad" },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "ON Sport", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Don_sport&title=ON%20Sport&bare=1", type: "iframe", groups: ["egyptian"], icon: "futbol" },
-  // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر محذوف نهائيًا من اللوحة)
-{ name: "Al Shams", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalshamstv&title=Al%20Shams&bare=1", type: "iframe", groups: ["egyptian"] },
-// ملاحظة: 1 سيرفر محذوف من العرض لم يُدرج في كتلة «Bein Sport Global».
+  { name: "Al Shams", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3Dalshamstv&title=Al%20Shams&bare=1", type: "iframe", groups: ["egyptian"] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Maspero Zaman", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fmobiletv%2Fglarb.php%3Fid%3DMasperoZaman&title=Maspero%20Zaman&bare=1", type: "iframe", groups: ["egyptian"], icon: "film" },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
