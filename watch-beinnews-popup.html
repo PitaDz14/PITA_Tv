@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>beIN SPORTS NEWS — LIVE</title>
+<!--
+  watch-bein-popup.html — صفحة فتح رسمية لقناة beIN SPORTS NEWS.
+  لا تضمّن صفحة beIN داخل iframe ولا تستخرج رابط البث؛ الزر يفتح
+  https://connect.bein.com/live/75 في نافذة مستقلة عند المصدر الرسمي.
+  الربط في channels.js:
+    { name: "Server 2", url: "watch-bein-popup.html?bare=1", type: "iframe" }
+-->
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:20px;text-align:center;
+    background:radial-gradient(ellipse at 50% 30%,#23103d 0%,#000 72%)}
+  #stage .live{background:#e32643;border-radius:4px;padding:3px 9px;font-weight:800;font-size:11px;letter-spacing:1px}
+  #stage h1{font-size:22px;line-height:1.4}
+  #stage .why{color:#bbb;font-size:13px;line-height:1.9;max-width:560px}
+  #stage .why b{color:#fff}
+  #play{border:0;background:#6d28a8;color:#fff;border-radius:12px;padding:16px 34px;
+    font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 6px 30px rgba(109,40,168,.5)}
+  #play:hover{background:#7e35bd}
+  #play:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #state{font-size:13px;color:#8fd18f;min-height:20px;line-height:1.6}
+  #state.warn{color:#ffcf5c}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));font-size:13px}
+  #bar .live{background:#e32643;border-radius:4px;padding:3px 8px;font-weight:800;font-size:11px}
+  #bar .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
+  #bar .sp{flex:1}
+  #bar .hint{color:#bbb;font-size:12px}
+  body.bare #bar{display:none}
+</style>
+<link rel="stylesheet" href="player-theme.css?v=1">
+</head>
+<body class="pita-player">
+<main id="stage">
+  <span class="live">● LIVE</span>
+  <h1>beIN SPORTS NEWS</h1>
+  <p class="why">اضغط زر «تشغيل القناة» بالأسفل: ستُفتح القناة في <b>نافذة رسمية فوق الموقع</b>،
+    لأن مصدر البث لا يسمح بعرضه داخل موقعنا مباشرة.
+    وأي إعلان قد يظهر لك أثناء المشاهدة فهو من المصدر نفسه وليس من موقع PITA TV.</p>
+  <button id="play" type="button">▶&nbsp; تشغيل القناة</button>
+  <div id="state" role="status" aria-live="polite"></div>
+</main>
+<div id="bar">
+  <span class="live">● LIVE</span><span class="name">beIN SPORTS NEWS</span>
+  <span class="sp"></span>
+  <span class="hint">نافذة رسمية — تفتح فوق الموقع</span>
+</div>
+<script>
+(function(){
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("bare") === "1") document.body.classList.add("bare");
+
+  var OFFICIAL_URL = "https://connect.bein.com/live/75";
+  var playBtn = document.getElementById("play");
+  var stateEl = document.getElementById("state");
+  var win = null;
+  var poll = null;
+
+  function say(text, warn){
+    stateEl.textContent = text || "";
+    stateEl.className = warn ? "warn" : "";
+  }
+
+  function openOfficial(){
+    var availW = window.screen.availWidth || 1180;
+    var availH = window.screen.availHeight || 760;
+    var w = Math.max(360, Math.min(1180, availW - 40));
+    var h = Math.max(480, Math.min(760, availH - 40));
+    var left = Math.max(0, Math.floor((availW - w) / 2));
+    var top = Math.max(0, Math.floor((availH - h) / 2));
+    var features = "popup=yes,width=" + w + ",height=" + h +
+      ",left=" + left + ",top=" + top +
+      ",menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes";
+
+    // الاستدعاء داخل نقرة المستخدم مباشرة حتى لا يحجب المتصفح النافذة.
+    win = window.open(OFFICIAL_URL, "pita-bein-official", features);
+    if (!win || win.closed) {
+      say("حجب المتصفح النافذة المنبثقة — اسمح بالنوافذ المنبثقة لهذا الموقع ثم اضغط «تشغيل» مجدداً.", true);
+      return;
+    }
+    try { win.focus(); } catch (e) {}
+    playBtn.textContent = "↻\u00a0 إعادة فتح النافذة";
+    say("النافذة الرسمية مفتوحة فوق الموقع — اضغط زر التشغيل داخلها إن ظهر.");
+    if (poll) clearInterval(poll);
+    poll = setInterval(function(){
+      if (win && win.closed) {
+        clearInterval(poll);
+        poll = null;
+        win = null;
+        playBtn.textContent = "▶\u00a0 تشغيل القناة";
+        say("أُغلقت النافذة — اضغط «تشغيل» مجدداً متى أردت.", true);
+      }
+    }, 1000);
+  }
+
+  playBtn.addEventListener("click", openOfficial);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* PITA DZ TV — هوية موحدة لصفحات المشغل والصفحات المساعدة. */
+:root{
+  --pita-ink:#07110d; --pita-panel:#0e1e17; --pita-panel-2:#13291f;
+  --pita-line:rgba(244,234,211,.18); --pita-text:#f5f0df; --pita-muted:#a9bcae;
+  --pita-green:#35d07f; --pita-green-2:#15965c; --pita-red:#ff4655; --pita-sand:#f4ead3;
+}
+body.pita-player,body.pita-legacy{
+  font-family:'Tajawal','Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+}
+body.pita-player{background:var(--pita-ink);color:var(--pita-text)}
+body.pita-player :focus-visible,body.pita-legacy :focus-visible{
+  outline:3px solid rgba(53,208,127,.9);outline-offset:3px;
+}
+body.pita-player #stage{
+  background:
+    radial-gradient(42rem 26rem at 50% -10%,rgba(53,208,127,.22),transparent 62%),
+    radial-gradient(30rem 20rem at 100% 110%,rgba(255,70,85,.13),transparent 60%),
+    var(--pita-ink);
+}
+body.pita-player #stage .live,body.pita-player #bar .live{
+  background:var(--pita-red);border-radius:999px;padding:4px 10px;letter-spacing:.08em;
+}
+body.pita-player #stage h1{font-family:'Readex Pro','Tajawal',system-ui,sans-serif;font-size:clamp(1.45rem,4vw,2.2rem)}
+body.pita-player #stage .why{color:var(--pita-muted);font-size:15px}
+body.pita-player #stage .why b{color:var(--pita-sand)}
+body.pita-player #play{
+  min-height:56px;padding:15px 36px;border-radius:15px;
+  background:linear-gradient(145deg,#55df96,var(--pita-green-2));color:#04150d;
+  font-family:'Readex Pro','Tajawal',system-ui,sans-serif;
+  box-shadow:0 16px 36px -14px rgba(53,208,127,.9);
+  transition:transform .18s,filter .18s,box-shadow .18s;
+}
+body.pita-player #play:hover{background:linear-gradient(145deg,#55df96,var(--pita-green-2));filter:brightness(1.06);transform:translateY(-1px)}
+body.pita-player #play:active{transform:scale(.98)}
+body.pita-player #play:disabled{background:#334139;color:#9fb0a4;box-shadow:none;transform:none}
+body.pita-player #state{color:#7be3b4;font-weight:700}
+body.pita-player #state.warn{color:#ffcf5c}
+body.pita-player #bar{
+  border-top:1px solid var(--pita-line);
+  background:linear-gradient(180deg,transparent,rgba(4,10,7,.94));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+body.pita-player #bar button,body.pita-player #bar a{
+  min-height:40px;border:1px solid var(--pita-line);border-radius:11px;
+  background:rgba(14,30,23,.78);color:var(--pita-text);font-weight:700;
+}
+body.pita-player #bar button:hover,body.pita-player #bar a:hover{border-color:rgba(53,208,127,.65);background:rgba(53,208,127,.16)}
+body.pita-player #bar button.on{background:var(--pita-green);border-color:var(--pita-green);color:#04150d}
+body.pita-player #bar .hint,body.pita-player #barHint{color:var(--pita-muted)!important}
+body.pita-player #tbox{background:radial-gradient(40rem 24rem at 50% 0%,rgba(53,208,127,.18),transparent 62%),var(--pita-ink)}
+body.pita-player #tbox .tcard{background:var(--pita-panel);border-color:var(--pita-line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+body.pita-player #msg,body.pita-player #note{
+  border:1px solid var(--pita-line);border-radius:14px;background:rgba(7,17,13,.9);color:var(--pita-text);
+}
+
+body.pita-legacy{background:radial-gradient(50rem 30rem at 100% -10%,rgba(53,208,127,.14),transparent 60%),var(--pita-ink);color:var(--pita-text)}
+body.pita-legacy h1{color:var(--pita-sand);font-family:'Readex Pro','Tajawal',system-ui,sans-serif}
+body.pita-legacy .channel-card,body.pita-legacy .ch{
+  background:linear-gradient(165deg,var(--pita-panel-2),var(--pita-panel));
+  border-color:var(--pita-line);border-radius:18px;color:var(--pita-text);
+}
+body.pita-legacy .channel-card:hover,body.pita-legacy .ch:hover{border-color:rgba(53,208,127,.65);box-shadow:0 18px 38px -18px rgba(0,0,0,.75)}
+body.pita-legacy .channel-num{color:var(--pita-green)}
+body.pita-legacy .channel-name,body.pita-legacy small{color:var(--pita-muted)}
+body.pita-legacy input{
+  min-height:46px;border-color:var(--pita-line);border-radius:13px;
+  background:rgba(244,234,211,.055);color:var(--pita-text);
+}
+body.pita-legacy input:focus{outline:none;border-color:var(--pita-green);box-shadow:0 0 0 4px rgba(53,208,127,.14)}
+body.pita-legacy .tabs button{min-height:40px;border-color:var(--pita-line);background:rgba(244,234,211,.055);color:var(--pita-muted);font-weight:700}
+body.pita-legacy .tabs button.on{background:linear-gradient(145deg,#55df96,var(--pita-green-2));border-color:transparent;color:#04150d}
+body.pita-legacy button,body.pita-legacy #bar a{font-weight:700}
+body.pita-legacy button:not(.ch){border-radius:12px}
+body.pita-legacy pre{background:var(--pita-panel);border-color:var(--pita-line);border-radius:14px;color:var(--pita-text)}
+body.pita-legacy video{border:1px solid var(--pita-line);border-radius:18px}
+body.pita-legacy #bar a{background:var(--pita-red)}
+body.pita-legacy #bar a.alt{background:var(--pita-panel-2)}
+body.pita-legacy #hint{border:1px solid var(--pita-line);border-radius:12px;background:rgba(7,17,13,.88);color:var(--pita-muted)}
+
+@media (prefers-reduced-motion:reduce){
+  body.pita-player *,body.pita-legacy *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+body.pita-legacy button.channel-card{width:100%;font:inherit;text-align:center}

@@ -1,0 +1,75 @@
+name: Update French channels streams (WideIPTV → channels.js)
+
+# آلية دورية آلية بالكامل:
+# - تقرأ القنوات الفرنسية المستهدفة من config/fr_wideiptv.json
+#   (+ أي قناة wideiptv.top/player/<Slug> جديدة في fr.html تُضاف تلقائيًا).
+# - تجلب صفحة wideiptv لكل قناة، تستخرج streamUrl (m3u8 + token)،
+#   وتتحقق منه عبر وسيط المشروع (master + variant playlist).
+# - تضيف/تحدّث سيرفر "WideIPTV" في أول سيرفرات كل قناة داخل channels.js.
+# - أي قناة يفشل التحقق منها يبقى رابطها القديم في channels.js كما هو.
+# - روابط hdm1 تحتاج تجديد token كل 5 دقائق؛ الـ Worker المحدّث (worker/cloudflare-worker.js)
+#   يجدّد الـ token تلقائيًا عند التشغيل، وهذه الـ Workflow تجدّده دوريًا في channels.js أيضًا.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "مفاتيح قنوات محددة (اختياري): TF1FR,France2,DAZN1FR..."
+        type: string
+        default: ""
+      dry_run:
+        description: "فحص فقط بدون كتابة channels.js"
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "config/fr_wideiptv.json"
+      - "fr.html"
+      - "scripts/update_fr_streams.py"
+      - ".github/workflows/update-fr-streams.yml"
+  schedule:
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-fr-streams
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Extract + verify + update channels.js
+        run: |
+          args=""
+          if [ -n "${{ inputs.only }}" ]; then args="$args --only ${{ inputs.only }}"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          python scripts/update_fr_streams.py $args
+
+      - name: Commit changed files
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add channels.js
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "تحديث روابط القنوات الفرنسية WideIPTV (آلي)"
+          for i in 1 2 3 4 5; do
+            git fetch origin "$REF"
+            if git rebase -X theirs "origin/$REF" && git push origin "HEAD:$REF"; then exit 0; fi
+            git rebase --abort || true
+            sleep $((i * 3))
+          done
+          exit 1

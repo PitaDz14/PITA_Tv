@@ -1,0 +1,35 @@
+{
+  "note": "قنوات WideIPTV الفرنسية المستهدفة. slug = اسم الصفحة في wideiptv.top/player/<slug>، channel = اسم المدخل في channels.js، groups/icon تُستعمل فقط عند إنشاء مدخل جديد. fr.html يُدمج تلقائيًا أيضًا لأي قناة wideiptv جديدة غير مذكورة هنا.",
+  "ref": "https://wideiptv.top/",
+  "targets": [
+    { "slug": "TF1FR", "name": "TF1", "channel": "TF1", "groups": ["french"], "icon": "tv" },
+    { "slug": "France2", "name": "France 2", "channel": "France 2", "groups": ["french"], "icon": "tv" },
+    { "slug": "France3", "name": "France 3", "channel": "France 3", "groups": ["french"], "icon": "tv" },
+    { "slug": "France4", "name": "France 4", "channel": "France 4", "groups": ["french"], "icon": "tv" },
+    { "slug": "France5", "name": "France 5", "channel": "France 5", "groups": ["french"], "icon": "tv" },
+    { "slug": "M6FR", "name": "M6", "channel": "M6", "groups": ["french"], "icon": "tv" },
+    { "slug": "ARTEFR", "name": "ARTE", "channel": "ARTE", "groups": ["french"], "icon": "tv" },
+    { "slug": "CNEWSFR", "name": "CNEWS", "channel": "CNEWS", "groups": ["french"], "icon": "tv" },
+    { "slug": "CANALPLFR", "name": "CANAL", "channel": "CANAL", "groups": ["french"], "icon": "tv" },
+    { "slug": "ER1FR", "name": "L'Equipe", "channel": "L'Equipe", "groups": ["french", "sports_fr"], "icon": "futbol" },
+
+    { "slug": "Euro1FR", "name": "Eurosport 1 FR", "channel": "Eurosport 1 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "Euro2FR", "name": "Eurosport 2 FR", "channel": "Eurosport 2 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "BEINSPORT1FR", "name": "BEIN SPORT 1 FR", "channel": "BEIN SPORT 1 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "BEINSPORT2FR", "name": "BEIN SPORT 2 FR", "channel": "BEIN SPORT 2 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "BEINSPORT3FR", "name": "BEIN SPORT 3 FR", "channel": "BEIN SPORT 3 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "CANALSPORTFR", "name": "CANAL+ SPORT", "channel": "CANAL+ SPORT", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "CANALS360", "name": "CANAL+ SPORT 360", "channel": "CANAL+ SPORT 360", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "FOOTPLUSFR", "name": "CANAL+ FOOT", "channel": "CANAL+ FOOT", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "DAZN1FR", "name": "DAZN 1 FR", "channel": "DAZN 1 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "CNPLSP1AF", "name": "Canal+ Sport Afrique", "channel": "Canal+ Sport Afrique", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "beINMAX4FR", "name": "beIN MAX 4 FR", "channel": "BEIN SPORT 4 MAX FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "beINMAX5FR", "name": "beIN MAX 5 FR", "channel": "BEIN SPORT 5 MAX FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "beINMAX6FR", "name": "beIN MAX 6 FR", "channel": "BEIN SPORT 6 MAX FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "beINMAX7FR", "name": "beIN MAX 7 FR", "channel": "BEIN SPORT 7 MAX FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "beINMAX8FR", "name": "beIN MAX 8 FR", "channel": "BEIN SPORT 8 MAX FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "beINMAX9FR", "name": "beIN MAX 9 FR", "channel": "BEIN SPORT 9 MAX FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "RMCSPORT1FR", "name": "RMC SPORT 1 FR", "channel": "RMC SPORT 1 FR", "groups": ["sports_fr"], "icon": "futbol" },
+    { "slug": "RMCSPORT2FR", "name": "RMC SPORT 2 FR", "channel": "RMC SPORT 2 FR", "groups": ["sports_fr"], "icon": "futbol" }
+  ]
+}
