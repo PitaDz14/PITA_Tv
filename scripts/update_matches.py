@@ -6,8 +6,12 @@ config/match_channels.json، وواجهة TheSportsDB العامة بمفتاح�
 التجريبي المعلن للدوريات الغائبة عن ESPN (الجزائري والقطري
 والمصري والتونسي وكأس السوبر السعودي وكأس أمير قطر وكأس الرابطة المصرية وكأس تركيا) في قسم tsdb_leagues من الإعدادات نفسها.
 المصدران يعطيان المباراة والوقت؛ القناة العربية من قواعد الدوري،
-ثم تُستبدل العائلة العامة بقناة دقيقة مؤكدة لمصر من كووورة ولقطر من
-LiveOnSat عند توفر الرقم، وإلا بقيت عامة بلا تخمين. دوري غير مدرج = لا يدخل.
+ثم إثراء القناة الدقيقة (2026-12-29): مصر من كووورة بالاسم الدقيق
+أولًا، وكل مباراة من LiveOnSat برقمها (beIN MENA/Alkass/غيرها)،
+والبرتغالي على منصة شاشا عند غياب beIN MENA، ومباراة مصرية ناقصة
+من TheSportsDB تُضاف من LiveOnSat/كووورة ببيانات مؤكدة فقط.
+عند غياب الرقم المؤكد تبقى العائلة العامة كما هي، بلا تخمين،
+و«Bein Sport» العامة لا توجَّه إلى Global أبدًا. دوري غير مدرج = لا يدخل.
 
 حارس الأمان: إن فشل الجلب كليًا أو لم توجد أي مباراة، لا يُكتب شيء
 ويخرج السكربت بخطأ، فيبقى matches.json الحالي كما هو.
@@ -174,7 +178,7 @@ def _ar_tokens(name):
              "شرقيه انبي": "انبي", "بترول اسيوط": "اسيوطي بترول",
              "اسيوطي": "اسيوطي بترول", "ابو قير للاسمده": "ابو قير",
              "سيراميكا كليوباترا": "سيراميكا", "مقاولون عرب": "مقاولون",
-             "مودرن سبورت": "مودرن"}
+             "مودرن سبورت": "مودرن", "زد": "zed"}
     return set(alias.get(n, n).split())
 
 
@@ -219,7 +223,20 @@ def kooora_parse(html_text):
 
 
 def _los_exact_channel(name):
+    """اسم قناة LiveOnSat الخام -> اسم قناة خالد الدقيق، أو '' إن لم يكن دقيقًا.
+
+    «ON Sport» وحدها ليست دقيقة (قد تكون Max=2) فلا تُخمَّن 1؛
+    الدقيق فقط: Max/Plus/رقم صريح. وbeIN الفرنسية/التركية ليست MENA.
+    """
     n = str(name or "").strip()
+    m = re.match(r"^beIN Sports MENA (\d{1,2})\b", n, re.I)
+    if m:
+        return "Bein Sport " + m.group(1)
+    m = re.match(r"^beIN Sports MENA English (\d)\b", n, re.I)
+    if m:
+        return "Bein Sport " + m.group(1) + " Eng"
+    if re.match(r"^beIN Sports News\b", n, re.I):
+        return "Bein Sport News"
     m = re.match(r"^(?:Alkass|Al Kass) (?:Sports )?(?:HD ?)?(\d)\b", n, re.I)
     if m:
         return "Alkass " + m.group(1)
@@ -230,11 +247,19 @@ def _los_exact_channel(name):
         return "On Time Sports 2"
     if re.match(r"^ON (?:Time )?Sport Plus\b", n, re.I):
         return "ON Sport Plus"
-    if re.match(r"^ON Sport(?: 1)?\b", n, re.I):
-        return "On Time Sports 1"
     m = re.match(r"^ON ?Time Sports? (\d)\b", n, re.I)
     if m:
         return "On Time Sports " + m.group(1)
+    m = re.match(r"^ON Sport (\d)\b", n, re.I)
+    if m:
+        return "On Time Sports " + m.group(1)
+    if re.match(r"^MBC Action\b", n, re.I):
+        return "MBC Action"
+    m = re.match(r"^Thmanyah (\d)\b", n, re.I)
+    if m:
+        return "Thmanyah " + m.group(1)
+    if re.match(r"^(?:Shasha|منصة شاشا|شاشا)\b", n, re.I):
+        return "منصة شاشا"
     return ""
 
 
@@ -248,67 +273,184 @@ def los_parse(html_text):
         parts = re.split(r"\s+v\s+", name, flags=re.I)
         if not ts or len(parts) != 2:
             continue
+        raw = [r.strip() for r in re.findall(r"CAPTION, '(.+?) &nbsp;", seg)]
         chans = []
-        for raw in re.findall(r"CAPTION, '(.+?) &nbsp;", seg):
-            exact = _los_exact_channel(raw.strip())
+        for r in raw:
+            exact = _los_exact_channel(r)
             if exact and exact not in chans:
                 chans.append(exact)
-        if chans:
-            out.append({"home": parts[0].strip(), "away": parts[1].strip(),
-                        "start": int(ts.group(1)), "channels": chans})
+        out.append({"home": parts[0].strip(), "away": parts[1].strip(),
+                    "start": int(ts.group(1)), "channels": chans, "raw": raw})
     return out
+
+
+_EN_ALIAS = {"brighton h a": "brighton hove albion",
+             "sporting lisbon": "sporting cp",
+             "el gaish": "talaea el gaish",
+             "zed fc": "zed"}
 
 
 def _en_tokens(name):
     n = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"[^a-z0-9]+", " ", n).strip()
+    n = _EN_ALIAS.get(n, n)
     n = re.sub(r"\b(fc|cf|sc|ac|as|ss|us|cd|rc|de|the)\b", " ", n)
-    return set(re.sub(r"[^a-z0-9]+", " ", n).split())
+    return {t for t in n.split() if len(t) > 1}
 
 
 def _en_match(a, b):
     x, y = _en_tokens(a), _en_tokens(b)
     if not x or not y:
         return False
-    inter = {t for t in x & y if len(t) > 2}
-    return bool(inter) and (len(inter) == min(len(x), len(y)) or len(inter) >= 2)
+    inter = x & y
+    meaningful = {t for t in inter if len(t) > 2}
+    return bool(meaningful) and (inter == x or inter == y
+                                  or len(meaningful) >= 2)
 
 
-def apply_exact_channels(matches, opener=None):
-    """يستبدل العائلة العامة بقناة دقيقة مؤكدة فقط؛ الفشل لا يوقف شيئًا."""
-    egypt = [m for m in matches
-             if str(m.get("channel", "")).strip().lower() == "on time sports"]
-    qatar = [m for m in matches
-             if str(m.get("channel", "")).strip().lower() == "alkass"]
-    if egypt:
+# أندية مصرية بأسمائها الإنجليزية عند LiveOnSat/TheSportsDB وعربيها،
+# لاكتشاف مباراة مصرية ناقصة من المصدر الأساسي وإضافتها مؤكدة فقط.
+_EGYPT_CLUBS = {
+    "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids": "بيراميدز",
+    "pyramids fc": "بيراميدز", "al masry": "المصري", "smouha": "سموحة",
+    "zed": "زد", "zed fc": "زد", "modern sport": "مودرن سبورت",
+    "wadi degla": "وادي دجلة", "asyut petroleum": "بترول أسيوط",
+    "el gaish": "طلائع الجيش", "talaea el gaish": "طلائع الجيش",
+    "ceramica cleopatra": "سيراميكا كليوباترا", "enppi": "إنبي",
+    "ghazl el mahalla": "غزل المحلة", "ismaily": "الإسماعيلي",
+    "al ittihad alexandria": "الاتحاد السكندري", "pharco": "فاركو",
+    "petrojet": "بتروجت", "el gouna": "الجونة",
+    "national bank of egypt": "البنك الأهلي", "haras el hodoud": "حرس الحدود",
+    "kahraba ismailia": "كهرباء الإسماعيلية", "el qanah": "القناة",
+    "abou qir fertilizers": "أبو قير للأسمدة",
+    "al mokawloon al arab": "المقاولون العرب",
+}
+
+
+def _family(channel):
+    c = str(channel or "").strip().lower()
+    if c.startswith("bein sport"):
+        return "bein"
+    if c.startswith("alkass"):
+        return "alkass"
+    if c.startswith(("on time sports", "on sport")):
+        return "ontime"
+    if c.startswith("thmanyah"):
+        return "thmanyah"
+    if c.startswith("mbc action"):
+        return "mbc_action"
+    if "شاشا" in c:
+        return "shasha"
+    return ""
+
+
+def _is_exact(channel):
+    c = str(channel or "").strip()
+    return bool(re.search(r"\d\s*(?:Eng)?$", c)) or c in (
+        "ON Sport Plus", "منصة شاشا", "MBC Action", "Bein Sport News")
+
+
+def apply_exact_channels(matches, opener=None, target_date=None, config=None):
+    """إثراء القناة الدقيقة قبل كتابة الملف؛ أي فشل لا يوقف شيئًا ولا يخمّن.
+
+    1) مصر من كووورة بالاسم الدقيق أولًا (ON Sport=1، Max=2، Plus مستقلة).
+    2) كل مباراة من LiveOnSat: beIN MENA برقمها، Alkass برقم واحد مؤكد
+       فقط، وغيرها الدقيق؛ البرتغالي بلا beIN MENA = منصة شاشا.
+    3) مباراة مصرية في LiveOnSat (قناة ON، ناديان مصريان، يوم الهدف)
+       غائبة من القائمة تُضاف ببياناتها المؤكدة وقناة كووورة إن وُجدت.
+    """
+    config = config or {}
+    team_ar = config.get("team_ar", {})
+    kooora_rows = []
+    if any(_family(m.get("channel")) == "ontime" for m in matches) or target_date:
         try:
-            rows = kooora_parse(_fetch_text(KOOORA_EGYPT_URL, opener))
-            for m in egypt:
-                hit = next((r for r in rows if _ar_match(r["home"], m["home"])
+            kooora_rows = kooora_parse(_fetch_text(KOOORA_EGYPT_URL, opener))
+            for m in matches:
+                if _family(m.get("channel")) != "ontime":
+                    continue
+                hit = next((r for r in kooora_rows
+                            if _ar_match(r["home"], m["home"])
                             and _ar_match(r["away"], m["away"])), None)
                 if hit:
                     m["channel"] = hit["channel"]
         except Exception as exc:
             print(f"تحذير: فشل جلب كووورة للقناة الدقيقة: {exc}", file=sys.stderr)
-    if qatar or any(m.get("channel") == "On Time Sports" for m in matches):
-        try:
-            rows = los_parse(_fetch_text(LOS_URL, opener))
-            for m in matches:
-                if str(m.get("channel", "")).strip().lower() not in ("alkass", "on time sports"):
-                    continue
-                kickoff = m.get("_kickoff")
-                hit = next((r for r in rows
-                            if kickoff is not None
-                            and abs(r["start"] - kickoff.timestamp()) <= 45 * 60
-                            and _en_match(r["home"], m.get("_home_en", ""))
-                            and _en_match(r["away"], m.get("_away_en", ""))), None)
-                if hit:
-                    want = "Alkass" if m["channel"].lower() == "alkass" else "On"
-                    exact = next((c for c in hit["channels"]
-                                  if c.startswith(want)), "")
-                    if exact:
-                        m["channel"] = exact
-        except Exception as exc:
-            print(f"تحذير: فشل جلب LiveOnSat للقناة الدقيقة: {exc}", file=sys.stderr)
+    try:
+        los_rows = los_parse(_fetch_text(LOS_URL, opener))
+    except Exception as exc:
+        print(f"تحذير: فشل جلب LiveOnSat للقناة الدقيقة: {exc}", file=sys.stderr)
+        return matches
+    for m in matches:
+        if _is_exact(m.get("channel")) and _family(m.get("channel")) == "ontime":
+            continue  # كووورة حسمت مصر، لا يطغى عليها LiveOnSat العام
+        kickoff = m.get("_kickoff")
+        hit = next((r for r in los_rows
+                    if kickoff is not None
+                    and abs(r["start"] - kickoff.timestamp()) <= 45 * 60
+                    and _en_match(r["home"], m.get("_home_en", ""))
+                    and _en_match(r["away"], m.get("_away_en", ""))), None)
+        if not hit:
+            continue
+        fam = _family(m.get("channel"))
+        chans = hit["channels"]
+        pick = ""
+        if fam == "alkass":
+            alk = [c for c in chans if c.startswith("Alkass ")]
+            pick = alk[0] if len(alk) == 1 else ""  # رقم واحد مؤكد وإلا عامة
+        elif fam == "ontime":
+            pick = next((c for c in chans if _family(c) == "ontime"), "")
+        elif fam == "thmanyah":
+            pick = next((c for c in chans if c.startswith("Thmanyah ")), "")
+        elif fam == "bein" or not fam:
+            pick = next((c for c in chans
+                         if re.match(r"^Bein Sport \d+$", c)), "")
+            if not pick and str(m.get("league", "")).startswith("por."):
+                pick = "منصة شاشا"  # حقوق البرتغالي عربيًا لشاشا، لا beIN
+            if not pick:
+                pick = next((c for c in chans
+                             if _family(c) in ("alkass", "mbc_action", "shasha",
+                                               "thmanyah", "ontime")), "")
+        if pick:
+            m["channel"] = pick
+    # اكتمال مصر: مباراة مؤكدة في LiveOnSat غائبة من القائمة
+    if target_date is not None:
+        for r in los_rows:
+            local = datetime.fromtimestamp(r["start"], timezone.utc).astimezone(ALGIERS)
+            if local.date() != target_date:
+                continue
+            if not any(re.match(r"^ON (?:Time )?Sport", x, re.I) for x in r["raw"]):
+                continue
+            home_ar = _EGYPT_CLUBS.get(re.sub(r"[^a-z0-9]+", " ", r["home"].lower()).strip())
+            away_ar = _EGYPT_CLUBS.get(re.sub(r"[^a-z0-9]+", " ", r["away"].lower()).strip())
+            if not home_ar or not away_ar:
+                continue
+            if any(_en_match(r["home"], m.get("_home_en", ""))
+                   and _en_match(r["away"], m.get("_away_en", ""))
+                   for m in matches):
+                continue
+            channel = "On Time Sports"
+            hit = next((k for k in kooora_rows
+                        if _ar_match(k["home"], home_ar)
+                        and _ar_match(k["away"], away_ar)), None)
+            if hit:
+                channel = hit["channel"]
+            matches.append({
+                "id": f"{slug(r['home'])}-{slug(r['away'])}",
+                "home": team_ar.get(r["home"], home_ar),
+                "away": team_ar.get(r["away"], away_ar),
+                "time": local.strftime("%H:%M"),
+                "channel": channel,
+                "league": "tsdb.4829",
+                "leagueName": "الدوري المصري",
+                "homeEn": r["home"],
+                "awayEn": r["away"],
+                "url": config.get("site_url", ""),
+                "_priority": 24, "_league": "tsdb.4829", "_league_max": 99,
+                "_home_en": r["home"], "_away_en": r["away"],
+                "_kickoff": local, "_source": "liveonsat",
+            })
+            print(f"أُضيفت مباراة مصرية ناقصة من LiveOnSat: "
+                  f"{home_ar} × {away_ar} ← {channel}", file=sys.stderr)
     return matches
 
 
@@ -442,14 +584,59 @@ def build(config, target_date, opener=None):
             continue
         per_league[m["_league"]] = per_league.get(m["_league"], 0) + 1
         chosen.append(m)
-    # v2.62: قناة دقيقة لمصر (كووورة) وقطر (LiveOnSat) قبل كتابة الملف
-    apply_exact_channels(chosen, opener=opener)
+    # اكتمال: مباراة عربية (TheSportsDB) أسقطها سقف الدوري/العدد تُستعاد،
+    # فالسقف لتوازن القائمة لا لحذف مباراة عربية مؤكدة من دوري مغطى.
+    _arab = {"الجزائرية السادسة", "الرياضية المغربية", "الوطنية 1",
+             "On Time Sports", "Alkass"}
+    chosen_ids = {id(m) for m in chosen}
+    for m in unique:
+        if id(m) not in chosen_ids and m.get("_source") == "tsdb" \
+                and m.get("channel") in _arab:
+            chosen.append(m)
+    # إثراء القناة الدقيقة (كووورة + LiveOnSat) قبل كتابة الملف
+    apply_exact_channels(chosen, opener=opener, target_date=target_date,
+                         config=config)
     apply_commentators(chosen, target_date, opener=opener)
     unique = sorted(chosen, key=lambda m: m["_kickoff"])
     for m in unique:
         for k in ("_priority", "_league", "_league_max", "_home_en", "_away_en", "_kickoff", "_source"):
             del m[k]
     return unique, failures
+
+
+
+def _merge_previous(matches, out_path, target):
+    """لا يضيع مؤكدٌ سابق في اليوم نفسه: كووورة تحذف المنطلقة من صفحتها،
+    فتشغيل بعد الظهر قد يفقد رقمًا حسمه تشغيل الصباح أو مباراة مصرية
+    أُضيفت صباحًا. نستعيد من matches.json الحالي إن كان بتاريخ اليوم:
+    قناة دقيقة مكان عامة، معلقًا غائبًا، ومباراة مصرية غائبة (دون فجر،
+    فسكربت الفجر يعيد إضافته)."""
+    try:
+        prev = json.loads(out_path.read_text(encoding="utf-8"))
+    except Exception:
+        return matches
+    if prev.get("date") != target.isoformat():
+        return matches
+    by_id = {m.get("id"): m for m in prev.get("matches", [])}
+    for m in matches:
+        old = by_id.get(m.get("id"))
+        if not old:
+            continue
+        old_channel = str(old.get("channel", "")).split(" + ")[0].strip()
+        if _is_exact(old_channel) and not _is_exact(m.get("channel")) \
+                and _family(old_channel) == _family(m.get("channel")):
+            m["channel"] = old_channel
+        if old.get("commentator") and not m.get("commentator"):
+            m["commentator"] = old["commentator"]
+    have = {m.get("id") for m in matches}
+    for old in prev.get("matches", []):
+        if old.get("id") not in have and str(old.get("league", "")) in (
+                "tsdb.4829", "tsdb.5185"):
+            kept = {k: v for k, v in old.items() if k != "fajerConfirmed"}
+            kept["channel"] = str(kept.get("channel", "")).split(" + ")[0].strip()
+            matches.append(kept)
+    matches.sort(key=lambda m: m.get("time", ""))
+    return matches
 
 
 def main(argv=None):
@@ -466,6 +653,7 @@ def main(argv=None):
     )
     config = json.loads(Path(args.config).read_text(encoding="utf-8"))
     matches, failures = build(config, target)
+    matches = _merge_previous(matches, Path(args.out), target)
 
     if not matches:
         print("لا مباريات: لم يُكتب شيء وبقي الملف الحالي كما هو.", file=sys.stderr)
@@ -476,8 +664,8 @@ def main(argv=None):
         "matches": matches,
         "note": (
             "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت "
-            "الجزائر، والقناة باسم عائلتها دون رقم لأن الرقم يتغير حسب "
-            "المباراة. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
+            "الجزائر، والقناة الدقيقة برقمها من LiveOnSat وكووورة عند تأكدها "
+            "وإلا باسم عائلتها دون تخمين. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
         ),
     }
     out_path = Path(args.out)
