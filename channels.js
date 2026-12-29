@@ -208,7 +208,7 @@ var CHANNELS = [
       { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Favasport.m3u8", type: "hls" },
       { name: "Server 1", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fsmall-mouse-6148.yusfhaval131.workers.dev%2Fchanles8%2Fplaylist.m3u8", type: "hls" }
     ] },
-  { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http%3A%2F%2Fedge02.cdn.omxx.net%2Flive%2Fku%2Fku%2Funit%2Fnrt_sport%2Ftracks-v1a1%2Fmono.ts.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
+  { name: "NRT SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fhls.goodgame.ru%2Fmanifest%2F224035_master.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ASO SPORT", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https%3A%2F%2Fyusfstore.ai.studio%2Flive%2Fasosport.m3u8", type: "hls", groups: ["sports"], icon: "futbol" },
   { name: "ALWAN SPORTS 1", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server", url: "{proxy}?c=alwan-g9li8k", type: "hls" },
