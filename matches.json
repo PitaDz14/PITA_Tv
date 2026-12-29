@@ -15,6 +15,19 @@
       "commentator": "محمد محمود عفيفي"
     },
     {
+      "id": "el-gaish-ceramica-cleopatra",
+      "home": "طلائع الجيش",
+      "away": "سيراميكا كليوباترا",
+      "time": "16:00",
+      "channel": "On Time Sports",
+      "league": "tsdb.4829",
+      "leagueName": "الدوري المصري",
+      "homeEn": "El Gaish",
+      "awayEn": "Ceramica Cleopatra",
+      "url": "https://pitadz14.github.io/PITA_Tv/",
+      "commentator": "محمد الغياتي"
+    },
+    {
       "id": "cr-temouchent-usm-alger",
       "home": "شباب تموشنت",
       "away": "اتحاد العاصمة",
@@ -44,7 +57,7 @@
       "home": "ZED",
       "away": "سموحة",
       "time": "19:00",
-      "channel": "On Time Sports 1",
+      "channel": "On Time Sports 2",
       "league": "tsdb.4829",
       "leagueName": "الدوري المصري",
       "homeEn": "ZED",
@@ -57,7 +70,7 @@
       "home": "كازا بيا",
       "away": "FC Famalicao",
       "time": "19:45",
-      "channel": "Bein Sport",
+      "channel": "منصة شاشا",
       "league": "por.1",
       "leagueName": "الدوري البرتغالي",
       "homeEn": "Casa Pia",
@@ -81,7 +94,7 @@
       "home": "توتنهام",
       "away": "برايتون",
       "time": "20:30",
-      "channel": "Bein Sport",
+      "channel": "Bein Sport 2",
       "league": "eng.1",
       "leagueName": "الدوري الإنجليزي",
       "homeEn": "Tottenham Hotspur",
@@ -94,7 +107,7 @@
       "home": "Hull City",
       "away": "ليدز يونايتد",
       "time": "20:30",
-      "channel": "Bein Sport",
+      "channel": "Bein Sport 3",
       "league": "eng.1",
       "leagueName": "الدوري الإنجليزي",
       "homeEn": "Hull City",
@@ -107,7 +120,7 @@
       "home": "إيفرتون",
       "away": "مانشستر سيتي",
       "time": "21:15",
-      "channel": "Bein Sport",
+      "channel": "Bein Sport 1",
       "league": "eng.1",
       "leagueName": "الدوري الإنجليزي",
       "homeEn": "Everton",
@@ -120,7 +133,7 @@
       "home": "بنفيكا",
       "away": "سبورتينغ لشبونة",
       "time": "21:45",
-      "channel": "Bein Sport",
+      "channel": "منصة شاشا",
       "league": "por.1",
       "leagueName": "الدوري البرتغالي",
       "homeEn": "Benfica",
@@ -129,5 +142,5 @@
       "commentator": "إبراهيم الهشال"
     }
   ],
-  "note": "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت الجزائر، والقناة باسم عائلتها دون رقم لأن الرقم يتغير حسب المباراة. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
+  "note": "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت الجزائر، والقناة الدقيقة برقمها من LiveOnSat وكووورة عند تأكدها وإلا باسم عائلتها دون تخمين. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
 }
