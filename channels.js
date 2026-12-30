@@ -105,7 +105,7 @@ var CHANNELS = [
   { name: "Server 6", url: "{proxy}?c=syriabein6-6pgwor", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "Bein Sport 7", groups: ["sports"], icon: "futbol", servers: [
-  { name: "Server 0", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://fox.mahobaid.com:80/live/HuWa7IuxCHrzX2q/ROEhCeNBKl6/215732.m3u8", type: "hls" },
+  { name: "NEW SERVER", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://fox.mahobaid.com:80/live/HuWa7IuxCHrzX2q/ROEhCeNBKl6/215732.m3u8", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-7-ar-gphksf", type: "hls" },
   { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
   { name: "edge HD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
