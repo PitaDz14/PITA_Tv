@@ -51,6 +51,7 @@ var CHANNELS = [
   { name: "edge FHD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/tracks-v1a1/mono.ts.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 0 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora1/480p/index.m3u8", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-server-1-0szom2", type: "hls" },
+  { name: "RB TEST", url: "https://fhlsport964.cdq805neth.xyz/token-IkF-mbfHKPeGv20rkvY5n2uFlJvR1i3jOCb8lKNHE2Tw5uOZHURbFIssqQtOQkofWn_byzxmlfxzdJceAhYDv8xsSE0.b/cfall/s2001/v3b/89s26160nUE0pQbiY3OfLKxhZGO4p3EgZl50o3N%3D/hedy/sx_1054078/index.m3u8", type: "hls" },
   { name: "Server 5", url: "{proxy}?c=bein-sport-1-server-2-99ko5e", type: "hls" },
   { name: "Server 6", url: "https://hls.goodgame.ru/hls/223869-video.m3u8", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 7", url: "{proxy}?c=syriabein1-3od764", type: "hls" }, // معطّل حاليًا من اللوحة
