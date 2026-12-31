@@ -1,119 +1,69 @@
 {
- "date": "2026-12-30",
- "matches": [
-  {
-   "id": "widad-temara-raja-casablanca",
-   "home": "Widad Temara",
-   "away": "الرجاء",
-   "time": "17:00",
-   "channel": "الرياضية المغربية",
-   "league": "tsdb.4520",
-   "leagueName": "البطولة المغربية",
-   "homeEn": "Widad Temara",
-   "awayEn": "Raja Casablanca",
-   "url": "https://pitadz14.github.io/PITA_Tv/"
-  },
-  {
-   "id": "wydad-casablanca-far-rabat",
-   "home": "الوداد",
-   "away": "FAR Rabat",
-   "time": "19:00",
-   "channel": "الرياضية المغربية",
-   "league": "tsdb.4520",
-   "leagueName": "البطولة المغربية",
-   "homeEn": "Wydad Casablanca",
-   "awayEn": "FAR Rabat",
-   "url": "https://pitadz14.github.io/PITA_Tv/"
-  },
-  {
-   "id": "cr-belouizdad-cs-constantine",
-   "home": "شباب بلوزداد",
-   "away": "شباب قسنطينة",
-   "time": "20:00",
-   "channel": "الجزائرية السادسة",
-   "league": "tsdb.4753",
-   "leagueName": "الرابطة المحترفة الجزائرية",
-   "homeEn": "CR Belouizdad",
-   "awayEn": "CS Constantine",
-   "url": "https://pitadz14.github.io/PITA_Tv/"
-  },
-  {
-   "id": "fulham-arsenal",
-   "home": "فولهام",
-   "away": "أرسنال",
-   "time": "20:30",
-   "channel": "Bein Sport 1 + الفجر 1 + الفجر 4",
-   "league": "eng.1",
-   "leagueName": "الدوري الإنجليزي",
-   "homeEn": "Fulham",
-   "awayEn": "Arsenal",
-   "url": "https://pitadz14.github.io/PITA_Tv/",
-   "commentator": "عامر الخوذيري",
-   "fajerConfirmed": true
-  },
-  {
-   "id": "manchester-united-sunderland",
-   "home": "مانشستر يونايتد",
-   "away": "سندرلاند",
-   "time": "20:30",
-   "channel": "Bein Sport 4",
-   "league": "eng.1",
-   "leagueName": "الدوري الإنجليزي",
-   "homeEn": "Manchester United",
-   "awayEn": "Sunderland",
-   "url": "https://pitadz14.github.io/PITA_Tv/",
-   "commentator": "أحمد البلوشي"
-  },
-  {
-   "id": "rs-berkane-fus-rabat",
-   "home": "نهضة بركان",
-   "away": "الفتح الرباطي",
-   "time": "21:00",
-   "channel": "الرياضية المغربية",
-   "league": "tsdb.4520",
-   "leagueName": "البطولة المغربية",
-   "homeEn": "RS Berkane",
-   "awayEn": "FUS Rabat",
-   "url": "https://pitadz14.github.io/PITA_Tv/"
-  },
-  {
-   "id": "aston-villa-liverpool",
-   "home": "أستون فيلا",
-   "away": "ليفربول",
-   "time": "21:15",
-   "channel": "Bein Sport 2",
-   "league": "eng.1",
-   "leagueName": "الدوري الإنجليزي",
-   "homeEn": "Aston Villa",
-   "awayEn": "Liverpool",
-   "url": "https://pitadz14.github.io/PITA_Tv/",
-   "commentator": "حسن العيدروس"
-  },
-  {
-   "id": "ipswich-town-chelsea",
-   "home": "إيبسويتش",
-   "away": "تشيلسي",
-   "time": "21:15",
-   "channel": "Bein Sport 3",
-   "league": "eng.1",
-   "leagueName": "الدوري الإنجليزي",
-   "homeEn": "Ipswich Town",
-   "awayEn": "Chelsea",
-   "url": "https://pitadz14.github.io/PITA_Tv/",
-   "commentator": "محمد بركات"
-  },
-  {
-   "id": "estoril-alverca",
-   "home": "إستوريل",
-   "away": "ألفيركا",
-   "time": "21:15",
-   "channel": "منصة شاشا",
-   "league": "por.1",
-   "leagueName": "الدوري البرتغالي",
-   "homeEn": "Estoril",
-   "awayEn": "Alverca",
-   "url": "https://pitadz14.github.io/PITA_Tv/"
-  }
- ],
- "note": "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت الجزائر، والقناة الدقيقة برقمها من LiveOnSat وكووورة عند تأكدها وإلا باسم عائلتها دون تخمين. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
+  "date": "2026-12-31",
+  "matches": [
+    {
+      "id": "felgueiras-1932-estrela",
+      "home": "Felgueiras 1932",
+      "away": "إستريلا أمادورا",
+      "time": "12:00",
+      "channel": "منصة شاشا",
+      "league": "por.taca.portugal",
+      "leagueName": "",
+      "homeEn": "Felgueiras 1932",
+      "awayEn": "Estrela",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "al-ettifaq-al-fayha",
+      "home": "الاتفاق",
+      "away": "الفيحاء",
+      "time": "14:10",
+      "channel": "Thmanyah",
+      "league": "ksa.1",
+      "leagueName": "الدوري السعودي",
+      "homeEn": "Al Ettifaq",
+      "awayEn": "Al Fayha",
+      "url": "https://pitadz14.github.io/PITA_Tv/",
+      "commentator": "محمد معنوزة"
+    },
+    {
+      "id": "al-kholood-al-hazem",
+      "home": "الخلود",
+      "away": "الحزم",
+      "time": "16:10",
+      "channel": "Thmanyah",
+      "league": "ksa.1",
+      "leagueName": "الدوري السعودي",
+      "homeEn": "Al Kholood",
+      "awayEn": "Al Hazem",
+      "url": "https://pitadz14.github.io/PITA_Tv/",
+      "commentator": "عبدالله الحربي"
+    },
+    {
+      "id": "cs-constantine-mc-alger",
+      "home": "شباب قسنطينة",
+      "away": "مولودية الجزائر",
+      "time": "17:00",
+      "channel": "الجزائرية السادسة",
+      "league": "tsdb.4753",
+      "leagueName": "الرابطة المحترفة الجزائرية",
+      "homeEn": "CS Constantine",
+      "awayEn": "MC Alger",
+      "url": "https://pitadz14.github.io/PITA_Tv/"
+    },
+    {
+      "id": "al-ittihad-al-taawoun",
+      "home": "الاتحاد",
+      "away": "التعاون",
+      "time": "18:00",
+      "channel": "Thmanyah",
+      "league": "ksa.1",
+      "leagueName": "الدوري السعودي",
+      "homeEn": "Al Ittihad",
+      "awayEn": "Al Taawoun",
+      "url": "https://pitadz14.github.io/PITA_Tv/",
+      "commentator": "خالد المديفر"
+    }
+  ],
+  "note": "حُدّث آليًا من جدولي ESPN وTheSportsDB العامين؛ الأوقات صافرة البداية بتوقيت الجزائر، والقناة الدقيقة برقمها من LiveOnSat وكووورة عند تأكدها وإلا باسم عائلتها دون تخمين. الدوريات غير المؤكدة الحقوق عربيًا لا تُدرج."
 }
