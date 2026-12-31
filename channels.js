@@ -304,54 +304,54 @@ var CHANNELS = [
   { name: "Server 0", url: "https://snrt.player.easybroadcast.io/events/73_arryadia_k2tgcj0", type: "iframe" },
 ] },
   { name: "BEIN SPORT 1 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FBEINSPORT1FR%2Findex.m3u8%3Ftoken%3DQkVJTlNQT1JUMUZSfG5vX2NoZWNrX2lwfDE3OTg2NjY3MTk%3D.7c682800d427d69a7711045515ddedf0d166b862e9185db6d2cffda42c32b2ab&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FBEINSPORT1FR%2Findex.m3u8%3Ftoken%3DQkVJTlNQT1JUMUZSfG5vX2NoZWNrX2lwfDE3OTg2ODI0MzE%3D.65fb8549b30e6b95142a445915600856aa08a53e73601b1ca6b617680f51d483&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-1-fr-server-2-klvd5v", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-1-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 2", url: "{proxy}?c=ctl-bein-sport-1-fr-3boudg", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "streambox", url: "{proxy}?c=ctl-bein-sport-1-fr-pcl9bv", type: "hls" },
 ] },
   { name: "BEIN SPORT 2 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FBEINSPORT2FR%2Findex.m3u8%3Ftoken%3DQkVJTlNQT1JUMkZSfG5vX2NoZWNrX2lwfDE3OTg2NjY3MTk%3D.5b6319c527cd66eaf714646b8c0b083a5664be4689062d4755992b0df999a8c1&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FBEINSPORT2FR%2Findex.m3u8%3Ftoken%3DQkVJTlNQT1JUMkZSfG5vX2NoZWNrX2lwfDE3OTg2ODI0MzE%3D.5505011d98ce7beb63db2e8136ff578d219ea6dcf0eea9b195cb013ff7a15457&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-2-fr-server-2-awkgd1", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=bein-sport-2-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 2", url: "{proxy}?c=bein-sport-2-fr-server-1", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 3", url: "{proxy}?c=ctl-bein-sport-2-fr-ikza3k", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 3 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FBEINSPORT3FR%2Findex.m3u8%3Ftoken%3DQkVJTlNQT1JUM0ZSfG5vX2NoZWNrX2lwfDE3OTg2NjY3MjA%3D.60f7e5c152cf2f846f62e8004e6621e7737cfcec94dae51b04af416c63166426&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FBEINSPORT3FR%2Findex.m3u8%3Ftoken%3DQkVJTlNQT1JUM0ZSfG5vX2NoZWNrX2lwfDE3OTg2ODI0MzI%3D.81d1977d02701b2f833883dfe92cabcbb0fba3a24f235107cfe906d738bcf506&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server1-ajem3m", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-3-fr-server2-7pfyuc", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=bein-sport-3-fr-5ppwbc", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 3", url: "{proxy}?c=ctl-bein-sport-3-fr-t3qe33", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 4 MAX FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX4FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDRGUnxub19jaGVja19pcHwxNzk4NjY2NzI1.f4996e317539fef03890607c3fd77b6864d124ee5cd690291f914ec5d397cb8f&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX4FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDRGUnxub19jaGVja19pcHwxNzk4NjgyNDM1.e605b4a30a19573e7cacb30a797da69a483836a8eba0731aa80e334ed2b95a48&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-4-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=ctl-bein-sport-4-max-fr-oftelw", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 5 MAX FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX5FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDVGUnxub19jaGVja19pcHwxNzk4NjY2NzI2.fe96ebe7a6218ddc3f7cc556b129e960a1a6314e9fc54b10fee89d2432e08428&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX5FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDVGUnxub19jaGVja19pcHwxNzk4NjgyNDM2.5635c6e49e324923aba4cbad32245efc6ebd6eb10e65da9ae7233079bed5a527&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=bein-sport-5-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=ctl-bein-sport-5-max-fr-daz4e3", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 6 MAX FR", groups: ["sports_fr"], servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX6FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDZGUnxub19jaGVja19pcHwxNzk4NjY2NzI3.87efc8756a965cb619081d8fe41cde8ffbc4455da1614f21480eb735a405d4c6&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX6FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDZGUnxub19jaGVja19pcHwxNzk4NjgyNDM3.e19ab6dde6a9d6418bda6b3be1484a3233d16c6085060adc4a3d4333524decec&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-6-max-fr-ssdhm3", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 7 MAX FR", groups: ["sports_fr"], servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX7FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDdGUnxub19jaGVja19pcHwxNzk4NjY2NzI4.bed7217e7642a9a13aab89b0e775f3128bbfc14e88120ddda2718843172763b5&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX7FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDdGUnxub19jaGVja19pcHwxNzk4NjgyNDM5.afb4c9db5e9d6ad688d9c6d03b40692bd5211734ab7042339e829bd22833836d&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-7-max-fr-i2uavy", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 8 MAX FR", groups: ["sports_fr"], servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX8FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDhGUnxub19jaGVja19pcHwxNzk4NjY2NzI5.612b5a971863e13a693b76eb3a8049d7c98252cd00566f920b96454b7773baa9&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX8FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDhGUnxub19jaGVja19pcHwxNzk4NjgyNDQw.c613792529658da8badc3f61c573a00b77b3675061c9e818d065f7d004aaab59&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-8-max-fr-ivu505", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "BEIN SPORT 9 MAX FR", groups: ["sports_fr"], servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX9FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDlGUnxub19jaGVja19pcHwxNzk4NjY2NzMw.6afbd9313cc6bcf4d8eda2fa715715316d9da2df2d003fae2b2e248e49937e39&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FbeINMAX9FR%2Findex.m3u8%3Ftoken%3DYmVJTk1BWDlGUnxub19jaGVja19pcHwxNzk4NjgyNDQx.d9fc0e51123bf96415a3f7577186c97b1acbb01128ac53f1f2da6b05ba716932&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-bein-sport-9-max-fr-rdjdde", type: "hls" }, // معطّل حاليًا من اللوحة
 ] },
   { name: "RMC SPORT 1 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FRMCSPORT1FR%2Findex.m3u8%3Ftoken%3DUk1DU1BPUlQxRlJ8bm9fY2hlY2tfaXB8MTc5ODY2NjczMQ%3D%3D.e7db1523b21a9efe0eb0f80abd1c468c65c8015302ef6a915e233a32988aaffc&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FRMCSPORT1FR%2Findex.m3u8%3Ftoken%3DUk1DU1BPUlQxRlJ8bm9fY2hlY2tfaXB8MTc5ODY4MjQ0MA%3D%3D.46513a09e45ce55e08cde323da3ef0bb331be8b7de567e22d41e9d60a8ae19ec&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=rmc-sport-1-hd-fr-2h45tq", type: "hls" },
   { name: "Server 1", url: "{proxy}?c=rmc-sport-1-hd-fr-4gyjkh", type: "hls" },
   { name: "Server 2", url: "{proxy}?c=rmc-sport-1-fr-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -359,7 +359,7 @@ var CHANNELS = [
 ] },
   { name: "RMC SPORT 2 FR", groups: ["sports_fr"], icon: "futbol",
     servers: [
-   { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FRMCSPORT2FR%2Findex.m3u8%3Ftoken%3DUk1DU1BPUlQyRlJ8bm9fY2hlY2tfaXB8MTc5ODY2NjczMg%3D%3D.147909821d6ee9ef0f654d5e392c837de3c010a2ce24ae04dab6c3393ac08382&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+   { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FRMCSPORT2FR%2Findex.m3u8%3Ftoken%3DUk1DU1BPUlQyRlJ8bm9fY2hlY2tfaXB8MTc5ODY4MjQ0Mg%3D%3D.c63089bd6e4e6c075e3938af2330576474c41c9550f3bdde8f164bfb14f01760&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
    { name: "Server 0", url: "{proxy}?c=rmc-sport-2-fr-hzgxnv", type: "hls" },
    { name: "Server 1", url: "{proxy}?c=rmc-sport-2-hd-fr-apn4dx", type: "hls" }
     ] },
@@ -367,7 +367,7 @@ var CHANNELS = [
   { name: "Server 0", url: "{proxy}?c=rmc-sport-access-82jcis", type: "hls" },
 ] },
   { name: "CANAL+ SPORT", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FCANALSPORTFR%2Findex.m3u8%3Ftoken%3DQ0FOQUxTUE9SVEZSfG5vX2NoZWNrX2lwfDE3OTg2NjY3MjI%3D.9486839507d88a7c2dae12bb6acf4fb7f0ccd32f5096070f4bec25772034f554&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FCANALSPORTFR%2Findex.m3u8%3Ftoken%3DQ0FOQUxTUE9SVEZSfG5vX2NoZWNrX2lwfDE3OTg2ODI0MzI%3D.c6f2cb63bf1de59f1806113f715dd041ec396336484ec1ab7da86e54dcff78ad&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=canal-sport-server-2-6t45pd", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=canal-sport-server-1-6t2mvq", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=canal-sport-server-0", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -375,7 +375,7 @@ var CHANNELS = [
   { name: "servfond", url: "{proxy}?c=ctl-canal-sport-l314x7", type: "hls" },
 ] },
   { name: "CANAL+ FOOT", groups: ["sports_fr"], servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFOOTPLUSFR%2Findex.m3u8%3Ftoken%3DRk9PVFBMVVNGUnxub19jaGVja19pcHwxNzk4NjY2NzIz.b7dd2319458d3a2b85f8ed4ba01e5cf9419e9af65f63d03a89a5c9636712b44b&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFOOTPLUSFR%2Findex.m3u8%3Ftoken%3DRk9PVFBMVVNGUnxub19jaGVja19pcHwxNzk4NjgyNDM0.f24e92ceb8ff47930136f4fbc50dcd7329457209264ff5e0ab7d7dd43664a11f&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-canal-foot-0yizsh", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "Server 1", url: "{proxy}?c=ctl-canal-foot-8jsrai", type: "hls" },
   { name: "streambox", url: "{proxy}?c=ctl-canal-foot-hbbwge", type: "hls" },
@@ -389,7 +389,7 @@ var CHANNELS = [
   // ───────── قنوات تونسية ─────────
   { name: "L'Equipe", groups: ["french", "sports_fr"], icon: "futbol",
     servers: [
-      { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FER1FR%2Findex.m3u8%3Ftoken%3DRVIxRlJ8bm9fY2hlY2tfaXB8MTc5ODY2NjcxNQ%3D%3D.fd2e8d471d5c411404900024a338cc69e12b63afc53c6e39673d8216c6f3451b&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+      { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FER1FR%2Findex.m3u8%3Ftoken%3DRVIxRlJ8bm9fY2hlY2tfaXB8MTc5ODY4MjQzMA%3D%3D.24eab20091721368c9d79ea322b2688581272b827b3a069f5822e0bea27481a9&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
       { name: "Server 0", url: "{proxy}?c=l-equipe-server-0-2", type: "hls" },
       { name: "Server 1", url: "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/l_equipe/live.livx/playlist.m3u8", type: "hls" }
     ] },
@@ -400,14 +400,14 @@ var CHANNELS = [
 
   // ───────── قنوات فرنسية ─────────
   { name: "Eurosport 1 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FEuro1FR%2Findex.m3u8%3Ftoken%3DRXVybzFGUnxub19jaGVja19pcHwxNzk4NjY2NzE1.8457d3b1f9e4310666723ac693636318dd1ac565a4839febb941a800ccbbe4f2&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FEuro1FR%2Findex.m3u8%3Ftoken%3DRXVybzFGUnxub19jaGVja19pcHwxNzk4NjgyNDMw.bd6bb35f92d452f458db44326de54f81167a0cf3d1365d400bac1ce7dab50635&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "Server 0", url: "{proxy}?c=ctl-eurosport-1-fr-nj4p2m", type: "hls" },
 ] },
   { name: "Eurosport 2 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FEuro2FR%2Findex.m3u8%3Ftoken%3DRXVybzJGUnxub19jaGVja19pcHwxNzk4NjY2NzE1.22df85a59c24d9fcd83f4473cc6475166ca74cbcec97b4688d7cf0174d862db2&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FEuro2FR%2Findex.m3u8%3Ftoken%3DRXVybzJGUnxub19jaGVja19pcHwxNzk4NjgyNDMx.31ff355d489149af658ac221328f9e7f72691673a9683e7f619ba0c9a3bdf374&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
 ] }, 
   { name: "DAZN 1 FR", groups: ["sports_fr"], icon: "futbol", servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FDAZN1FR%2Findex.m3u8%3Ftoken%3DREFaTjFGUnxub19jaGVja19pcHwxNzk4NjY2NzI0.3c24e173b9bc41e4e8f4e83ea862e60da08b381f1a3c786dc91680385f25de37&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FDAZN1FR%2Findex.m3u8%3Ftoken%3DREFaTjFGUnxub19jaGVja19pcHwxNzk4NjgyNDM0.d2adafc366c1355516d56e878eb3b2a2f67b1c0e85c2720307fd1550f7627618&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
 ] },
   { name: "Bein Sport USA", groups: ["sports_other"], icon: "futbol", servers: [
   { name: "server 0", url: "{proxy}?c=bein-sport-usa-eseego", type: "hls" }, // معطّل حاليًا من اللوحة
@@ -866,16 +866,16 @@ var CHANNELS = [
 //// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (نسخة لوحة مدمجة في قناة الملف)
 { name: "MBC Persia", url: "watch-elahmad-popup.html?url=https%3A%2F%2Fwww.elahmad.ru%2Ftv%2Fradiant.php%3Fid%3Dmbc_persia&title=MBC%20Persia&bare=1", type: "iframe", groups: ["saudi"] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (نسخة لوحة مدمجة في قناة الملف)
-{ name: "TF1", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FTF1FR%2Findex.m3u8%3Ftoken%3DVEYxRlJ8bm9fY2hlY2tfaXB8MTc5ODY2NjY5Nw%3D%3D.0013fd986f4b523e3c3cfde08db4ae1a1ca267e6b18d4db90f09025997b039b6&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=tf1-yqeinw", type: "hls" } ] },
+{ name: "TF1", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FTF1FR%2Findex.m3u8%3Ftoken%3DVEYxRlJ8bm9fY2hlY2tfaXB8MTc5ODY4MjQyNw%3D%3D.e9e6be5a12fbb31140a766a0a75f1fb40ef690c76751bc2f9bb4df45b0d17662&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=tf1-yqeinw", type: "hls" } ] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف)
 { name: "TF1 Series Films", url: "{proxy}?c=tf1-series-films-s7a639", type: "hls", groups: ["french"] },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف، اسم/شعار معدّل من اللوحة)
-{ name: "France 2", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance2%2Findex.m3u8%3Ftoken%3DRnJhbmNlMnxub19jaGVja19pcHwxNzk4NjY2NzAz.03e031bce4002565e1b1883d25e127d3ab5111e96e64eadcbdc02ce1bb9bf48c&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-2-server-0-2", type: "hls" } ] },// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف)
-{ name: "France 3", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance3%2Findex.m3u8%3Ftoken%3DRnJhbmNlM3xub19jaGVja19pcHwxNzk4NjY2NzAz.d9a2984c7a12d24a76dc61f8bebf2eba3d1bf5434512fcce06a7272847596493&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-3-server-0-2", type: "hls" } ] },
-{ name: "France 4", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance4%2Findex.m3u8%3Ftoken%3DRnJhbmNlNHxub19jaGVja19pcHwxNzk4NjY2NzAz.d0e179a11ea370d575015e415c8d6a2e9bf7df40789b06fb60d702e984105282&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-4-server-0-2", type: "hls" } ] },
-{ name: "France 5", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance5%2Findex.m3u8%3Ftoken%3DRnJhbmNlNXxub19jaGVja19pcHwxNzk4NjY2NzA1.a6fc307cce2aea96d14421c21149aa34b164564ea12ef547ad6b7362c20b3e14&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-5-server-0-2", type: "hls" } ] },
+{ name: "France 2", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance2%2Findex.m3u8%3Ftoken%3DRnJhbmNlMnxub19jaGVja19pcHwxNzk4NjgyNDI3.d289e98a5a02f2f0779d6bdd7ed9b0b5d5254eae73a3ff8848044224ee1916e5&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-2-server-0-2", type: "hls" } ] },// قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف)
+{ name: "France 3", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance3%2Findex.m3u8%3Ftoken%3DRnJhbmNlM3xub19jaGVja19pcHwxNzk4NjgyNDI3.f5ca7543519ad0cd9ced3c8e2a629b35e80dac892ff7b697798259e26f7c2490&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-3-server-0-2", type: "hls" } ] },
+{ name: "France 4", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance4%2Findex.m3u8%3Ftoken%3DRnJhbmNlNHxub19jaGVja19pcHwxNzk4NjgyNDI3.6cbdbd235d75fb629d23f8c23ab6671af847fc0974026805aa9a72c433d1ad97&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-4-server-0-2", type: "hls" } ] },
+{ name: "France 5", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FFrance5%2Findex.m3u8%3Ftoken%3DRnJhbmNlNXxub19jaGVja19pcHwxNzk4NjgyNDI5.289bfc6875e06f7aecab6ffe93ab474e2ca362fbe03db70e0f26112b6c8bb755&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=france-5-server-0-2", type: "hls" } ] },
 { name: "M6", groups: ["french"], servers: [
-  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FM6FR%2Findex.m3u8%3Ftoken%3DTTZGUnxub19jaGVja19pcHwxNzk4NjY2NzA5.cccb238f14491072d75e418fed7baece257cf89e191f4f11f1d43d639bd78f4a&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
+  { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FM6FR%2Findex.m3u8%3Ftoken%3DTTZGUnxub19jaGVja19pcHwxNzk4NjgyNDI5.da2c33a999530428cc329aca835348f400112a3f620aa866b1a0ea1136c6260d&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" },
   { name: "ClearKey DASH", url: "ck:m6", type: "clearkey" },
   { name: "Server 0", url: "{proxy}?c=m6-server-0-2", type: "hls" },
   { name: "Server 2", url: "{proxy}?c=ctl-m6-qaspgm", type: "hls" },
@@ -883,8 +883,8 @@ var CHANNELS = [
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة، نسخة لوحة مدمجة في قناة الملف)
 { name: "W9", url: "{proxy}?c=w9-server-0-2", type: "hls", groups: ["french"],  },
 // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (نسخة لوحة مدمجة في قناة الملف)
-{ name: "ARTE", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FarteFR%2Findex.m3u8%3Ftoken%3DYXJ0ZUZSfG5vX2NoZWNrX2lwfDE3OTg2NjY3MDk%3D.2fa083d4e3921b2df371802e1defb2a033d613adfbfc97f2c34314d86656c64d&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=arte-server-0-2", type: "hls" } ] },
-{ name: "CNEWS", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FCNEWSFR%2Findex.m3u8%3Ftoken%3DQ05FV1NGUnxub19jaGVja19pcHwxNzk4NjY2NzA5.43724097b2bb5c97e599bc34380a95e24b632effa02ede0d81bb5d4e3f0b574e&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=cnews-server-0-2", type: "hls" } ] },
+{ name: "ARTE", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FarteFR%2Findex.m3u8%3Ftoken%3DYXJ0ZUZSfG5vX2NoZWNrX2lwfDE3OTg2ODI0Mjk%3D.d9c36257ffe7968c7fc8d2474b6867ccb70b1e89620752de1206dc8c07614aa3&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=arte-server-0-2", type: "hls" } ] },
+{ name: "CNEWS", groups: ["french"], servers: [ { name: "WideIPTV", url: "{proxy}?u=https%3A%2F%2Fcdn.hdm1.net%2FCNEWSFR%2Findex.m3u8%3Ftoken%3DQ05FV1NGUnxub19jaGVja19pcHwxNzk4NjgyNDI5.40bbb6fbc0aaecac3c565c5a9a55ea7561d93cdd504fae2f67565fa9975b50da&ref=https%3A%2F%2Fwideiptv.top%2F", type: "hls" }, { name: "Server 1", url: "{proxy}?c=cnews-server-0-2", type: "hls" } ] },
 { name: "Chasse et pêche", url: "{proxy}?c=chasse-et-pe-che-geapgm", type: "hls", groups: ["french"],  },
 
   // ───────── قنوات مضافة من اللوحة (تصدير ملف كامل) ─────────
