@@ -4788,7 +4788,11 @@
       return '<span class="ls-live"><i aria-hidden="true"></i>مباشر' +
         (m.clock ? ' <b dir="ltr">' + esc(m.clock) + '</b>' : '') + '</span>';
     }
-    if (m.state === 'post') return '<span class="ls-state">انتهت</span>';
+    if (m.state === 'post') {
+      if (m.home.score == null && m.away.score == null)
+        return '<span class="ls-state">مؤجلة</span>';
+      return '<span class="ls-state">انتهت</span>';
+    }
     return '<span class="ls-state ls-time">' + esc(timeAr(m.date)) + '</span>';
   }
   function scoreHtml(m) {
