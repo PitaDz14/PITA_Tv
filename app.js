@@ -4790,7 +4790,7 @@
     }
     if (m.state === 'post') {
       if (m.home.score == null && m.away.score == null)
-        return '<span class="ls-state">مؤجلة</span>';
+        return '<span class="ls-state" style="color:#ff3b30;font-weight:800">مؤجلة</span>';
       return '<span class="ls-state">انتهت</span>';
     }
     return '<span class="ls-state ls-time">' + esc(timeAr(m.date)) + '</span>';
@@ -4799,6 +4799,9 @@
     fixStaleState(m);
     // مباريات المصدر الثاني/matches.json بلا نتيجة موثقة بعد: «ضد»
     // بدل «– - –» الغامضة، والحالة والوقت في الشارة (v2.0).
+    if (m.state === 'post' && m.home.score == null && m.away.score == null)
+      return '<span class="ls-vs" style="color:#ff3b30;font-size:1.5em;font-weight:900;animation:pitaBlink 1s infinite">مؤجلة</span>' +
+        '<style>@keyframes pitaBlink{0%,100%{opacity:1}50%{opacity:.25}}</style>';
     if (m.state === 'pre' || (m.home.score == null && m.away.score == null))
       return '<span class="ls-vs">ضد</span>';
     // v2.3: النتيجة عنصران مرنان يتبعان اتجاه الصفحة لا نصًا LTR
