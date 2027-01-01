@@ -791,3 +791,44 @@ img,iframe,video{max-width:100%}
 #liveScoresList{overflow-anchor:none}
 .ls-match{contain:layout}
 .ls-logo{width:30px;height:30px}
+
+/* ===== v2.65: مشغّل أيقوني بروح يوتيوب (داكن دائمًا، رموز فقط) ===== */
+.pita-ui{position:absolute;inset:0;z-index:8;color:#fff;font-family:var(--head,system-ui,sans-serif);-webkit-tap-highlight-color:transparent}
+.pita-ui-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 26%,transparent 58%,rgba(0,0,0,.78));transition:opacity .25s}
+.pita-ui-top{position:absolute;top:0;right:0;left:0;display:flex;align-items:center;gap:10px;padding:14px 16px;transition:opacity .25s}
+.pita-ui-logo{display:flex;align-items:flex-end;gap:3px;height:22px}
+.pita-ui-logo i{display:block;width:5px;border-radius:3px;background:#4ade80}
+.pita-ui-logo i:nth-child(1){height:8px}.pita-ui-logo i:nth-child(2){height:14px}
+.pita-ui-logo i:nth-child(3){height:20px}.pita-ui-logo i:nth-child(4){height:12px;background:#facc15}
+.pita-ui-name{font-weight:700;font-size:15px;text-shadow:0 2px 10px rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pita-ui-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);width:76px;height:54px;border:0;border-radius:16px;background:rgba(0,0,0,.62);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:.18s}
+.pita-ui-big svg{width:32px;height:32px}
+.pita-ui-big.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.pita-ui-big:hover{background:#dc2626}
+.pita-ui-bottom{position:absolute;right:0;left:0;bottom:0;padding:0 14px 10px;transition:opacity .25s}
+.pita-ui-bar{position:relative;height:4px;border-radius:99px;background:rgba(255,255,255,.28);margin:0 2px 8px;cursor:pointer;direction:ltr}
+.pita-ui-bar:hover{height:6px}
+.pita-ui-buffered{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:99px;background:rgba(255,255,255,.45)}
+.pita-ui-played{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:99px;background:#ff0033}
+.pita-ui-dot{position:absolute;left:100%;top:50%;width:13px;height:13px;border-radius:50%;background:#ff0033;transform:translate(-50%,-50%)}
+.pita-ui-row{display:flex;align-items:center;gap:4px}
+.pita-ui-btn{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pita-ui-btn svg{width:26px;height:26px}
+.pita-ui-btn:hover{background:rgba(255,255,255,.14)}
+.pita-ui-btn[hidden]{display:none}
+.pita-ui-spacer{flex:1}
+.pita-ui-live{display:flex;align-items:center;gap:6px;margin-inline-start:4px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:6px;padding:5px 9px;font:800 11px/1 var(--head,system-ui,sans-serif);letter-spacing:.4px;cursor:pointer}
+.pita-ui-live b{width:7px;height:7px;border-radius:50%;background:#ff0033;animation:pitaLivePulse 1.6s infinite}
+.pita-ui-live.behind{opacity:.55}
+.pita-ui-live.behind b{animation:none;background:#9ca3af}
+@keyframes pitaLivePulse{70%{box-shadow:0 0 0 6px rgba(255,0,51,0)}100%{box-shadow:0 0 0 0 rgba(255,0,51,0)}}
+.pita-ui-volwrap{display:flex;align-items:center}
+.pita-ui-vol{width:0;opacity:0;overflow:hidden;transition:.2s;accent-color:#fff;margin:0}
+.pita-ui-volwrap:hover .pita-ui-vol,.pita-ui-volwrap:focus-within .pita-ui-vol{width:64px;opacity:1}
+.pita-ui-menu{position:absolute;bottom:82px;inset-inline-end:14px;min-width:150px;background:rgba(15,15,15,.92);border-radius:14px;padding:8px;backdrop-filter:blur(12px);z-index:2}
+.pita-ui-menu[hidden]{display:none}
+.pita-ui-menu button{width:100%;border:0;background:transparent;color:#fff;font:600 13px var(--head,system-ui,sans-serif);text-align:start;padding:9px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:18px}
+.pita-ui-menu button:hover{background:rgba(255,255,255,.12)}
+.pita-ui.pita-ui-hidden{cursor:none}
+.pita-ui.pita-ui-hidden .pita-ui-top,.pita-ui.pita-ui-hidden .pita-ui-bottom,.pita-ui.pita-ui-hidden .pita-ui-shade{opacity:0;pointer-events:none}
+@media(max-width:560px){.pita-ui-btn{width:37px;height:37px}.pita-ui-btn svg{width:23px;height:23px}.pita-ui-name{font-size:13px}.pita-ui-big{width:64px;height:46px}.pita-ui-bottom{padding:0 8px 7px}}

@@ -2251,6 +2251,7 @@
       destroyHlsPlayer();
       destroyDashPlayer();
       destroyClearKeyPlayer();
+      destroyCustomPlayerUi();
       const old = container.querySelector('iframe'); if (old) old.remove();
       container.querySelectorAll('.open-source-btn').forEach((b) => b.remove());
       if (!document.getElementById('playerElement')) {
@@ -2395,6 +2396,247 @@
         try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { }
         v.remove();
       }
+    }
+
+    // ===== v2.65: مشغّل أيقوني بروح يوتيوب + مخزون أمان واسترداد ذاتي =====
+    // طبقة تحكم فوق عنصر الفيديو نفسه (HLS/TS/DASH/ClearKey)؛ إطار المصدر يبقى بعناصره.
+    // رموز فقط: لا نص إلا اسم القناة وLIVE وأسماء داخل القوائم عند فتحها.
+    let pitaUiCleanup = null;
+    function destroyCustomPlayerUi() {
+      if (pitaUiCleanup) { try { pitaUiCleanup(); } catch (e) { } pitaUiCleanup = null; }
+      document.querySelectorAll('.pita-ui').forEach((e) => e.remove());
+    }
+    const PITA_ICONS = {
+      play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+      volume: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+      mute: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>',
+      list: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h12v2H3z"/></svg>',
+      layers: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5zM2 13l10 5 10-5-2-1-8 4-8-4-2 1z"/></svg>',
+      gear: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>',
+      pip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 7h-8v6h8V7zM21 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 12H3V7h6v8h10V7h2v10z"/></svg>',
+      expand: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>'
+    };
+    function attachCustomPlayer(video, title, opts) {
+      opts = opts || {};
+      destroyCustomPlayerUi();
+      const container = document.getElementById('playerContainer');
+      if (!container || !video) return null;
+      video.controls = false;
+      video.removeAttribute('controls');
+      const ui = document.createElement('div');
+      ui.className = 'pita-ui';
+      ui.innerHTML =
+        '<div class="pita-ui-shade"></div>' +
+        '<div class="pita-ui-top"><span class="pita-ui-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="pita-ui-name"></span></div>' +
+        '<button type="button" class="pita-ui-big" aria-label="تشغيل">' + PITA_ICONS.play + '</button>' +
+        '<div class="pita-ui-menu" hidden></div>' +
+        '<div class="pita-ui-bottom">' +
+          '<div class="pita-ui-bar" role="slider" aria-label="موضع البث" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0">' +
+            '<div class="pita-ui-buffered"></div><div class="pita-ui-played"></div><div class="pita-ui-dot"></div></div>' +
+          '<div class="pita-ui-row">' +
+            '<button type="button" class="pita-ui-btn" data-act="play" aria-label="تشغيل أو إيقاف">' + PITA_ICONS.play + '</button>' +
+            '<span class="pita-ui-volwrap"><button type="button" class="pita-ui-btn" data-act="mute" aria-label="الصوت">' + PITA_ICONS.volume + '</button>' +
+            '<input class="pita-ui-vol" type="range" min="0" max="100" value="100" aria-label="مستوى الصوت"></span>' +
+            '<button type="button" class="pita-ui-live" data-act="live" aria-label="القفز إلى البث الحي"><b></b>LIVE</button>' +
+            '<span class="pita-ui-spacer"></span>' +
+            '<button type="button" class="pita-ui-btn" data-act="channels" aria-label="القنوات">' + PITA_ICONS.list + '</button>' +
+            '<button type="button" class="pita-ui-btn" data-act="servers" aria-label="السيرفرات">' + PITA_ICONS.layers + '</button>' +
+            '<button type="button" class="pita-ui-btn" data-act="quality" aria-label="الجودة" hidden>' + PITA_ICONS.gear + '</button>' +
+            '<button type="button" class="pita-ui-btn" data-act="pip" aria-label="صورة داخل صورة">' + PITA_ICONS.pip + '</button>' +
+            '<button type="button" class="pita-ui-btn" data-act="full" aria-label="ملء الشاشة">' + PITA_ICONS.expand + '</button>' +
+          '</div></div>';
+      ui.querySelector('.pita-ui-name').textContent = title || '';
+      container.appendChild(ui);
+      const $ = (s) => ui.querySelector(s);
+      const big = $('.pita-ui-big'), playBtn = $('[data-act="play"]'), muteBtn = $('[data-act="mute"]');
+      const vol = $('.pita-ui-vol'), liveBtn = $('.pita-ui-live'), menu = $('.pita-ui-menu');
+      const bar = $('.pita-ui-bar'), played = $('.pita-ui-played'), buffered = $('.pita-ui-buffered'), dot = $('.pita-ui-dot');
+      let hideTimer = null, qualityPick = null, qualityCurrent = null;
+      let lastTime = -1, lastProgressAt = Date.now(), stallTries = 0, everPlayed = false, waitingSince = 0;
+      const alive = () => video.isConnected && ui.isConnected;
+      function show() {
+        ui.classList.remove('pita-ui-hidden');
+        clearTimeout(hideTimer);
+        if (!video.paused) hideTimer = setTimeout(() => { if (alive() && !video.paused && menu.hidden) ui.classList.add('pita-ui-hidden'); }, 3000);
+      }
+      function syncPlay() {
+        const icon = video.paused ? PITA_ICONS.play : PITA_ICONS.pause;
+        playBtn.innerHTML = icon;
+        big.innerHTML = icon;
+        big.classList.toggle('show', video.paused);
+        show();
+      }
+      function syncVol() {
+        muteBtn.innerHTML = (video.muted || video.volume === 0) ? PITA_ICONS.mute : PITA_ICONS.volume;
+        if (document.activeElement !== vol) vol.value = String(Math.round((video.muted ? 0 : video.volume) * 100));
+      }
+      function seekWindow() {
+        try {
+          if (video.seekable && video.seekable.length) {
+            return { start: video.seekable.start(0), end: video.seekable.end(video.seekable.length - 1) };
+          }
+        } catch (e) { }
+        return null;
+      }
+      function liveEdge() {
+        if (typeof opts.liveEdge === 'function') { const v = opts.liveEdge(); if (isFinite(v) && v > 0) return v; }
+        const w = seekWindow(); return w ? w.end : NaN;
+      }
+      function jumpLive() {
+        const edge = liveEdge();
+        if (isFinite(edge)) { try { video.currentTime = Math.max(0, edge - 1); } catch (e) { } }
+        const p = video.play(); if (p && p.catch) p.catch(() => { });
+        show();
+      }
+      function paintBar() {
+        const w = seekWindow();
+        let pct = 100, bufPct = 100;
+        if (w && w.end > w.start) {
+          pct = Math.min(100, Math.max(0, (video.currentTime - w.start) / (w.end - w.start) * 100));
+          try {
+            if (video.buffered.length) {
+              const bEnd = video.buffered.end(video.buffered.length - 1);
+              bufPct = Math.min(100, Math.max(0, (bEnd - w.start) / (w.end - w.start) * 100));
+            }
+          } catch (e) { }
+        }
+        played.style.width = pct + '%';
+        buffered.style.width = bufPct + '%';
+        dot.style.insetInlineStart = pct + '%';
+        bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+        const edge = liveEdge();
+        liveBtn.classList.toggle('behind', isFinite(edge) && edge - video.currentTime > 45);
+      }
+      // حارس تجمّد المشغّل: فجوة مخزون تُقفز، ثم استرداد المحرك، ثم إعلان الفشل للتحويل التلقائي
+      function stallGuard() {
+        if (!alive() || !everPlayed || video.paused || video.ended) { lastProgressAt = Date.now(); return; }
+        const now = Date.now();
+        if (Math.abs(video.currentTime - lastTime) > 0.05) {
+          lastTime = video.currentTime; lastProgressAt = now; stallTries = 0; waitingSince = 0; return;
+        }
+        if (now - lastProgressAt < 7000) return;
+        lastProgressAt = now;
+        stallTries++;
+        let jumped = false;
+        try {
+          for (let i = 0; i < video.buffered.length; i++) {
+            const s = video.buffered.start(i), e = video.buffered.end(i);
+            if (s > video.currentTime + 0.3 && s - video.currentTime < 20 && e - s > 1) {
+              video.currentTime = s + 0.1; jumped = true; break;
+            }
+          }
+        } catch (e) { }
+        if (!jumped && typeof opts.recover === 'function') {
+          try { opts.recover(stallTries); } catch (e) { }
+        }
+        const p = video.play(); if (p && p.catch) p.catch(() => { });
+        if (stallTries >= 4 && typeof opts.onStallFatal === 'function') {
+          stallTries = 0;
+          try { opts.onStallFatal(); } catch (e) { }
+        }
+      }
+      const tick = setInterval(() => { if (!alive()) { clearInterval(tick); return; } paintBar(); stallGuard(); syncServersBtn(); }, 1000);
+      function syncServersBtn() {
+        const head = document.getElementById('serversBtn');
+        const btn = $('[data-act="servers"]');
+        if (btn) btn.hidden = !head || head.style.display === 'none';
+      }
+      syncServersBtn();
+      function togglePlay() {
+        if (video.paused) { const p = video.play(); if (p && p.catch) p.catch(() => { }); }
+        else video.pause();
+        show();
+      }
+      let downX = 0, downY = 0;
+      ui.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; show(); });
+      ui.addEventListener('pointermove', show);
+      ui.addEventListener('click', (e) => {
+        if (Math.abs(e.clientX - downX) > 12 || Math.abs(e.clientY - downY) > 12) return; // سحب تغيير قناة لا نقرة
+        if (e.target.closest('button,input,.pita-ui-bar,.pita-ui-menu')) return;
+        togglePlay();
+      });
+      ui.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button,input,.pita-ui-bar,.pita-ui-menu')) return;
+        const f = document.getElementById('modalFullscreen'); if (f) f.click();
+      });
+      big.addEventListener('click', togglePlay);
+      playBtn.addEventListener('click', togglePlay);
+      muteBtn.addEventListener('click', () => { video.muted = !video.muted; syncVol(); show(); });
+      vol.addEventListener('input', () => {
+        video.volume = Number(vol.value) / 100;
+        video.muted = Number(vol.value) === 0;
+        syncVol(); show();
+      });
+      liveBtn.addEventListener('click', jumpLive);
+      $('[data-act="channels"]').addEventListener('click', () => {
+        const t = document.getElementById('theaterRailToggle'); if (t) t.click(); show();
+      });
+      $('[data-act="servers"]').addEventListener('click', () => {
+        const t = document.getElementById('serversBtn'); if (t) t.click(); show();
+      });
+      $('[data-act="pip"]').addEventListener('click', () => {
+        const t = document.getElementById('modalPip');
+        if (t && !t.hidden) { t.click(); return; }
+        if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => { });
+        else if (video.requestPictureInPicture) video.requestPictureInPicture().catch(() => { });
+      });
+      $('[data-act="full"]').addEventListener('click', () => {
+        const t = document.getElementById('modalFullscreen'); if (t) t.click();
+      });
+      $('[data-act="quality"]').addEventListener('click', () => { menu.hidden = !menu.hidden; show(); });
+      bar.addEventListener('click', (e) => {
+        const w = seekWindow(); if (!w || w.end <= w.start) return;
+        const r = bar.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+        const rtl = getComputedStyle(bar).direction === 'rtl';
+        try { video.currentTime = w.start + (rtl ? 1 - ratio : ratio) * (w.end - w.start); } catch (err) { }
+        paintBar(); show();
+      });
+      const onPlaying = () => { everPlayed = true; lastProgressAt = Date.now(); syncPlay(); };
+      const onWaiting = () => { if (!waitingSince) waitingSince = Date.now(); show(); };
+      video.addEventListener('playing', onPlaying);
+      video.addEventListener('pause', syncPlay);
+      video.addEventListener('play', syncPlay);
+      video.addEventListener('waiting', onWaiting);
+      video.addEventListener('volumechange', syncVol);
+      syncPlay(); syncVol(); paintBar();
+      pitaUiCleanup = () => {
+        clearInterval(tick); clearTimeout(hideTimer);
+        video.removeEventListener('playing', onPlaying);
+        video.removeEventListener('pause', syncPlay);
+        video.removeEventListener('play', syncPlay);
+        video.removeEventListener('waiting', onWaiting);
+        video.removeEventListener('volumechange', syncVol);
+        ui.remove();
+      };
+      return {
+        // قائمة جودة: تظهر الأيقونة فقط عند وجود نسخ متعددة فعلًا
+        setQualities(levels, current, pick) {
+          const btn = $('[data-act="quality"]');
+          if (!btn) return;
+          if (!Array.isArray(levels) || levels.length < 2) { btn.hidden = true; menu.hidden = true; return; }
+          btn.hidden = false;
+          qualityPick = pick; qualityCurrent = current;
+          menu.textContent = '';
+          const auto = document.createElement('button');
+          auto.type = 'button';
+          auto.innerHTML = '<span>Auto</span><span>' + (current === -1 ? '✓' : '') + '</span>';
+          auto.addEventListener('click', () => { if (qualityPick) qualityPick(-1); menu.hidden = true; });
+          menu.appendChild(auto);
+          levels.forEach((lv) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.innerHTML = '<span></span><span>' + (current === lv.value ? '✓' : '') + '</span>';
+            b.firstChild.textContent = lv.label;
+            b.addEventListener('click', () => { if (qualityPick) qualityPick(lv.value); menu.hidden = true; });
+            menu.appendChild(b);
+          });
+        },
+        show: show,
+        destroy: destroyCustomPlayerUi
+      };
     }
 
     // ===== تشغيل HLS (روابط m3u8) عبر مكتبة hls.js — بديل JW Player =====
@@ -3389,6 +3631,7 @@
       destroyHlsPlayer();
       destroyDashPlayer();
       destroyClearKeyPlayer();
+      destroyCustomPlayerUi();
       clearPlayerMsg();
       if (isClearKey) {
         clearCastState();   // بث ClearKey لا يُرسل إلى Web Video Caster
@@ -3416,13 +3659,17 @@
         playerDiv.remove();
         const video = document.createElement('video');
         video.id = 'tsVideo';
-        video.controls = true;
+        video.controls = false; // v2.65: واجهة أيقونية خاصة
         video.autoplay = true;
         video.playsInline = true;
         video.setAttribute('aria-label', 'مشغّل ' + title);
         video.setAttribute('aria-label', 'مشغّل ' + title);
         video.addEventListener('playing', () => { spinner.style.display = 'none'; srvOk(att); });
         container.appendChild(video);
+        attachCustomPlayer(video, title, {
+          recover: () => { try { if (tsPlayer) { tsPlayer.unload(); tsPlayer.load(); const p = tsPlayer.play(); if (p && p.catch) p.catch(() => { }); } } catch (e) { } },
+          onStallFatal: () => { if (!srvFail(att, 'ts-stall', 'تجمّد البث')) playEngine(title, origUrl, type, _fallbackDone, _useAlt, _retry + 1); }
+        });
         srvArm(att, SRV_START_TIMEOUT);
         loadMpegts().then(() => {
           if (!video.isConnected) return; // أُغلقت النافذة قبل تحميل المكتبة
@@ -3431,13 +3678,14 @@
             { type: isFlv ? 'flv' : 'mpegts', isLive: true, url: url },
             {
               enableWorker: true,
-              enableStashBuffer: false,              // زمن تأخير أقل وتعافٍ أسرع في البث المباشر
+              enableStashBuffer: true,               // v2.65: مخزون أمان يخفي التأخير القليل
+              stashInitialSize: 512 * 1024,
               liveBufferLatencyChasing: true,
-              liveBufferLatencyMaxLatency: 6,
-              liveBufferLatencyMinRemain: 1,
+              liveBufferLatencyMaxLatency: 25,
+              liveBufferLatencyMinRemain: 8,
               autoCleanupSourceBuffer: true,         // يمنع امتلاء مخزن MSE (سبب شائع لخطأ MediaMSEError)
-              autoCleanupMaxBackwardDuration: 30,
-              autoCleanupMinBackwardDuration: 15
+              autoCleanupMaxBackwardDuration: 60,
+              autoCleanupMinBackwardDuration: 30
             }
           );
           tsPlayer.attachMediaElement(video);
@@ -3480,7 +3728,7 @@
         playerDiv.remove();
         const video = document.createElement('video');
         video.id = 'ckVideo';
-        video.controls = true;
+        video.controls = false; // v2.65: واجهة أيقونية خاصة
         video.autoplay = true;
         video.playsInline = true;
         video.setAttribute('webkit-playsinline', '');
@@ -3507,6 +3755,9 @@
           srvOk(att);
         });
         video.addEventListener('waiting', () => { if (ckPlayed && !staleCK()) spinner.style.display = 'block'; });
+        attachCustomPlayer(video, title, {
+          onStallFatal: () => failCK('clearkey-stall', 'تجمّد البث المشفّر')
+        });
         srvArm(att, SRV_START_TIMEOUT, () => video.paused && video.readyState >= 2);
 
         const CK = window.PitaClearKeyPlayer;
@@ -3549,7 +3800,7 @@
         playerDiv.remove();
         const video = document.createElement('video');
         video.id = 'dashVideo';
-        video.controls = true;
+        video.controls = false; // v2.65: واجهة أيقونية خاصة
         video.autoplay = true;
         video.playsInline = true;
         video.setAttribute('webkit-playsinline', '');
@@ -3572,6 +3823,9 @@
           srvOk(att);
         });
         video.addEventListener('waiting', () => { if (dashPlayed && !staleDash()) spinner.style.display = 'block'; });
+        const dashUi = attachCustomPlayer(video, title, {
+          onStallFatal: () => failDash('mpd-stall', 'تجمّد بث MPD')
+        });
         srvArm(att, SRV_START_TIMEOUT, () => video.paused && video.readyState >= 2);
         loadDash().then(() => {
           if (staleDash()) return;
@@ -3585,7 +3839,15 @@
           player.updateSettings({
             streaming: {
               abr: { autoSwitchBitrate: { video: true, audio: true } },
-              buffer: { fastSwitchEnabled: true }
+              buffer: {
+                fastSwitchEnabled: true,
+                bufferTimeAtTopQuality: 30,
+                bufferTimeAtTopQualityLongForm: 45,
+                stableBufferTime: 30,
+                bufferToKeep: 30
+              },
+              retryAttempts: { MPD: 5, MediaSegment: 8, InitializationSegment: 5, IndexSegment: 5 },
+              retryIntervals: { MPD: 1000, MediaSegment: 1000, InitializationSegment: 1000, IndexSegment: 1000 }
             }
           });
           player.on(dashjs.MediaPlayer.events.ERROR, (ev) => {
@@ -3600,6 +3862,18 @@
               failDash('mpd-error', 'تعذّر تشغيل MPD' + (msg ? ' (' + msg.slice(0, 80) + ')' : '') + ': المصدر لا يرد أو توكنه منتهٍ.');
             }
           });
+          player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
+            try {
+              const list = player.getBitrateInfoListFor('video') || [];
+              if (dashUi) dashUi.setQualities(
+                list.map((b, i) => ({ label: (b.height ? b.height + 'p' : Math.round(b.bitrate / 1000) + 'k'), value: i })),
+                -1,
+                (v) => {
+                  player.updateSettings({ streaming: { abr: { autoSwitchBitrate: { video: v === -1 } } } });
+                  if (v > -1) player.setQualityFor('video', v, true);
+                });
+            } catch (e) { }
+          });
           player.initialize(video, url, true);
         }).catch((e) => {
           console.error('dash.js load failed', e);
@@ -3609,7 +3883,7 @@
         playerDiv.remove();
         const video = document.createElement('video');
         video.id = 'hlsVideo';
-        video.controls = true;
+        video.controls = false; // v2.65: واجهة أيقونية خاصة
         video.autoplay = true;
         video.playsInline = true;
         video.setAttribute('webkit-playsinline', '');
@@ -3631,6 +3905,16 @@
           srvOk(att);
         });
         video.addEventListener('waiting', () => { if (everPlayed && !stale()) spinner.style.display = 'block'; });
+        let hlsRef = null;
+        const hlsUi = attachCustomPlayer(video, title, {
+          liveEdge: () => (hlsRef && isFinite(hlsRef.liveSyncPosition) ? hlsRef.liveSyncPosition : NaN),
+          recover: (attempt) => {
+            if (!hlsRef) return;
+            if (attempt % 2 === 0) { try { hlsRef.recoverMediaError(); } catch (e) { } }
+            try { hlsRef.startLoad(); } catch (e) { }
+          },
+          onStallFatal: () => fail('hls-stall', 'تجمّد البث رغم محاولات الاسترداد')
+        });
 
         // المتصفح منع التشغيل التلقائي (البث جاهز لكنه متوقف بانتظار المشاهد) ⇒ ليس فشلًا
         srvArm(att, SRV_START_TIMEOUT, () => video.paused && video.readyState >= 2);
@@ -3638,37 +3922,58 @@
         loadHls().then(() => {
           if (stale()) return;
           if (window.Hls && Hls.isSupported()) {
-            const isAlkass = /alkass|الكأس/i.test(String(title || ''));
-            const h = new Hls(isAlkass ? {
-              // v2.57: بدء أسرع لـAlkass: مهلات قصيرة ومخزن بداية صغير
-              backBufferLength: 30, liveDurationInfinity: true,
-              manifestLoadingTimeOut: 6000, levelLoadingTimeOut: 6000,
-              fragLoadingTimeOut: 8000, maxBufferLength: 12,
-              startFragPrefetch: true
-            } : {
-              backBufferLength: 30,          // يحدّ ذاكرة المخزن في البث الطويل (الافتراضي بلا حد)
-              liveDurationInfinity: true      // شريط تقدّم مناسب للبث المباشر
+            // v2.65: مخزون أمان 30-45 ثانية لمقاطع خادمنا (4 ثوانٍ) بدل إعدادات شبه افتراضية
+            // توقف الصورة عند تأخير قليل؛ التأخر عن الحي نحو 24 ثانية مقايضة مقصودة للسلاسة.
+            const h = new Hls({
+              backBufferLength: 30,
+              liveDurationInfinity: true,
+              lowLatencyMode: false,
+              maxBufferLength: 45,
+              maxMaxBufferLength: 90,
+              maxBufferSize: 60 * 1000 * 1000,
+              maxBufferHole: 0.5,
+              liveSyncDurationCount: 6,
+              liveMaxLatencyDurationCount: 12,
+              startFragPrefetch: true,
+              capLevelToPlayerSize: true,
+              manifestLoadingTimeOut: 12000, manifestLoadingMaxRetry: 4,
+              manifestLoadingRetryDelay: 1000, manifestLoadingMaxRetryTimeout: 8000,
+              levelLoadingTimeOut: 12000, levelLoadingMaxRetry: 6,
+              levelLoadingRetryDelay: 1000, levelLoadingMaxRetryTimeout: 8000,
+              fragLoadingTimeOut: 20000, fragLoadingMaxRetry: 8,
+              fragLoadingRetryDelay: 1000, fragLoadingMaxRetryTimeout: 8000
             });
             hlsPlayer = h;
+            hlsRef = h;
             let mediaTries = 0, netTries = 0;
-            h.on(Hls.Events.MANIFEST_PARSED, () => { if (!stale()) hlsAutoplay(video, att, spinner); });
+            const paintQualities = () => {
+              if (!hlsUi || !h.levels) return;
+              hlsUi.setQualities(
+                h.levels.map((lv, i) => ({ label: (lv.height ? lv.height + 'p' : Math.round((lv.bitrate || 0) / 1000) + 'k'), value: i })),
+                h.autoLevelEnabled ? -1 : h.currentLevel,
+                (v) => { h.currentLevel = v; setTimeout(paintQualities, 300); });
+            };
+            h.on(Hls.Events.MANIFEST_PARSED, () => { paintQualities(); if (!stale()) hlsAutoplay(video, att, spinner); });
+            h.on(Hls.Events.LEVEL_SWITCHED, paintQualities);
             // كل مقطع يُضاف بنجاح يعني أن البث سليم: نُصفّر عدّادات الإصلاح حتى تبقى متاحة لأعطال لاحقة
-            h.on(Hls.Events.FRAG_BUFFERED, () => { mediaTries = 0; netTries = 0; });
+            h.on(Hls.Events.FRAG_BUFFERED, () => { mediaTries = 0; netTries = 0; const m = document.getElementById('playerMsg'); if (m && /إعادة الاتصال/.test(m.textContent)) clearPlayerMsg(); });
             h.on(Hls.Events.ERROR, (_e, d) => {
               if (!d || !d.fatal || h !== hlsPlayer || stale()) return;
               const code = d.response && d.response.code;
               const detail = d.details + (code ? ' / HTTP ' + code : '');
               if (HLS_CODEC_DEAD[d.details]) { fail('hls-codec', 'المتصفح لا يدعم ترميز هذا البث (' + d.details + ')'); return; }
-              if (d.type === Hls.ErrorTypes.MEDIA_ERROR && mediaTries < 2) {
+              if (d.type === Hls.ErrorTypes.MEDIA_ERROR && mediaTries < 3) {
                 // المحاولة الأولى: إصلاح مباشر؛ الثانية: تبديل ترميز الصوت ثم الإصلاح (توصية hls.js)
                 if (mediaTries++ === 1) h.swapAudioCodec();
                 h.recoverMediaError();
                 return;
               }
-              // انقطاع لحظي في بث كان يعمل: نستأنف التحميل مرة واحدة قبل اعتباره فشلًا
-              if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netTries++ < 1 && !(code >= 400 && code < 500)) {
+              // v2.65: استرداد شبكة متكرر بفواصل متزايدة قبل إعلان الفشل أو تبديل السيرفر
+              if (d.type === Hls.ErrorTypes.NETWORK_ERROR && everPlayed && netTries < 6 && !(code >= 400 && code < 500)) {
+                const delay = Math.min(8000, 1000 * Math.pow(2, netTries));
+                netTries++;
                 showPlayerMsg('انقطع البث لحظيًا — إعادة الاتصال…');
-                setTimeout(() => { if (h === hlsPlayer && !stale()) { clearPlayerMsg(); h.startLoad(); } }, 1500);
+                setTimeout(() => { if (h === hlsPlayer && !stale()) h.startLoad(); }, delay);
                 return;
               }
               fail('hls-error', detail);
@@ -3760,6 +4065,7 @@
       destroyHlsPlayer();
       destroyDashPlayer();
       destroyClearKeyPlayer();
+      destroyCustomPlayerUi();
       clearPlayerMsg();
       if (container) container.classList.remove('matches-mode');
       if (container) container.classList.remove('fit-169');
@@ -4615,7 +4921,7 @@
   function mergeMatch(old, m) {
     if (!old) return m;
     ['league', 'leagueName', 'date', 'channel', 'channelExact',
-     'channelSource', 'commentator', 'detail'].forEach(function (f) {
+     'channelSource', 'commentator', 'detail', 'postponed'].forEach(function (f) {
       if ((m[f] == null || m[f] === '') && old[f] != null && old[f] !== '') m[f] = old[f];
     });
     if (typeof m.priority !== 'number' && typeof old.priority === 'number')
@@ -4769,11 +5075,20 @@
   // (الشمال × الوكرة بقيت 16:30 رغم انتهائها). مباراة تجاوزت
   // 140 دقيقة من صافرتها وليست مؤجلة فهي منتهية دائمًا، في
   // الموقع نفسه حتى قبل نشر الوركر. النتيجة إن غابت تبقى «ضد».
+  // v2.66: «مؤجلة» بدليل صريح فقط من المصدر (حقل postponed أو نص
+  // الحالة)، لا لغياب النتيجة. مباراة لُعبت وانتهت ولم تصل نتيجتها
+  // (أهلي × السويس بتروجيت 2027-01-01) تظهر «انتهت» لا مؤجلة كاذبة.
+  function isPostponed(m) {
+    return !!m && (m.postponed === true ||
+      /مؤجلة|تأجلت|أُجلت|postpon/i.test(String(m.detail || '')));
+  }
   function fixStaleState(m) {
     if (!m || m.state === 'post') return m;
-    if (/مؤجلة|postpon/i.test(String(m.detail || ''))) return m;
+    if (isPostponed(m)) return m;
     var t = new Date(m.date).getTime();
-    if (isFinite(t) && Date.now() - t >= 140 * 60000) {
+    // الجارية قد تمتد لوقت إضافي وركلات (كأس مصر): مهلتها أطول
+    var limit = m.state === 'in' ? 180 : 140;
+    if (isFinite(t) && Date.now() - t >= limit * 60000) {
       m.state = 'post'; m.clock = '';
       if (m.home && m.away && m.home.score != null && m.away.score != null) {
         m.home.winner = Number(m.home.score) > Number(m.away.score);
@@ -4784,22 +5099,21 @@
   }
   function stateBadge(m) {
     fixStaleState(m);
+    if (isPostponed(m))
+      return '<span class="ls-state" style="color:#ff3b30;font-weight:800">مؤجلة</span>';
     if (m.state === 'in') {
+      var clockAr = /[\u0600-\u06FF]/.test(String(m.clock || ''));
       return '<span class="ls-live"><i aria-hidden="true"></i>مباشر' +
-        (m.clock ? ' <b dir="ltr">' + esc(m.clock) + '</b>' : '') + '</span>';
+        (m.clock ? ' <b' + (clockAr ? '' : ' dir="ltr"') + '>' + esc(m.clock) + '</b>' : '') + '</span>';
     }
-    if (m.state === 'post') {
-      if (m.home.score == null && m.away.score == null)
-        return '<span class="ls-state" style="color:#ff3b30;font-weight:800">مؤجلة</span>';
-      return '<span class="ls-state">انتهت</span>';
-    }
+    if (m.state === 'post') return '<span class="ls-state">انتهت</span>';
     return '<span class="ls-state ls-time">' + esc(timeAr(m.date)) + '</span>';
   }
   function scoreHtml(m) {
     fixStaleState(m);
     // مباريات المصدر الثاني/matches.json بلا نتيجة موثقة بعد: «ضد»
     // بدل «– - –» الغامضة، والحالة والوقت في الشارة (v2.0).
-    if (m.state === 'post' && m.home.score == null && m.away.score == null)
+    if (isPostponed(m))
       return '<span class="ls-vs" style="color:#ff3b30;font-size:1.5em;font-weight:900;animation:pitaBlink 1s infinite">مؤجلة</span>' +
         '<style>@keyframes pitaBlink{0%,100%{opacity:1}50%{opacity:.25}}</style>';
     if (m.state === 'pre' || (m.home.score == null && m.away.score == null))
@@ -4933,7 +5247,9 @@
     var finished = m.state === 'post';
     var shownChannels = finished ? [] : sortChannels(rawChannels);
     var key = m.league + ':' + m.id;
-    var hasStats = m.stats !== false;
+    // إحصائيات المصدر برقم مباراة رقمي فقط؛ مباريات الملف (كأس مصر)
+    // بلا إحصائيات عند مصدرها فلا زر يفتح على فراغ
+    var hasStats = m.stats !== false && /^\d+$/.test(String(m.id));
     var html = '<article class="ls-match' + (m.state === 'in' ? ' is-live' : '') + '" data-key="' + esc(key) + '">' +
       (hasStats
         ? '<button type="button" class="ls-main" data-stats="' + esc(key) + '" aria-expanded="' +
@@ -5261,14 +5577,74 @@
     if (retryTimer || pane.hidden) return;
     retryTimer = setTimeout(function () { retryTimer = null; load(); }, 10000);
   }
+  // v2.66: نتيجة/حالة كأس مصر في matches.json (من يلاكورة عبر
+  // السكربت) تُدمج في الجدول الحي هنا، لأن الوركر يقدّر حالة مباريات
+  // الملف بالساعة ولا يمرر نتيجتها. مطابقة بالمعرّف أو بالفريقين.
+  function normArName(x) {
+    return String(x || '').toLowerCase()
+      .replace(/[\u064b-\u0652\u0640]/g, '')
+      .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[^\u0621-\u064a0-9a-z]+/g, ' ').trim();
+  }
+  function applyFileScores(list, fileDoc) {
+    if (!fileDoc || !Array.isArray(fileDoc.matches)) return list;
+    var today = '';
+    try {
+      today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Algiers' })
+        .format(new Date());
+    } catch (e) { /* ignore */ }
+    if (today && fileDoc.date !== today) return list;
+    fileDoc.matches.forEach(function (f) {
+      if (f.homeScore == null && !f.state && !f.postponed) return;
+      var m = list.filter(function (x) { return String(x.id) === String(f.id); })[0] ||
+        list.filter(function (x) {
+          return normArName(x.home && x.home.name) === normArName(f.home) &&
+            normArName(x.away && x.away.name) === normArName(f.away);
+        })[0];
+      if (!m) {
+        if (f.league !== 'kooora.egypt_cup') return;
+        m = {
+          id: f.id, league: f.league, leagueName: f.leagueName || 'كأس مصر',
+          channel: f.channel || '', channels: f.channel ? [f.channel] : [],
+          commentator: f.commentator || '',
+          date: fileDoc.date + 'T' + String(f.time || '00:00') + ':00+01:00',
+          state: 'pre', clock: '', detail: '', stats: false, source: 'file',
+          home: { name: f.home, nameEn: f.homeEn || f.home, score: null, logo: '' },
+          away: { name: f.away, nameEn: f.awayEn || f.away, score: null, logo: '' }
+        };
+        list.push(m);
+      }
+      if (f.homeScore != null && f.awayScore != null) {
+        m.home.score = String(f.homeScore);
+        m.away.score = String(f.awayScore);
+        m.home.winner = Number(f.homeScore) > Number(f.awayScore);
+        m.away.winner = Number(f.awayScore) > Number(f.homeScore);
+      }
+      if (f.postponed) { m.postponed = true; m.detail = f.detail || 'مؤجلة'; }
+      else if (f.state && stateRankOf(f.state) >= stateRankOf(m.state)) {
+        m.state = f.state;
+        if (f.detail) m.detail = f.detail;
+        if (f.state === 'in' && f.detail && !m.clock) m.clock = f.detail;
+        if (f.state === 'post') m.clock = '';
+      }
+    });
+    return list;
+  }
   function load() {
     if (loading) return; // طلب واحد في الطريق: لا سباق يفرغ القائمة
     loading = true;
     var seq = ++loadSeq;
     if (!loaded) render();
-    fetch(API + 'scores')
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
+    Promise.all([
+      fetch(API + 'scores').then(function (r) { return r.json(); }),
+      fetch('matches.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+    ])
+      .then(function (pair) {
+        var data = pair[0];
+        if (data && Array.isArray(data.matches))
+          applyFileScores(data.matches, pair[1]);
         if (seq !== loadSeq) return;
         loading = false;
         if (!data || !data.ok || !Array.isArray(data.matches)) throw new Error('scores');

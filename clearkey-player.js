@@ -333,9 +333,9 @@
             retryParameters: { maxAttempts: 2, baseDelay: 500, backoffFactor: 1.5, timeout: 20000 }
           },
           streaming: {
-            retryParameters: { maxAttempts: 3, baseDelay: 500, backoffFactor: 1.5, timeout: 30000 },
-            bufferingGoal: 30,
-            rebufferingGoal: 2,
+            retryParameters: { maxAttempts: 6, baseDelay: 700, backoffFactor: 1.6, timeout: 30000 },
+            bufferingGoal: 45,
+            rebufferingGoal: 4,
             bufferBehind: 30
           },
           manifest: {
