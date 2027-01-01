@@ -52,6 +52,19 @@
       "url": "https://pitadz14.github.io/PITA_Tv/"
     },
     {
+      "id": "egypt-cup-c5e8b3ca33",
+      "home": "الأهلي",
+      "away": "السويس بتروجيت",
+      "time": "16:00",
+      "channel": "On Time Sports 1",
+      "league": "kooora.egypt_cup",
+      "leagueName": "كأس مصر",
+      "homeEn": "الأهلي",
+      "awayEn": "السويس بتروجيت",
+      "url": "https://pitadz14.github.io/PITA_Tv/",
+      "commentator": "مؤمن حسن"
+    },
+    {
       "id": "al-nassr-al-hilal",
       "home": "النصر",
       "away": "الهلال",
