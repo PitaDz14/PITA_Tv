@@ -11,7 +11,9 @@ config/match_channels.json، وواجهة TheSportsDB العامة بمفتاح�
 والبرتغالي على منصة شاشا عند غياب beIN MENA، ومباراة مصرية ناقصة
 من TheSportsDB تُضاف من LiveOnSat/كووورة ببيانات مؤكدة فقط،
 وكأس مصر (غائبة عن ESPN وTheSportsDB) من صفحة جدول بثها في كووورة
-نفسها: المباراة ووقتها UTC من خاصية dateTime والقناة بالاسم الدقيق.
+نفسها: المباراة ووقتها UTC من خاصية dateTime والقناة بالاسم الدقيق،
+ونتيجتها وحالتها (جارية/وقت إضافي/انتهت/مؤجلة) من مركز مباريات
+يلاكورة، لأن صفحة كووورة تفرغ بعد انطلاق المباراة ولا تحمل نتيجة.
 عند غياب الرقم المؤكد تبقى العائلة العامة كما هي، بلا تخمين،
 و«Bein Sport» العامة لا توجَّه إلى Global أبدًا. دوري غير مدرج = لا يدخل.
 
@@ -260,6 +262,127 @@ def kooora_cup_parse(html_text):
         if row not in out:
             out.append(row)
     return out
+
+
+# --- v2.66: نتيجة كأس مصر وحالتها من مركز مباريات يلاكورة ---
+# صفحة جدول بث كووورة تفرغ بعد المباراة ولا نتيجة فيها، فبقيت مباراة
+# الأهلي × السويس بتروجيت 2027-01-01 بلا نتيجة وظهرت «مؤجلة» كاذبة.
+# يلاكورة تعرض قسم كأس مصر (بطولة 3066) بالنتيجة والحالة نصًا صريحًا:
+# لم تبدأ/الشوط الأول/الثاني/الإضافي/انتهت/مؤجلة. الوقت عندها بتوقيت
+# القاهرة (UTC+2) أي ساعة بعد الجزائر.
+YALLAKORA_MATCHES_URL = "https://www.yallakora.com/matches-center?date={m}/{d}/{y}"
+
+
+def yallakora_cup_parse(html_text):
+    """مباريات كأس مصر من مركز يلاكورة: [{home, away, channel, time,
+    state, detail, homeScore, awayScore, postponed}]. قسم البطولة 3066
+    وحده، فلا تختلط ببقية بطولات اليوم."""
+    sec = re.search(r'class="3066 matchCard[\s\S]*?(?=class="\d+ matchCard|</section>)',
+                    html_text)
+    if not sec:
+        return []
+    out = []
+    for chunk in re.split(r'liveScoreMatchId="\d+"', sec.group(0))[1:]:
+        cls = re.search(r'class="item (\w+) liItem"', chunk)
+        status = re.search(r'matchStatus">\s*<span>([^<]+)</span>', chunk)
+        team_a = re.search(r'teams teamA[\s\S]*?<p>([^<]+)</p>', chunk)
+        team_b = re.search(r'teams teamB[\s\S]*?<p>([^<]+)</p>', chunk)
+        if not (team_a and team_b):
+            continue
+        detail = status.group(1).strip() if status else ""
+        postponed = bool(re.search(r"مؤجلة|تأجلت|أُجلت", detail))
+        kind = cls.group(1) if cls else ""
+        if postponed:
+            state = "pre"
+        elif kind == "finish" or detail == "انتهت":
+            state = "post"
+        elif kind == "now" or re.search(r"الشوط|استراحة|ركلات|إضافي", detail):
+            state = "in"
+        else:
+            state = "pre"
+        scores = re.findall(r'class="score">(\d+)</span>', chunk)
+        chan = re.search(r'icon-channel">([^<]+)</div>', chunk)
+        raw_chan = chan.group(1).strip() if chan else ""
+        channel = ("ON Sport Plus" if re.search(r"plus", raw_chan, re.I)
+                   else "On Time Sports 2" if re.search(r"max", raw_chan, re.I)
+                   else "On Time Sports 1" if re.search(r"on sport", raw_chan, re.I)
+                   else "")
+        time_m = re.search(r'class="time">(\d{1,2}:\d{2})</span>', chunk)
+        row = {"home": team_a.group(1).strip(), "away": team_b.group(1).strip(),
+               "channel": channel, "time": time_m.group(1) if time_m else "",
+               "state": state, "detail": detail, "postponed": postponed}
+        if state in ("in", "post") and len(scores) >= 2:
+            row["homeScore"] = int(scores[0])
+            row["awayScore"] = int(scores[1])
+        out.append(row)
+    return out
+
+
+def apply_egypt_cup_scores(matches, target_date, opener=None, config=None):
+    """نتيجة/حالة كأس مصر من يلاكورة فوق مباراة كووورة، أو إضافتها إن
+    غابت (كووورة تفرغ صفحتها بعد الانطلاق). القناة الدقيقة من كووورة
+    لا تُستبدل؛ يلاكورة تكمل الغائبة فقط بنفس قواعد مصر."""
+    config = config or {}
+    url = YALLAKORA_MATCHES_URL.format(
+        m=target_date.month, d=target_date.day, y=target_date.year)
+    try:
+        rows = yallakora_cup_parse(_fetch_text(url, opener))
+    except Exception as exc:
+        print(f"تحذير: فشل جلب نتيجة كأس مصر من يلاكورة: {exc}",
+              file=sys.stderr)
+        return matches
+    for r in rows:
+        existing = next((m for m in matches
+                         if _ar_match(r["home"], m.get("home", ""))
+                         and _ar_match(r["away"], m.get("away", ""))), None)
+        swapped = False
+        if existing is None:
+            existing = next((m for m in matches
+                             if _ar_match(r["home"], m.get("away", ""))
+                             and _ar_match(r["away"], m.get("home", ""))), None)
+            swapped = existing is not None
+        if existing is None:
+            if not r["time"]:
+                continue
+            hh, mm = (int(x) for x in r["time"].split(":"))
+            cairo = datetime(target_date.year, target_date.month,
+                             target_date.day, hh, mm,
+                             tzinfo=timezone(timedelta(hours=2)))
+            local = cairo.astimezone(ALGIERS)
+            if local.date() != target_date:
+                continue
+            existing = {
+                "id": "egypt-cup-" + hashlib.md5(
+                    f"{r['home']}|{r['away']}|{local.isoformat()}"
+                    .encode("utf-8")).hexdigest()[:10],
+                "home": r["home"], "away": r["away"],
+                "time": local.strftime("%H:%M"),
+                "channel": r["channel"] or "On Time Sports",
+                "league": "kooora.egypt_cup", "leagueName": "كأس مصر",
+                "homeEn": r["home"], "awayEn": r["away"],
+                "url": config.get("site_url", ""),
+                "_priority": 23, "_league": "kooora.egypt_cup",
+                "_league_max": 99, "_home_en": r["home"],
+                "_away_en": r["away"], "_kickoff": local,
+                "_source": "yallakora",
+            }
+            matches.append(existing)
+            print(f"أُضيفت مباراة كأس مصر من يلاكورة: "
+                  f"{r['home']} × {r['away']}", file=sys.stderr)
+        existing["league"] = "kooora.egypt_cup"
+        existing["leagueName"] = "كأس مصر"
+        if r["channel"] and not _is_exact(existing.get("channel")):
+            existing["channel"] = r["channel"]
+        existing["state"] = r["state"]
+        existing["detail"] = r["detail"]
+        if r["postponed"]:
+            existing["postponed"] = True
+        else:
+            existing.pop("postponed", None)
+        if "homeScore" in r:
+            existing["homeScore"] = r["awayScore" if swapped else "homeScore"]
+            existing["awayScore"] = r["homeScore" if swapped else "awayScore"]
+    return matches
 
 
 def _los_exact_channel(name):
@@ -532,6 +655,8 @@ def apply_exact_channels(matches, opener=None, target_date=None, config=None):
             print(f"أُضيفت مباراة كأس مصر من كووورة: "
                   f"{r['home']} × {r['away']} ← {r['channel']}",
                   file=sys.stderr)
+        apply_egypt_cup_scores(matches, target_date, opener=opener,
+                               config=config)
     return matches
 
 
@@ -709,8 +834,26 @@ def _merge_previous(matches, out_path, target):
             m["channel"] = old_channel
         if old.get("commentator") and not m.get("commentator"):
             m["commentator"] = old["commentator"]
+        # نتيجة ظهرت لا تختفي في تشغيل لاحق من اليوم نفسه
+        for k in ("homeScore", "awayScore", "state", "detail", "postponed"):
+            if old.get(k) is not None and m.get(k) is None:
+                m[k] = old[k]
     have = {m.get("id") for m in matches}
     for old in prev.get("matches", []):
+        # نفس المباراة باسم مختلف قليلًا (كووورة صباحًا ويلاكورة مساءً)
+        # لا تُستعاد مكررة
+        twin = next((m for m in matches
+                     if _ar_match(old.get("home", ""), m.get("home", ""))
+                     and _ar_match(old.get("away", ""), m.get("away", ""))),
+                    None)
+        if twin is not None:
+            # الاسم والمعرّف من نسخة الصباح (كووورة) لا يتغيران مساءً
+            twin["home"], twin["away"] = old.get("home"), old.get("away")
+            if old.get("id"):
+                twin["id"] = old["id"]
+            if old.get("commentator") and not twin.get("commentator"):
+                twin["commentator"] = old["commentator"]
+            continue
         if old.get("id") not in have and str(old.get("league", "")) in (
                 "tsdb.4829", "tsdb.5185", "kooora.egypt_cup"):
             kept = {k: v for k, v in old.items() if k != "fajerConfirmed"}
