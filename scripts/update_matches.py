@@ -9,7 +9,9 @@ config/match_channels.json، وواجهة TheSportsDB العامة بمفتاح�
 ثم إثراء القناة الدقيقة (2026-12-29): مصر من كووورة بالاسم الدقيق
 أولًا، وكل مباراة من LiveOnSat برقمها (beIN MENA/Alkass/غيرها)،
 والبرتغالي على منصة شاشا عند غياب beIN MENA، ومباراة مصرية ناقصة
-من TheSportsDB تُضاف من LiveOnSat/كووورة ببيانات مؤكدة فقط.
+من TheSportsDB تُضاف من LiveOnSat/كووورة ببيانات مؤكدة فقط،
+وكأس مصر (غائبة عن ESPN وTheSportsDB) من صفحة جدول بثها في كووورة
+نفسها: المباراة ووقتها UTC من خاصية dateTime والقناة بالاسم الدقيق.
 عند غياب الرقم المؤكد تبقى العائلة العامة كما هي، بلا تخمين،
 و«Bein Sport» العامة لا توجَّه إلى Global أبدًا. دوري غير مدرج = لا يدخل.
 
@@ -17,6 +19,7 @@ config/match_channels.json، وواجهة TheSportsDB العامة بمفتاح�
 ويخرج السكربت بخطأ، فيبقى matches.json الحالي كما هو.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -217,6 +220,43 @@ def kooora_parse(html_text):
                  else "On Time Sports 1")
         row = {"home": m.group(1).strip(), "away": m.group(2).strip(),
                "channel": exact}
+        if row not in out:
+            out.append(row)
+    return out
+
+
+# كأس مصر: صفحة جدول بث البطولة في كووورة (نفس نمط صفحة الدوري).
+# كل مباراة فيها تحمل وقتها UTC في خاصية dateTime وقناتها الدقيقة،
+# فتُضاف مباراة اليوم الغائبة عن ESPN/TheSportsDB ببيانات مؤكدة فقط.
+KOOORA_EGYPT_CUP_URL = (
+    "https://www.kooora.com/%D8%A3%D8%AD%D8%AF%D8%A7%D8%AB-%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9/"
+    "%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85/%D9%85/"
+    "%D9%83%D8%A3%D8%B3-%D9%85%D8%B5%D8%B1/4x4vwsyz29sfgvvy1qt0l7sxm"
+)
+
+
+def kooora_cup_parse(html_text):
+    """مباريات كأس مصر من صفحة كووورة: [{home, away, channel, kickoff}].
+
+    الوقت من خاصية dateTime بصيغة UTC، لا من النص المعروض الذي يتغير
+    بتوقيت الزائر. بلا قناة دقيقة أو بلا وقت لا تدخل المباراة.
+    """
+    out = []
+    for m in re.finditer(
+            r"([^<>]{2,60}?)\s+ضد\s+([^<>]{2,60}?)</span>"
+            r"<time[^>]*dateTime=\"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})[^\"]*\"",
+            html_text):
+        seg = html_text[m.end():m.end() + 2500]
+        cm = re.search(r"\bOn Sport(?:\s+(Plus|Max))?\b", seg, re.I)
+        if not cm:
+            continue
+        channel = ("ON Sport Plus" if cm.group(1) and cm.group(1).lower() == "plus"
+                   else "On Time Sports 2" if cm.group(1)
+                   else "On Time Sports 1")
+        kickoff = datetime.strptime(
+            m.group(3), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+        row = {"home": m.group(1).strip(), "away": m.group(2).strip(),
+               "channel": channel, "kickoff": kickoff}
         if row not in out:
             out.append(row)
     return out
@@ -451,6 +491,47 @@ def apply_exact_channels(matches, opener=None, target_date=None, config=None):
             })
             print(f"أُضيفت مباراة مصرية ناقصة من LiveOnSat: "
                   f"{home_ar} × {away_ar} ← {channel}", file=sys.stderr)
+    # اكتمال كأس مصر: غائبة عن المصدرين الأساسيين، فمن كووورة مباشرة
+    if target_date is not None:
+        try:
+            cup_rows = kooora_cup_parse(
+                _fetch_text(KOOORA_EGYPT_CUP_URL, opener))
+        except Exception as exc:
+            print(f"تحذير: فشل جلب كأس مصر من كووورة: {exc}", file=sys.stderr)
+            cup_rows = []
+        for r in cup_rows:
+            local = r["kickoff"].astimezone(ALGIERS)
+            if local.date() != target_date:
+                continue
+            existing = next((m for m in matches
+                             if _ar_match(r["home"], m.get("home", ""))
+                             and _ar_match(r["away"], m.get("away", ""))), None)
+            if existing is not None:
+                # موجودة أصلًا (ربما أضافها اكتمال LiveOnSat باسم الدوري):
+                # تُصحَّح بطولتها وقناتها الدقيقة من كووورة
+                existing["league"] = "kooora.egypt_cup"
+                existing["leagueName"] = "كأس مصر"
+                existing["channel"] = r["channel"]
+                continue
+            matches.append({
+                "id": "egypt-cup-" + hashlib.md5(
+                    f"{r['home']}|{r['away']}|{local.isoformat()}"
+                    .encode("utf-8")).hexdigest()[:10],
+                "home": r["home"], "away": r["away"],
+                "time": local.strftime("%H:%M"),
+                "channel": r["channel"],
+                "league": "kooora.egypt_cup",
+                "leagueName": "كأس مصر",
+                "homeEn": r["home"], "awayEn": r["away"],
+                "url": config.get("site_url", ""),
+                "_priority": 23, "_league": "kooora.egypt_cup",
+                "_league_max": 99,
+                "_home_en": r["home"], "_away_en": r["away"],
+                "_kickoff": local, "_source": "kooora",
+            })
+            print(f"أُضيفت مباراة كأس مصر من كووورة: "
+                  f"{r['home']} × {r['away']} ← {r['channel']}",
+                  file=sys.stderr)
     return matches
 
 
@@ -631,7 +712,7 @@ def _merge_previous(matches, out_path, target):
     have = {m.get("id") for m in matches}
     for old in prev.get("matches", []):
         if old.get("id") not in have and str(old.get("league", "")) in (
-                "tsdb.4829", "tsdb.5185"):
+                "tsdb.4829", "tsdb.5185", "kooora.egypt_cup"):
             kept = {k: v for k, v in old.items() if k != "fajerConfirmed"}
             kept["channel"] = str(kept.get("channel", "")).split(" + ")[0].strip()
             matches.append(kept)
