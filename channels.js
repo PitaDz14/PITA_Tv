@@ -98,7 +98,6 @@ var CHANNELS = [
   // قناة معدّلة من اللوحة — استبدل بها كتلتها الحالية ولا تكررها (سيرفر مضاف من اللوحة)
 { name: "Bein Sport 6", groups: ["sports"], icon: "futbol", servers: [
   { name: "Server 0", url: "{proxy}?c=bein-sport-6-ar-nsvl1k", type: "hls" },
-  { name: "Server 1", url: "{proxy}?c=bein-sport-6-ar-nsvl1k", type: "hls" },
   { name: "Server 2 SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=https://kolos.354564.sbs/hls/kora6/480p/index.m3u8", type: "hls" },
   { name: "Server 3 SD", url: "{proxy}?c=kora6bein-4frk9p", type: "hls" }, // معطّل حاليًا من اللوحة
   { name: "edge SD", url: "https://pita-proxy.khaled26101992.workers.dev/?u=http://edge02.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_hd/tracks-v1a1/mono.ts.m3u8", type: "hls" },
