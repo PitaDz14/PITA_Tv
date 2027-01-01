@@ -60,8 +60,12 @@
       "league": "kooora.egypt_cup",
       "leagueName": "كأس مصر",
       "homeEn": "الأهلي",
-      "awayEn": "السويس بتروجيت",
+      "awayEn": "م. السويس بتروجت",
       "url": "https://pitadz14.github.io/PITA_Tv/",
+      "state": "post",
+      "detail": "انتهت",
+      "homeScore": 2,
+      "awayScore": 0,
       "commentator": "مؤمن حسن"
     },
     {
