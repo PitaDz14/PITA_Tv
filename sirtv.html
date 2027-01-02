@@ -2,9 +2,8 @@
 <html lang="ar">
 <head>
     <meta charset="UTF-8">
-    <!-- هذا السطر هو أهم شيء، يمنع إرسال الدومين الخاص بك للسيرفر -->
-    <meta name="referrer" content="no-referrer"> 
-    <title>Live Player</title>
+    <meta name="referrer" content="no-referrer">
+    <title>Live Stream</title>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
         body { background: #000; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
@@ -13,15 +12,12 @@
 </head>
 <body>
     <video id="video" controls></video>
-
     <script>
-        // الرابط المباشر الذي استخرجته
         const streamUrl = 'https://b6acdb848f.publicvm.com/hls/3/index.m3u8'; 
-
         const video = document.getElementById('video');
         if (Hls.isSupported()) {
             const hls = new Hls();
-            hls.loadSource(streamUrl); // طلب مباشر بدون بروكسي
+            hls.loadSource(streamUrl);
             hls.attachMedia(video);
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
             video.src = streamUrl;
