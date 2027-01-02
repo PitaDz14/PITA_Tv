@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <!-- هذا السطر هو أهم شيء، يمنع إرسال الدومين الخاص بك للسيرفر -->
+    <meta name="referrer" content="no-referrer"> 
+    <title>Live Player</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        body { background: #000; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        video { width: 90%; max-width: 800px; }
+    </style>
+</head>
+<body>
+    <video id="video" controls></video>
+
+    <script>
+        // الرابط المباشر الذي استخرجته
+        const streamUrl = 'https://swu88gishgc7vpjd4.livekooravip.com/kooora/6892e9c3d05b_hlv_hd?ts=1798912685&nonce=KXVC9sd&token=7e01752c95c999b08b2e2aa8e3309044&sid=6b393e230673a77e559df7a0c7367872'; 
+
+        const video = document.getElementById('video');
+        if (Hls.isSupported()) {
+            const hls = new Hls();
+            hls.loadSource(streamUrl); // طلب مباشر بدون بروكسي
+            hls.attachMedia(video);
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = streamUrl;
+        }
+    </script>
+</body>
+</html>
